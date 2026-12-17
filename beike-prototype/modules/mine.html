@@ -22,59 +22,41 @@
       flex-direction: column;
     }
 
-    .mine-scheme-bar {
-      flex: 0 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--gz-line);
-      background: #fff;
-    }
-
-    .mine-scheme-bar-label {
-      font-size: 12px;
-      color: var(--gz-ink-3);
-      white-space: nowrap;
-    }
-
-    .mine-scheme-tabs {
+    /* 方案 A/B 悬浮切换：不占文档流，不影响布局 */
+    .mine-scheme-float {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 320;
       display: inline-flex;
       align-items: center;
       gap: 0;
+      padding: 3px;
+      border: 1px solid var(--gz-line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 6px 18px rgba(28, 40, 52, 0.14);
+      pointer-events: auto;
     }
 
     .mine-scheme-tab {
       height: 28px;
       padding: 0 14px;
-      border: 1px solid var(--gz-line);
-      background: var(--gz-surface);
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
       color: var(--gz-ink-2);
       font-size: 12px;
       font-weight: 500;
       cursor: pointer;
     }
 
-    .mine-scheme-tab:first-child {
-      border-radius: var(--gz-radius-sm) 0 0 var(--gz-radius-sm);
-    }
-
-    .mine-scheme-tab:last-child {
-      border-radius: 0 var(--gz-radius-sm) var(--gz-radius-sm) 0;
-      margin-left: -1px;
-    }
-
     .mine-scheme-tab:hover {
       color: var(--gz-ink);
       background: var(--gz-surface-muted);
-      z-index: 1;
     }
 
     .mine-scheme-tab.is-on {
-      position: relative;
-      z-index: 2;
-      border-color: var(--gz-blue);
       background: var(--gz-blue-soft);
       color: var(--gz-blue);
       font-weight: 650;
@@ -95,64 +77,129 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      /* 左栏约为原 280px 的 2/3 */
-      grid-template-columns: 220px minmax(0, 1fr) 76px;
+      /* 左栏 + 备课工作台（中栏+右轨） */
+      grid-template-columns: 220px minmax(0, 1fr);
       background: #fff;
     }
 
-    /* 方案 B 骨架（待设计，仅可切换占位） */
-    .mine-b-skel {
-      flex: 1;
+    .mine-prep-stage {
+      min-width: 0;
       min-height: 0;
       display: grid;
-      grid-template-columns: 220px minmax(0, 1fr) 76px;
-      background: #f7f9fc;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      background: #fff;
     }
 
-    .mine-b-col {
+    /* 方案 B 首页：进度表 */
+    .mine-b-home {
+      flex: 1;
       min-height: 0;
-      border-right: 1px solid var(--gz-line);
-      padding: 14px 12px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-    }
-
-    .mine-b-col:last-child {
-      border-right: 0;
-    }
-
-    .mine-b-block {
-      border-radius: 8px;
-      background: linear-gradient(90deg, #e8eef5 0%, #f3f6fa 50%, #e8eef5 100%);
-      background-size: 200% 100%;
-      animation: mine-b-shimmer 1.6s ease-in-out infinite;
-    }
-
-    .mine-b-block.is-sm { height: 28px; width: 100%; }
-    .mine-b-block.is-md { height: 40px; width: 100%; }
-    .mine-b-block.is-lg { flex: 1; min-height: 120px; width: 100%; }
-    .mine-b-block.is-rail { height: 56px; width: 100%; }
-
-    .mine-b-note {
-      margin: 0;
-      padding: 10px 12px;
-      border: 1px dashed var(--gz-line-strong);
-      border-radius: 8px;
       background: #fff;
+    }
+
+    .mine-b-home-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--gz-line);
+    }
+
+    .mine-b-home-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: center;
+      font-size: 13px;
       color: var(--gz-ink-2);
-      font-size: 12px;
-      line-height: 1.6;
     }
 
-    .mine-b-note strong {
+    .mine-b-home-meta strong {
       color: var(--gz-ink);
-      font-weight: 650;
+      font-weight: 700;
     }
 
-    @keyframes mine-b-shimmer {
-      0% { background-position: 100% 0; }
-      100% { background-position: -100% 0; }
+    .mine-b-home-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 8px 16px 20px;
+    }
+
+    .mine-b-ops {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .mine-b-ops .btn-ghost,
+    .mine-b-ops .btn-enter {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-enter {
+      border: 1px solid var(--gz-blue);
+      background: var(--gz-blue);
+      color: #fff;
+    }
+
+    .btn-enter:hover {
+      background: var(--gz-blue-hover);
+      border-color: var(--gz-blue-hover);
+    }
+
+    /* 方案 B：进入备课全屏（盖住一二级导航） */
+    .b-prep-full {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      display: none;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    .b-prep-full.is-open {
+      display: flex;
+    }
+
+    .b-prep-full-bar {
+      flex: 0 0 auto;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--gz-line);
+      background: #fff;
+    }
+
+    .b-prep-full-title {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--gz-ink);
+    }
+
+    .b-prep-full-host {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .b-prep-full-host .mine-prep-stage,
+    .b-prep-full .mine-prep-stage {
+      flex: 1;
+      min-height: 0;
     }
 
     /* —— 左栏 —— */
@@ -1194,23 +1241,22 @@
     .ok-dot { color: #1f7a4d; font-weight: 700; }
 
     @media (max-width: 960px) {
-      .mine-work,
-      .mine-b-skel {
-        grid-template-columns: 168px minmax(0, 1fr) 68px;
+      .mine-work {
+        grid-template-columns: 168px minmax(0, 1fr);
+      }
+      .mine-prep-stage {
+        grid-template-columns: minmax(0, 1fr) 68px;
       }
     }
   </style>
 </head>
 <body class="mod">
-  <div class="mod-page mine-page" id="minePage" data-scheme="a">
-    <div class="mine-scheme-bar" aria-label="交互方案切换">
-      <span class="mine-scheme-bar-label">交互对比</span>
-      <div class="mine-scheme-tabs" role="tablist" aria-label="方案 A / 方案 B">
-        <button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="a" id="schemeTabA">方案 A</button>
-        <button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="b" id="schemeTabB">方案 B</button>
-      </div>
-    </div>
+  <div class="mine-scheme-float" id="mineSchemeFloat" role="tablist" aria-label="方案 A / 方案 B">
+    <button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="a" id="schemeTabA">方案 A</button>
+    <button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="b" id="schemeTabB">方案 B</button>
+  </div>
 
+  <div class="mod-page mine-page" id="minePage" data-scheme="a">
     <div class="mine-scheme-pane" data-scheme-pane="a" id="schemePaneA">
     <div class="mine-work" id="mineWork">
       <!-- 左：筛选 + 方案目录树 + 进度 -->
@@ -1249,79 +1295,95 @@
         </div>
       </aside>
 
-      <!-- 中：资源类型 + 资源区 -->
-      <section class="mine-center" aria-label="备课资源区">
-        <div class="res-tabs" role="tablist" aria-label="资源类型">
-          <button type="button" class="res-tab is-on" role="tab" aria-selected="true" data-res="教案">教案</button>
-          <button type="button" class="res-tab" role="tab" aria-selected="false" data-res="课件">课件</button>
-          <button type="button" class="res-tab" role="tab" aria-selected="false" data-res="习题">习题</button>
-        </div>
-
-        <div class="res-stage" id="resStage">
-          <div class="res-empty" id="resEmpty">
-            <p class="res-empty-title" id="resEmptyTitle">当前课时暂无教案</p>
-            <p class="res-empty-desc">可添加资源，或使用 AI 备课快速生成教学设计</p>
-            <div class="res-actions" id="resActionsEmpty">
-              <!-- filled by JS -->
-            </div>
+      <!-- 中+右：备课工作台（方案 B 全屏时整体移入弹层，交互复用） -->
+      <div class="mine-prep-stage" id="prepWorkbench">
+        <section class="mine-center" aria-label="备课资源区">
+          <div class="res-tabs" role="tablist" aria-label="资源类型">
+            <button type="button" class="res-tab is-on" role="tab" aria-selected="true" data-res="教案">教案</button>
+            <button type="button" class="res-tab" role="tab" aria-selected="false" data-res="课件">课件</button>
+            <button type="button" class="res-tab" role="tab" aria-selected="false" data-res="习题">习题</button>
           </div>
-          <div class="res-list-panel" id="resListPanel">
-            <div class="res-list-toolbar">
-              <div class="res-count" id="resCount">| 共0份教案</div>
-              <div class="res-actions" id="resActionsList">
+
+          <div class="res-stage" id="resStage">
+            <div class="res-empty" id="resEmpty">
+              <p class="res-empty-title" id="resEmptyTitle">当前课时暂无教案</p>
+              <p class="res-empty-desc">可添加资源，或使用 AI 备课快速生成教学设计</p>
+              <div class="res-actions" id="resActionsEmpty">
                 <!-- filled by JS -->
               </div>
             </div>
-            <div class="res-list" id="resList"></div>
+            <div class="res-list-panel" id="resListPanel">
+              <div class="res-list-toolbar">
+                <div class="res-count" id="resCount">| 共0份教案</div>
+                <div class="res-actions" id="resActionsList">
+                  <!-- filled by JS -->
+                </div>
+              </div>
+              <div class="res-list" id="resList"></div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 右：纵向功能区 -->
-      <aside class="mine-rail" aria-label="备课功能">
-        <button type="button" class="rail-btn" data-rail="教学反思">
-          <span class="rail-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5h7.5L18 8v11.5H7V4.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 11h5M9.5 14.2h5M9.5 17.2h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          </span>
-          教学反思
-        </button>
-        <button type="button" class="rail-btn" data-rail="邀请听课">
-          <span class="rail-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 18c.9-2.4 2.5-3.6 4.5-3.6s3.6 1.2 4.5 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 8.5h4M18 6.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          </span>
-          邀请听课
-        </button>
-        <button type="button" class="rail-btn" data-rail="导出">
-          <span class="rail-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 10.5 12 14.5 16 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          </span>
-          导出
-        </button>
-      </aside>
+        <aside class="mine-rail" aria-label="备课功能">
+          <button type="button" class="rail-btn" data-rail="教学反思">
+            <span class="rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5h7.5L18 8v11.5H7V4.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 11h5M9.5 14.2h5M9.5 17.2h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            教学反思
+          </button>
+          <button type="button" class="rail-btn" data-rail="邀请听课">
+            <span class="rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 18c.9-2.4 2.5-3.6 4.5-3.6s3.6 1.2 4.5 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 8.5h4M18 6.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            邀请听课
+          </button>
+          <button type="button" class="rail-btn" data-rail="导出">
+            <span class="rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 10.5 12 14.5 16 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            导出
+          </button>
+        </aside>
+      </div>
     </div>
     </div>
 
     <div class="mine-scheme-pane" data-scheme-pane="b" id="schemePaneB" hidden>
-      <div class="mine-b-skel" aria-label="方案 B 骨架">
-        <div class="mine-b-col">
-          <p class="mine-b-note"><strong>方案 B</strong>：骨架占位，等你在本对话里给出设计后再细改。当前勿当作定稿交互。</p>
-          <div class="mine-b-block is-sm"></div>
-          <div class="mine-b-block is-sm"></div>
-          <div class="mine-b-block is-md"></div>
-          <div class="mine-b-block is-lg"></div>
-          <div class="mine-b-block is-md"></div>
+      <div class="mine-b-home" aria-label="方案 B 备课进度表">
+        <div class="mine-b-home-head">
+          <div class="mine-b-home-meta">
+            <span>备课进度 <strong id="bHomePct">0%</strong></span>
+            <span>已备课时 <strong id="bHomeHours">0/0</strong></span>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnBBatchExport">批量导出</button>
         </div>
-        <div class="mine-b-col">
-          <div class="mine-b-block is-md"></div>
-          <div class="mine-b-block is-lg"></div>
-        </div>
-        <div class="mine-b-col">
-          <div class="mine-b-block is-rail"></div>
-          <div class="mine-b-block is-rail"></div>
-          <div class="mine-b-block is-rail"></div>
+        <div class="mine-b-home-body">
+          <table class="data-table" id="bHomeTable">
+            <thead>
+              <tr>
+                <th style="width:44px"><input type="checkbox" class="chk" id="bHomeCheckAll" /></th>
+                <th>课时 / 末级内容</th>
+                <th style="width:72px">课时数</th>
+                <th style="width:72px">状态</th>
+                <th style="width:168px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="bHomeTbody"></tbody>
+          </table>
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- 方案 B：进入备课全屏弹层（挂到壳层，盖住一二级导航） -->
+  <div class="b-prep-full" id="bPrepFull" aria-hidden="true">
+    <div class="b-prep-full-bar">
+      <span class="b-prep-full-title" id="bPrepFullTitle">进入备课</span>
+      <button type="button" class="xbtn" id="bPrepFullClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="b-prep-full-host" id="bPrepFullHost"></div>
   </div>
 
   <!-- AI 备课全屏弹窗：默认关闭，仅点「AI 备课」后打开 -->
@@ -1861,6 +1923,10 @@
         var drawerHours = (typeof findEl === "function" ? findEl("drawerHours") : null) || document.getElementById("drawerHours");
         if (drawerPct) drawerPct.textContent = text;
         if (drawerHours) drawerHours.textContent = doneHours + "/" + totalHours;
+        var bPct = document.getElementById("bHomePct");
+        var bHours = document.getElementById("bHomeHours");
+        if (bPct) bPct.textContent = text;
+        if (bHours) bHours.textContent = doneHours + "/" + totalHours;
       }
 
       function syncEmptyTitle() {
@@ -2046,8 +2112,9 @@
         style.id = "beike-mine-overlay-style";
         style.textContent = css +
           "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}" +
-          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask,#beikeOverlayHost .drawer{pointer-events:auto;}" +
-          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask{background:transparent;}";
+          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask,#beikeOverlayHost .drawer,#beikeOverlayHost .b-prep-full{pointer-events:auto;}" +
+          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask{background:transparent;}" +
+          "#mineSchemeFloat{position:fixed;top:12px;right:16px;z-index:320;}";
         pdoc.head.appendChild(style);
         overlayStyleReady = true;
       }
@@ -2133,19 +2200,36 @@
 
       function renderProgressTable() {
         var tb = findEl("progressTbody") || document.getElementById("progressTbody");
+        if (!tb) return;
+        tb.innerHTML = buildProgressRows(false);
+      }
+
+      function renderBHomeTable() {
+        var tb = document.getElementById("bHomeTbody");
+        if (!tb) return;
+        tb.innerHTML = buildProgressRows(true);
+        syncProgress();
+      }
+
+      function buildProgressRows(withEnter) {
         var rows = [];
         function walk(nodes, depth) {
           (nodes || []).forEach(function (node) {
             if (isLeaf(node)) {
               var st = node.status === "done" ? '<span class="st st-ok">已备</span>' : '<span class="st st-todo">未备</span>';
               var indent = "progress-indent-" + Math.min(depth, 3);
+              var ops = '<button type="button" class="btn-ghost" data-export-leaf="' + node.id + '">导出</button>';
+              if (withEnter) {
+                ops = '<div class="mine-b-ops">' + ops +
+                  '<button type="button" class="btn-enter" data-enter-prep="' + node.id + '">进入备课</button></div>';
+              }
               rows.push(
-                '<tr class="progress-leaf">' +
+                '<tr class="progress-leaf" data-leaf-id="' + node.id + '">' +
                   '<td><input type="checkbox" class="chk progress-row-chk" /></td>' +
                   '<td class="' + indent + '"><span class="progress-leaf-name">' + escapeHtml(node.name) + "</span></td>" +
                   "<td>" + (Number(node.hours) || 1) + "</td>" +
                   "<td>" + st + "</td>" +
-                  '<td><button type="button" class="btn-ghost" data-export-leaf="' + node.id + '">导出</button></td>' +
+                  "<td>" + ops + "</td>" +
                 "</tr>"
               );
               return;
@@ -2160,7 +2244,69 @@
           });
         }
         walk(SCHEME, 0);
-        tb.innerHTML = rows.join("");
+        return rows.join("");
+      }
+
+      function findLeafById(id) {
+        var hit = null;
+        function walk(nodes) {
+          (nodes || []).some(function (node) {
+            if (isLeaf(node) && node.id === id) { hit = node; return true; }
+            return walk(node.children || []);
+          });
+          return !!hit;
+        }
+        walk(SCHEME);
+        return hit;
+      }
+
+      function restorePrepWorkbench() {
+        var stage = findEl("prepWorkbench") || document.getElementById("prepWorkbench");
+        var work = document.getElementById("mineWork");
+        if (stage && work && stage.parentNode !== work) work.appendChild(stage);
+      }
+
+      function openBPrepFull(leafId) {
+        var leaf = findLeafById(leafId);
+        if (leaf) {
+          state.selected = leaf.id;
+          renderTree();
+          renderResources();
+        }
+        var full = findEl("bPrepFull") || document.getElementById("bPrepFull");
+        var host = findEl("bPrepFullHost") || document.getElementById("bPrepFullHost");
+        var stage = findEl("prepWorkbench") || document.getElementById("prepWorkbench");
+        var title = findEl("bPrepFullTitle") || document.getElementById("bPrepFullTitle");
+        if (!full || !host || !stage) return;
+        if (full.classList.contains("is-open")) return;
+        if (title) title.textContent = leaf ? ("进入备课 · " + leaf.name) : "进入备课";
+        if (!overlayHome) overlayHome = full.parentNode;
+        mountOverlays([full]);
+        host = findEl("bPrepFullHost") || host;
+        host.appendChild(stage);
+        full.classList.add("is-open");
+        full.setAttribute("aria-hidden", "false");
+      }
+
+      function closeBPrepFull() {
+        var full = findEl("bPrepFull") || document.getElementById("bPrepFull");
+        if (!full || !full.classList.contains("is-open")) {
+          restorePrepWorkbench();
+          return;
+        }
+        full.classList.remove("is-open");
+        full.setAttribute("aria-hidden", "true");
+        restorePrepWorkbench();
+        releaseOverlays([full]);
+      }
+
+      function mountSchemeFloatToShell() {
+        var bar = document.getElementById("mineSchemeFloat");
+        if (!bar || !canUseParentOverlay()) return;
+        ensureOverlayStyles();
+        try {
+          window.parent.document.body.appendChild(bar);
+        } catch (err) {}
       }
 
       function fillCollective() {
@@ -2207,20 +2353,37 @@
         var paneA = document.getElementById("schemePaneA");
         var paneB = document.getElementById("schemePaneB");
         var isA = which !== "b";
+        if (!isA) closeProgressDrawer();
+        else closeBPrepFull();
         page.setAttribute("data-scheme", isA ? "a" : "b");
         paneA.hidden = !isA;
         paneB.hidden = isA;
-        document.querySelectorAll(".mine-scheme-tab").forEach(function (tab) {
+        var tabs = document.querySelectorAll(".mine-scheme-tab");
+        try {
+          if (canUseParentOverlay()) {
+            tabs = window.parent.document.querySelectorAll("#mineSchemeFloat .mine-scheme-tab");
+            if (!tabs.length) tabs = document.querySelectorAll(".mine-scheme-tab");
+          }
+        } catch (err) {}
+        Array.prototype.forEach.call(tabs, function (tab) {
           var on = tab.getAttribute("data-scheme") === (isA ? "a" : "b");
           tab.classList.toggle("is-on", on);
           tab.setAttribute("aria-selected", on ? "true" : "false");
         });
+        if (!isA) renderBHomeTable();
+        else restorePrepWorkbench();
       }
-      document.querySelectorAll(".mine-scheme-tab").forEach(function (tab) {
-        tab.addEventListener("click", function () {
-          setScheme(tab.getAttribute("data-scheme"));
+      function wireSchemeTabs(root) {
+        var tabs = (root || document).querySelectorAll(".mine-scheme-tab");
+        Array.prototype.forEach.call(tabs, function (tab) {
+          if (tab.__schemeWired) return;
+          tab.__schemeWired = true;
+          tab.addEventListener("click", function () {
+            setScheme(tab.getAttribute("data-scheme"));
+          });
         });
-      });
+      }
+      wireSchemeTabs(document);
 
       document.querySelectorAll(".mine-filter-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -2271,8 +2434,31 @@
       });
       document.getElementById("progressCheckAll").addEventListener("change", function () {
         var on = document.getElementById("progressCheckAll").checked;
-        document.querySelectorAll(".progress-row-chk").forEach(function (c) { c.checked = on; });
+        var tb = findEl("progressTbody") || document.getElementById("progressTbody");
+        if (!tb) return;
+        tb.querySelectorAll(".progress-row-chk").forEach(function (c) { c.checked = on; });
       });
+
+      document.getElementById("btnBBatchExport").addEventListener("click", function () {
+        fillExport();
+        openDlg("dlgExport");
+      });
+      document.getElementById("bHomeTbody").addEventListener("click", function (e) {
+        var enter = e.target.closest("[data-enter-prep]");
+        if (enter) {
+          openBPrepFull(enter.getAttribute("data-enter-prep"));
+          return;
+        }
+        var exp = e.target.closest("[data-export-leaf]");
+        if (!exp) return;
+        fillExport();
+        openDlg("dlgExport");
+      });
+      document.getElementById("bHomeCheckAll").addEventListener("change", function () {
+        var on = document.getElementById("bHomeCheckAll").checked;
+        document.querySelectorAll("#bHomeTbody .progress-row-chk").forEach(function (c) { c.checked = on; });
+      });
+      document.getElementById("bPrepFullClose").addEventListener("click", closeBPrepFull);
 
       document.querySelectorAll("[data-close]").forEach(function (btn) {
         btn.addEventListener("click", function () { closeDlg(btn.getAttribute("data-close")); });
@@ -2402,6 +2588,7 @@
       function closeAllOverlays() {
         closeAi();
         closeProgressDrawer();
+        closeBPrepFull();
         ["dlgCollective", "dlgMineRes", "dlgUpload", "dlgNewDoc", "dlgReflect", "dlgInvite", "dlgExport"].forEach(function (id) {
           var el = findEl(id);
           if (el && el.classList.contains("is-open")) closeDlg(id);
@@ -2438,6 +2625,11 @@
       renderTree();
       renderResources();
       closeAi();
+      mountSchemeFloatToShell();
+      try {
+        if (canUseParentOverlay()) wireSchemeTabs(window.parent.document);
+      } catch (err) {}
+      renderBHomeTable();
     })();
   </script>
 </body>
