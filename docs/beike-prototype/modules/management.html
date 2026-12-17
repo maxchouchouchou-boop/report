@@ -1143,6 +1143,199 @@
     }
     .rt-off-name { color: #98a2b3; }
 
+    /* —— 集备活动跟进：编辑弹窗 + 二级详情 —— */
+    .ca-dlg-mask {
+      position: fixed; inset: 0; z-index: 70;
+      display: none; place-items: center; padding: 20px;
+      background: rgba(28, 40, 52, 0.42);
+    }
+    .ca-dlg-mask.is-open { display: grid; }
+    .ca-dlg {
+      width: min(640px, 100%);
+      max-height: min(860px, 92vh);
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid var(--ref-line);
+      box-shadow: 0 16px 40px rgba(28,40,52,.18);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .ca-dlg-h {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 18px; border-bottom: 1px solid var(--ref-line);
+      font-size: 16px; font-weight: 700; flex-shrink: 0;
+    }
+    .ca-dlg-b { flex: 1; min-height: 0; overflow: auto; padding: 18px 20px 8px; }
+    .ca-dlg-f {
+      display: flex; justify-content: center; gap: 12px;
+      padding: 12px 16px 16px; border-top: 1px solid var(--ref-line); flex-shrink: 0;
+    }
+    .ca-form-row {
+      display: grid; grid-template-columns: 108px minmax(0, 1fr);
+      gap: 10px 12px; align-items: start; margin-bottom: 18px;
+    }
+    .ca-form-label { padding-top: 7px; font-size: 13px; color: var(--ref-ink); }
+    .ca-form-label .req { color: #e34d59; margin-right: 2px; }
+    .ca-form-control {
+      width: 100%; height: 32px; border: 1px solid #d0d5dd; border-radius: 6px;
+      padding: 0 10px; background: #fff;
+    }
+    .ca-form-control:focus {
+      outline: none; border-color: #9db7ff;
+      box-shadow: 0 0 0 3px rgba(47,107,255,.12);
+    }
+    select.ca-form-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398a2b3' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center; padding-right: 28px;
+    }
+    .ca-date-range { display: flex; align-items: center; gap: 8px; }
+    .ca-date-range .ca-form-control { flex: 1; }
+    .ca-date-sep { color: #98a2b3; }
+    .ca-lead-name { display: inline-flex; align-items: center; height: 32px; font-weight: 650; color: #1f2937; }
+    .ca-assist-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .ca-assist-hint { font-size: 12px; color: #98a2b3; }
+    .ca-assist-toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 6px; font-size: 12px; color: #667085;
+    }
+    .ca-link {
+      border: none; background: transparent; color: var(--ref-blue);
+      padding: 0; font-size: 13px;
+    }
+    .ca-link:hover { text-decoration: underline; }
+    .ca-link.is-danger { color: #e34d59; }
+    .ca-assist-table { width: 100%; border-collapse: collapse; }
+    .ca-assist-table th, .ca-assist-table td {
+      padding: 10px 8px; border-bottom: 1px solid #eef1f6; font-size: 13px; text-align: left;
+    }
+    .ca-assist-table th { background: var(--ref-table-h); color: #667085; font-weight: 600; font-size: 12px; }
+
+    .ca-detail-mask {
+      position: fixed; inset: 0; z-index: 80;
+      display: none; flex-direction: column; background: #f3f6fa;
+    }
+    .ca-detail-mask.is-open { display: flex; }
+    .ca-detail-shell { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #f3f6fa; }
+    .ca-detail-top {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 16px;
+      min-height: 56px; padding: 10px 20px; background: #fff; border-bottom: 1px solid #e5eaf2;
+    }
+    .ca-detail-back {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
+      height: 32px; padding: 0 8px 0 2px; border: 0; border-radius: 6px;
+      background: transparent; color: #344054; font-size: 14px; font-weight: 500;
+    }
+    .ca-detail-back:hover { background: #f2f4f7; color: #1c2834; }
+    .ca-detail-back svg { width: 16px; height: 16px; }
+    .ca-detail-meta {
+      flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center;
+      font-size: 14px; color: #1c2834;
+    }
+    .ca-detail-meta .title { font-weight: 700; }
+    .ca-detail-meta .sep {
+      display: inline-block; width: 1px; height: 14px; margin: 0 12px; background: #d0d5dd;
+    }
+    .ca-detail-meta .k { color: #667085; }
+    .ca-detail-meta .v { font-weight: 600; }
+    .ca-detail-avatars { display: inline-flex; align-items: center; margin-left: 8px; }
+    .ca-detail-avatar {
+      width: 28px; height: 28px; margin-left: -8px; border: 2px solid #fff; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #dbeafe; color: #1d4ed8; font-size: 12px; font-weight: 700;
+    }
+    .ca-detail-avatars .ca-detail-avatar:first-child { margin-left: 0; }
+    .ca-detail-avatar.is-more { background: #eef2f7; color: #667085; font-size: 11px; }
+    .ca-detail-done {
+      flex-shrink: 0; height: 32px; padding: 0 14px; border: none; border-radius: 6px;
+      background: var(--ref-blue); color: #fff; font-weight: 600;
+    }
+    .ca-detail-done:hover:not(:disabled) { background: #1f5aef; }
+    .ca-detail-done:disabled { background: #9db7ff; cursor: not-allowed; }
+    .ca-detail-body {
+      flex: 1; min-height: 0; display: grid;
+      grid-template-columns: minmax(0, 1fr) 72px; gap: 0;
+      padding: 12px 12px 12px 16px;
+    }
+    .ca-detail-main {
+      min-width: 0; min-height: 0; display: flex; flex-direction: column;
+      background: #fff; border: 1px solid #e5eaf2; border-radius: 10px; overflow: hidden;
+    }
+    .ca-detail-tabs {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px; border-bottom: 1px solid #eef1f6; flex-shrink: 0;
+    }
+    .ca-detail-tablist { display: flex; gap: 24px; }
+    .ca-detail-tab {
+      position: relative; height: 44px; border: none; background: transparent;
+      color: #667085; font-size: 14px; padding: 0;
+    }
+    .ca-detail-tab.is-on { color: var(--ref-blue); font-weight: 650; }
+    .ca-detail-tab.is-on::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+      height: 3px; border-radius: 3px 3px 0 0; background: var(--ref-blue);
+    }
+    .ca-detail-record {
+      height: 28px; border: 1px solid #d0d5dd; border-radius: 6px;
+      background: #fff; color: #344054; padding: 0 10px; font-size: 12px;
+    }
+    .ca-detail-record:hover { background: #f8fafc; }
+    .ca-detail-pane {
+      flex: 1; min-height: 0; overflow: auto; padding: 24px 20px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .ca-detail-pane.has-list { align-items: stretch; justify-content: flex-start; padding: 0; }
+    .ca-detail-empty { text-align: center; max-width: 360px; }
+    .ca-detail-empty-art { width: 168px; height: 128px; margin: 0 auto 12px; display: block; }
+    .ca-detail-empty-title { margin: 0 0 6px; font-size: 15px; font-weight: 650; color: #1f2937; }
+    .ca-detail-empty-desc { margin: 0 0 16px; font-size: 13px; color: #98a2b3; }
+    .ca-detail-draft-btn {
+      height: 36px; padding: 0 16px; border: none; border-radius: 8px;
+      background: var(--ref-blue); color: #fff; font-weight: 600;
+    }
+    .ca-detail-list { width: 100%; padding: 12px 16px 20px; }
+    .ca-detail-list-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+    }
+    .ca-detail-list-count { margin: 0; font-size: 13px; color: #667085; }
+    .ca-detail-list-count::before {
+      content: ""; display: inline-block; width: 3px; height: 12px; margin-right: 8px;
+      border-radius: 2px; background: var(--ref-blue); vertical-align: -1px;
+    }
+    .ca-detail-res-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 10px; border-bottom: 1px solid #eef1f6;
+    }
+    .ca-detail-res-row:hover { background: #f8fbff; }
+    .ca-detail-res-doc {
+      width: 36px; height: 44px; border-radius: 4px; background: #e8f0ff;
+      color: var(--ref-blue); font-size: 10px; font-weight: 700;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .ca-detail-res-doc.is-ppt { background: #fff3e8; color: #e6862f; }
+    .ca-detail-res-doc.is-pdf { background: #fdecea; color: #e14b4b; }
+    .ca-detail-res-main { min-width: 0; flex: 1; }
+    .ca-detail-res-title {
+      font-size: 14px; font-weight: 650; color: #1f2937;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .ca-detail-res-meta { margin-top: 4px; font-size: 12px; color: #98a2b3; }
+    .ca-detail-rail {
+      display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 8px;
+    }
+    .ca-detail-rail-btn {
+      width: 64px; border: none; background: transparent; color: #667085;
+      font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0;
+    }
+    .ca-detail-rail-btn:hover { color: var(--ref-blue); }
+    .ca-detail-rail-ico {
+      width: 36px; height: 36px; border-radius: 10px; background: #fff;
+      border: 1px solid #e5eaf2; display: grid; place-items: center; color: inherit;
+    }
+    .ca-detail-rail-ico svg { width: 18px; height: 18px; }
+    .ca-status-todo { background: #e8f0ff; color: var(--ref-blue); }
+    .ca-status-doing { background: #e8f6ee; color: #1f7a4d; }
+    .ca-status-done { background: #f2f4f7; color: #667085; }
+
     .toast {
       position: fixed;
       right: 20px;
@@ -1377,37 +1570,23 @@
         <div class="toolbar">
           <div class="search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
-            <input class="search" type="search" data-filter="collective" placeholder="请输入集备活动名称" />
+            <input class="search" type="search" id="caSearch" data-filter="collective" placeholder="请输入集备活动名称" />
           </div>
-          <button type="button" class="btn-primary" data-action="add-collective">+ 新建集备活动</button>
+          <span class="scheme-total">共 <strong id="caTotal">0</strong> 个活动</span>
         </div>
         <div class="table-card">
           <table data-table="collective">
             <thead>
               <tr>
-                <th>活动名称</th>
-                <th>备课组</th>
-                <th>时间</th>
-                <th>状态</th>
-                <th>操作</th>
+                <th style="width:28%">活动名称</th>
+                <th style="width:14%">备课组</th>
+                <th style="width:18%">主备人</th>
+                <th style="width:22%">时间</th>
+                <th style="width:10%">状态</th>
+                <th style="width:12%">操作</th>
               </tr>
             </thead>
-            <tbody>
-              <tr data-name="七年级语文第一单元集体备课">
-                <td>七年级语文第一单元集体备课</td>
-                <td>初中语文备课组</td>
-                <td>03-18 14:00</td>
-                <td><span class="tag tag-ok">进行中</span></td>
-                <td class="ops"><button type="button" data-op="view">查看</button><button type="button" data-op="edit">跟进</button></td>
-              </tr>
-              <tr data-name="四年级数学概念建构课研讨">
-                <td>四年级数学概念建构课研讨</td>
-                <td>小学数学备课组</td>
-                <td>03-20 15:30</td>
-                <td><span class="tag tag-blue">已排期</span></td>
-                <td class="ops"><button type="button" data-op="view">查看</button><button type="button" data-op="edit">跟进</button></td>
-              </tr>
-            </tbody>
+            <tbody id="caBody"></tbody>
           </table>
           <div class="empty" data-empty="collective" hidden>暂无数据</div>
         </div>
@@ -1555,6 +1734,166 @@
     </div>
   </div>
 
+  <!-- 集备活动：查看 = 编辑态表单弹窗 -->
+  <div class="ca-dlg-mask" id="caEditMask" aria-hidden="true">
+    <div class="ca-dlg" role="dialog" aria-modal="true" aria-labelledby="caEditTitle">
+      <div class="ca-dlg-h">
+        <span id="caEditTitle">编辑集备活动</span>
+        <button type="button" class="icon-btn" id="caEditClose" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="ca-dlg-b">
+        <div class="ca-form-row">
+          <div class="ca-form-label"><span class="req">*</span>选择备课组</div>
+          <div>
+            <select class="ca-form-control" id="caFldGroup" aria-label="选择备课组">
+              <option value="">请选择</option>
+              <option>语文备课组</option>
+              <option>数学备课组</option>
+              <option>英语备课组</option>
+            </select>
+          </div>
+        </div>
+        <div class="ca-form-row">
+          <div class="ca-form-label"><span class="req">*</span>活动主题</div>
+          <div>
+            <input class="ca-form-control" id="caFldTheme" type="text" maxlength="60" placeholder="请输入主题名称" />
+          </div>
+        </div>
+        <div class="ca-form-row">
+          <div class="ca-form-label"><span class="req">*</span>活动时间</div>
+          <div class="ca-date-range">
+            <input class="ca-form-control" id="caFldStart" type="date" aria-label="开始日期" />
+            <span class="ca-date-sep">~</span>
+            <input class="ca-form-control" id="caFldEnd" type="date" aria-label="结束日期" />
+          </div>
+        </div>
+        <div class="ca-form-row">
+          <div class="ca-form-label"><span class="req">*</span>主备人</div>
+          <div><span class="ca-lead-name" id="caFldLead">—</span></div>
+        </div>
+        <div class="ca-form-row">
+          <div class="ca-form-label">协备人</div>
+          <div>
+            <div class="ca-assist-head">
+              <button type="button" class="ca-link" id="caBtnPickAssist">请选择</button>
+              <span class="ca-assist-hint">组成员必参加，可继续添加组外人员一起集备</span>
+            </div>
+            <div class="ca-assist-toolbar">
+              <span id="caAssistCount">共 0 人</span>
+              <button type="button" class="ca-link is-danger" id="caBtnBatchDelAssist">批量删除</button>
+            </div>
+            <table class="ca-assist-table">
+              <thead>
+                <tr>
+                  <th style="width:40px"><input type="checkbox" id="caChkAssistAll" aria-label="全选协备人" /></th>
+                  <th style="width:64px">序号</th>
+                  <th>教师</th>
+                  <th style="width:56px">操作</th>
+                </tr>
+              </thead>
+              <tbody id="caAssistBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="ca-dlg-f">
+        <button type="button" class="btn" id="caEditCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="caEditSave">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 集备活动：跟进 = 二级详情页（对齐集体备课详情） -->
+  <div class="ca-detail-mask" id="caDetailMask" aria-hidden="true">
+    <div class="ca-detail-shell" role="dialog" aria-modal="true" aria-labelledby="caDetailTitle">
+      <header class="ca-detail-top">
+        <button type="button" class="ca-detail-back" id="caDetailBack" aria-label="返回">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M10 3.5L5.5 8 10 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          返回
+        </button>
+        <div class="ca-detail-meta">
+          <span class="title" id="caDetailTitle">—</span>
+          <span class="sep" aria-hidden="true"></span>
+          <span><span class="k">主备老师：</span><span class="v" id="caDetailLead">—</span></span>
+          <span class="sep" aria-hidden="true"></span>
+          <span>
+            <span class="k">集备老师：</span><span class="v" id="caDetailAssistCount">0人</span>
+            <span class="ca-detail-avatars" id="caDetailAvatars" aria-hidden="true"></span>
+          </span>
+        </div>
+        <button type="button" class="ca-detail-done" id="caDetailDone" disabled>完成集备活动</button>
+      </header>
+      <div class="ca-detail-body">
+        <div class="ca-detail-main">
+          <div class="ca-detail-tabs">
+            <div class="ca-detail-tablist" role="tablist" aria-label="集备资源类型">
+              <button type="button" class="ca-detail-tab is-on" role="tab" aria-selected="true" data-ca-tab="教案">教案</button>
+              <button type="button" class="ca-detail-tab" role="tab" aria-selected="false" data-ca-tab="课件">课件</button>
+              <button type="button" class="ca-detail-tab" role="tab" aria-selected="false" data-ca-tab="习题">习题</button>
+            </div>
+            <button type="button" class="ca-detail-record" id="caDetailRecord">课时协作记录</button>
+          </div>
+          <div class="ca-detail-pane" id="caDetailPane">
+            <div class="ca-detail-empty" id="caDetailEmpty">
+              <svg class="ca-detail-empty-art" viewBox="0 0 168 128" fill="none" aria-hidden="true">
+                <rect x="46" y="18" width="86" height="78" rx="10" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.5"/>
+                <rect x="58" y="32" width="62" height="8" rx="4" fill="#C7D2FE"/>
+                <rect x="58" y="46" width="48" height="6" rx="3" fill="#E0E7FF"/>
+                <rect x="58" y="58" width="54" height="6" rx="3" fill="#E0E7FF"/>
+                <rect x="58" y="70" width="36" height="6" rx="3" fill="#E0E7FF"/>
+                <circle cx="54" cy="96" r="18" fill="#DBEAFE"/>
+                <circle cx="54" cy="90" r="7" fill="#93C5FD"/>
+                <path d="M40 112c2.5-10 25.5-10 28 0" fill="#93C5FD"/>
+                <rect x="78" y="88" width="42" height="26" rx="6" fill="#185DCC"/>
+                <path d="M90 97h18M90 105h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <p class="ca-detail-empty-title" id="caDetailEmptyTitle">您是主备教师，快添加资源吧</p>
+              <p class="ca-detail-empty-desc">添加资源后，即可对内容进行集备</p>
+              <button type="button" class="ca-detail-draft-btn" id="caDetailAddRes">添加资源</button>
+            </div>
+            <div class="ca-detail-list" id="caDetailList" hidden>
+              <div class="ca-detail-list-head">
+                <p class="ca-detail-list-count" id="caDetailListCount">共0份教案资源</p>
+                <button type="button" class="ca-detail-draft-btn" id="caDetailAddResList">添加资源</button>
+              </div>
+              <div id="caDetailResList"></div>
+            </div>
+          </div>
+        </div>
+        <aside class="ca-detail-rail" aria-label="集备工具">
+          <button type="button" class="ca-detail-rail-btn" data-ca-rail="video">
+            <span class="ca-detail-rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="4.5" width="11" height="11" rx="2.2" stroke="currentColor" stroke-width="1.6"/><path d="M13.5 8.2L17.2 6v8l-3.7-2.2V8.2z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+            </span>
+            视频讨论
+          </button>
+          <button type="button" class="ca-detail-rail-btn" data-ca-rail="audio">
+            <span class="ca-detail-rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 9.5a5.5 5.5 0 0011 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M10 15v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            语言讨论
+          </button>
+          <button type="button" class="ca-detail-rail-btn" data-ca-rail="scan">
+            <span class="ca-detail-rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M4 7V5.2A1.2 1.2 0 015.2 4H7M13 4h1.8A1.2 1.2 0 0116 5.2V7M16 13v1.8a1.2 1.2 0 01-1.2 1.2H13M7 16H5.2A1.2 1.2 0 014 14.8V13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="7" y="7" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.4"/></svg>
+            </span>
+            扫码说课
+          </button>
+          <button type="button" class="ca-detail-rail-btn" data-ca-rail="export">
+            <span class="ca-detail-rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M10 3.5v8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 8.5L10 12l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            导出
+          </button>
+        </aside>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" hidden></div>
 
 
@@ -1585,6 +1924,7 @@
           else p.setAttribute("hidden", "");
         });
         if (key === "personal") renderPersonalProgress();
+        if (key === "collective") renderCollectiveFollow();
         if (key === "resource") renderResourceTypes();
       }
       tabs.forEach(function (t) {
@@ -1637,6 +1977,402 @@
           filterTable(input.getAttribute("data-filter"), input.value);
         });
       });
+
+      /* —— 集备活动跟进：列表 = 集体备课全部活动；查看=编辑弹窗；跟进=二级详情 —— */
+      var CA_ME = "周宏宇";
+      var CA_GROUP_MEMBERS = {
+        "语文备课组": ["杜菲", "管云龙", "李明", "王芳", "陈晨"],
+        "数学备课组": ["李明", "王芳", "赵雪"],
+        "英语备课组": ["陈晨", "赵雪", "周杰"]
+      };
+      var collectiveActivities = [
+        {
+          id: 1,
+          theme: "2 丁香结",
+          group: "语文备课组",
+          start: "2026-12-17",
+          end: "2026-12-26",
+          lead: "周宏宇",
+          assist: ["杜菲", "管云龙", "李明", "王芳", "陈晨"],
+          resources: {
+            "教案": [],
+            "课件": [],
+            "习题": []
+          }
+        },
+        {
+          id: 2,
+          theme: "亿以内数的认识",
+          group: "数学备课组",
+          start: "2026-12-20",
+          end: "2026-12-28",
+          lead: "李明",
+          assist: ["王芳", "赵雪"],
+          resources: { "教案": [{ id: "r1", name: "大数认识教案.docx", type: "doc", time: "2026-12-17 10:20" }], "课件": [], "习题": [] }
+        },
+        {
+          id: 3,
+          theme: "Unit 1 Reading",
+          group: "英语备课组",
+          start: "2026-12-10",
+          end: "2026-12-15",
+          lead: "陈晨",
+          assist: ["赵雪", "周杰"],
+          resources: { "教案": [], "课件": [], "习题": [] }
+        },
+        {
+          id: 4,
+          theme: "3 古诗词三首",
+          group: "语文备课组",
+          start: "2026-12-22",
+          end: "2026-12-30",
+          lead: "杜菲",
+          assist: ["周宏宇", "管云龙"],
+          resources: { "教案": [], "课件": [], "习题": [] }
+        },
+        {
+          id: 5,
+          theme: "面积单位换算",
+          group: "数学备课组",
+          start: "2026-11-01",
+          end: "2026-11-08",
+          lead: "王芳",
+          assist: ["李明"],
+          resources: {
+            "教案": [{ id: "r2", name: "面积单位教案.docx", type: "doc", time: "2026-11-03 09:12" }],
+            "课件": [{ id: "r3", name: "面积单位课件.pptx", type: "ppt", time: "2026-11-04 15:40" }],
+            "习题": []
+          }
+        }
+      ];
+      var caEditId = null;
+      var caAssistMembers = [];
+      var caDetailId = null;
+      var caDetailTab = "教案";
+      var caEditMask = document.getElementById("caEditMask");
+      var caDetailMask = document.getElementById("caDetailMask");
+      var caBody = document.getElementById("caBody");
+      var caTotal = document.getElementById("caTotal");
+      var caEmpty = document.querySelector('[data-empty="collective"]');
+
+      function caEscape(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function caFind(id) {
+        return collectiveActivities.find(function (a) { return String(a.id) === String(id); }) || null;
+      }
+      function caStatusOf(item) {
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var s = item.start ? new Date(item.start + "T00:00:00") : null;
+        var e = item.end ? new Date(item.end + "T00:00:00") : null;
+        if (s && today < s) return { key: "todo", label: "未开始", cls: "ca-status-todo" };
+        if (e && today > e) return { key: "done", label: "已结束", cls: "ca-status-done" };
+        return { key: "doing", label: "进行中", cls: "ca-status-doing" };
+      }
+      function caHasAnyResource(item) {
+        var res = item.resources || {};
+        return ["教案", "课件", "习题"].some(function (k) { return (res[k] || []).length > 0; });
+      }
+
+      function renderCollectiveFollow() {
+        if (!caBody) return;
+        var q = ((document.getElementById("caSearch") || {}).value || "").trim().toLowerCase();
+        caBody.innerHTML = "";
+        var visible = 0;
+        collectiveActivities.forEach(function (a) {
+          var blob = [a.theme, a.group, a.lead].join(" ").toLowerCase();
+          if (q && blob.indexOf(q) === -1) return;
+          visible++;
+          var st = caStatusOf(a);
+          var tr = document.createElement("tr");
+          tr.setAttribute("data-name", a.theme + " " + a.group + " " + a.lead);
+          tr.innerHTML =
+            "<td>" + caEscape(a.theme) + "</td>" +
+            "<td>" + caEscape(a.group) + "</td>" +
+            "<td>" + caEscape(a.lead) + "</td>" +
+            "<td>" + caEscape(a.start || "—") + " ~ " + caEscape(a.end || "—") + "</td>" +
+            '<td><span class="tag ' + st.cls + '">' + st.label + "</span></td>" +
+            '<td class="ops">' +
+              '<button type="button" data-ca-view="' + a.id + '">查看</button>' +
+              '<button type="button" data-ca-follow="' + a.id + '">跟进</button>' +
+            "</td>";
+          caBody.appendChild(tr);
+        });
+        if (caTotal) caTotal.textContent = String(visible);
+        if (caEmpty) caEmpty.hidden = visible > 0;
+      }
+
+      function caRenderAssistTable() {
+        var body = document.getElementById("caAssistBody");
+        var count = document.getElementById("caAssistCount");
+        var chkAll = document.getElementById("caChkAssistAll");
+        if (!body) return;
+        if (count) count.textContent = "共 " + caAssistMembers.length + " 人";
+        body.innerHTML = caAssistMembers.map(function (name, idx) {
+          return (
+            '<tr data-name="' + caEscape(name) + '">' +
+              '<td><input class="ca-assist-chk" type="checkbox" /></td>' +
+              "<td>" + (idx + 1) + "</td>" +
+              "<td>" + caEscape(name) + "</td>" +
+              '<td><button type="button" class="ca-link is-danger" data-ca-del-assist="' + caEscape(name) + '">删除</button></td>' +
+            "</tr>"
+          );
+        }).join("");
+        if (chkAll) chkAll.checked = false;
+      }
+
+      function openCaEdit(id) {
+        var item = caFind(id);
+        if (!item || !caEditMask) return;
+        caEditId = id;
+        document.getElementById("caEditTitle").textContent = "编辑集备活动";
+        document.getElementById("caFldGroup").value = item.group || "";
+        document.getElementById("caFldTheme").value = item.theme || "";
+        document.getElementById("caFldStart").value = item.start || "";
+        document.getElementById("caFldEnd").value = item.end || "";
+        document.getElementById("caFldLead").textContent = item.lead || CA_ME;
+        caAssistMembers = (item.assist || []).slice();
+        caRenderAssistTable();
+        caEditMask.classList.add("is-open");
+        caEditMask.setAttribute("aria-hidden", "false");
+      }
+
+      function closeCaEdit() {
+        if (!caEditMask) return;
+        caEditMask.classList.remove("is-open");
+        caEditMask.setAttribute("aria-hidden", "true");
+        caEditId = null;
+      }
+
+      function saveCaEdit() {
+        var item = caFind(caEditId);
+        if (!item) return;
+        var group = document.getElementById("caFldGroup").value;
+        var theme = (document.getElementById("caFldTheme").value || "").trim();
+        var start = document.getElementById("caFldStart").value;
+        var end = document.getElementById("caFldEnd").value;
+        if (!group) { toast("请选择备课组"); return; }
+        if (!theme) { toast("请输入主题名称"); return; }
+        if (!start || !end) { toast("请选择活动时间"); return; }
+        if (start > end) { toast("结束日期不能早于开始日期"); return; }
+        item.group = group;
+        item.theme = theme;
+        item.start = start;
+        item.end = end;
+        item.assist = caAssistMembers.slice();
+        closeCaEdit();
+        renderCollectiveFollow();
+        toast("已保存集备活动");
+      }
+
+      function caRenderDetailAvatars(item) {
+        var host = document.getElementById("caDetailAvatars");
+        if (!host) return;
+        var names = [item.lead].concat(item.assist || []).filter(Boolean);
+        var show = names.slice(0, 4);
+        var extra = names.length - show.length;
+        host.innerHTML = show.map(function (n) {
+          return '<span class="ca-detail-avatar">' + caEscape(String(n).slice(-1)) + "</span>";
+        }).join("") + (extra > 0 ? '<span class="ca-detail-avatar is-more">+' + extra + "</span>" : "");
+      }
+
+      function caSyncDetailPane(item) {
+        var pane = document.getElementById("caDetailPane");
+        var empty = document.getElementById("caDetailEmpty");
+        var list = document.getElementById("caDetailList");
+        var resList = document.getElementById("caDetailResList");
+        var count = document.getElementById("caDetailListCount");
+        var doneBtn = document.getElementById("caDetailDone");
+        var tab = caDetailTab || "教案";
+        var files = ((item.resources || {})[tab]) || [];
+        if (doneBtn) {
+          var canDone = caHasAnyResource(item) && caStatusOf(item).key !== "done";
+          doneBtn.disabled = !canDone;
+        }
+        if (!files.length) {
+          if (pane) pane.classList.remove("has-list");
+          if (empty) empty.hidden = false;
+          if (list) list.hidden = true;
+          var emptyTitle = document.getElementById("caDetailEmptyTitle");
+          if (emptyTitle) {
+            emptyTitle.textContent = item.lead === CA_ME
+              ? "您是主备教师，快添加资源吧"
+              : "暂无" + tab + "资源";
+          }
+          return;
+        }
+        if (pane) pane.classList.add("has-list");
+        if (empty) empty.hidden = true;
+        if (list) list.hidden = false;
+        if (count) count.textContent = "共" + files.length + "份" + tab + "资源";
+        if (resList) {
+          resList.innerHTML = files.map(function (f) {
+            var cls = f.type === "ppt" ? "is-ppt" : (f.type === "pdf" ? "is-pdf" : "");
+            var label = f.type === "ppt" ? "PPT" : (f.type === "pdf" ? "PDF" : "DOC");
+            return (
+              '<div class="ca-detail-res-row">' +
+                '<div class="ca-detail-res-doc ' + cls + '">' + label + "</div>" +
+                '<div class="ca-detail-res-main">' +
+                  '<div class="ca-detail-res-title">' + caEscape(f.name) + "</div>" +
+                  '<div class="ca-detail-res-meta">' + caEscape(f.time || "") + "</div>" +
+                "</div>" +
+              "</div>"
+            );
+          }).join("");
+        }
+      }
+
+      function openCaDetail(id) {
+        var item = caFind(id);
+        if (!item || !caDetailMask) return;
+        caDetailId = id;
+        caDetailTab = "教案";
+        document.getElementById("caDetailTitle").textContent = item.theme || "—";
+        document.getElementById("caDetailLead").textContent = item.lead || "—";
+        var peopleN = 1 + ((item.assist && item.assist.length) || 0);
+        document.getElementById("caDetailAssistCount").textContent = peopleN + "人";
+        caRenderDetailAvatars(item);
+        [].slice.call(document.querySelectorAll("[data-ca-tab]")).forEach(function (tab) {
+          var on = tab.getAttribute("data-ca-tab") === "教案";
+          tab.classList.toggle("is-on", on);
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        caSyncDetailPane(item);
+        caDetailMask.classList.add("is-open");
+        caDetailMask.setAttribute("aria-hidden", "false");
+      }
+
+      function closeCaDetail() {
+        if (!caDetailMask) return;
+        caDetailMask.classList.remove("is-open");
+        caDetailMask.setAttribute("aria-hidden", "true");
+        caDetailId = null;
+      }
+
+      function caAddDemoResource() {
+        var item = caFind(caDetailId);
+        if (!item) return;
+        if (!item.resources) item.resources = { "教案": [], "课件": [], "习题": [] };
+        var tab = caDetailTab || "教案";
+        if (!item.resources[tab]) item.resources[tab] = [];
+        var ext = tab === "课件" ? "pptx" : "docx";
+        var type = tab === "课件" ? "ppt" : "doc";
+        item.resources[tab].push({
+          id: "r" + Date.now(),
+          name: item.theme + "·" + tab + "." + ext,
+          type: type,
+          time: "2026-12-17 18:00"
+        });
+        caSyncDetailPane(item);
+        toast("已添加" + tab + "资源");
+      }
+
+      /* edit dialog events */
+      ["caEditClose", "caEditCancel"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("click", closeCaEdit);
+      });
+      if (caEditMask) {
+        caEditMask.addEventListener("click", function (e) {
+          if (e.target === caEditMask) closeCaEdit();
+        });
+      }
+      var caEditSave = document.getElementById("caEditSave");
+      if (caEditSave) caEditSave.addEventListener("click", saveCaEdit);
+      var caBtnPickAssist = document.getElementById("caBtnPickAssist");
+      if (caBtnPickAssist) {
+        caBtnPickAssist.addEventListener("click", function () {
+          var g = document.getElementById("caFldGroup").value;
+          if (!g) { toast("请先选择备课组"); return; }
+          var pool = (CA_GROUP_MEMBERS[g] || []).concat(["外请教师甲", "外请教师乙"]);
+          var pick = pool.filter(function (n) { return caAssistMembers.indexOf(n) < 0; })[0];
+          if (!pick) { toast("暂无可添加人员（示意）"); return; }
+          caAssistMembers.push(pick);
+          caRenderAssistTable();
+        });
+      }
+      var caBtnBatchDelAssist = document.getElementById("caBtnBatchDelAssist");
+      if (caBtnBatchDelAssist) {
+        caBtnBatchDelAssist.addEventListener("click", function () {
+          var body = document.getElementById("caAssistBody");
+          if (!body) return;
+          var kept = [];
+          [].slice.call(body.querySelectorAll("tr[data-name]")).forEach(function (tr) {
+            var chk = tr.querySelector(".ca-assist-chk");
+            if (!(chk && chk.checked)) kept.push(tr.getAttribute("data-name"));
+          });
+          if (kept.length === caAssistMembers.length) {
+            toast("请先勾选要删除的协备人");
+            return;
+          }
+          caAssistMembers = kept;
+          caRenderAssistTable();
+        });
+      }
+      var caChkAssistAll = document.getElementById("caChkAssistAll");
+      if (caChkAssistAll) {
+        caChkAssistAll.addEventListener("change", function () {
+          [].slice.call(document.querySelectorAll(".ca-assist-chk")).forEach(function (chk) {
+            chk.checked = caChkAssistAll.checked;
+          });
+        });
+      }
+      var caFldGroup = document.getElementById("caFldGroup");
+      if (caFldGroup) {
+        caFldGroup.addEventListener("change", function () {
+          caAssistMembers = (CA_GROUP_MEMBERS[caFldGroup.value] || []).slice();
+          caRenderAssistTable();
+        });
+      }
+      document.addEventListener("click", function (e) {
+        var del = e.target.closest("[data-ca-del-assist]");
+        if (!del) return;
+        var name = del.getAttribute("data-ca-del-assist");
+        caAssistMembers = caAssistMembers.filter(function (n) { return n !== name; });
+        caRenderAssistTable();
+      });
+
+      /* detail events */
+      var caDetailBack = document.getElementById("caDetailBack");
+      if (caDetailBack) caDetailBack.addEventListener("click", closeCaDetail);
+      var caDetailDone = document.getElementById("caDetailDone");
+      if (caDetailDone) {
+        caDetailDone.addEventListener("click", function () {
+          if (caDetailDone.disabled) return;
+          toast("已完成集备活动（示意）");
+          closeCaDetail();
+          renderCollectiveFollow();
+        });
+      }
+      var caDetailRecord = document.getElementById("caDetailRecord");
+      if (caDetailRecord) caDetailRecord.addEventListener("click", function () { toast("课时协作记录（示意）"); });
+      [].slice.call(document.querySelectorAll("[data-ca-tab]")).forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          caDetailTab = tab.getAttribute("data-ca-tab") || "教案";
+          [].slice.call(document.querySelectorAll("[data-ca-tab]")).forEach(function (t) {
+            var on = t === tab;
+            t.classList.toggle("is-on", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          var item = caFind(caDetailId);
+          if (item) caSyncDetailPane(item);
+        });
+      });
+      ["caDetailAddRes", "caDetailAddResList"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("click", caAddDemoResource);
+      });
+      [].slice.call(document.querySelectorAll("[data-ca-rail]")).forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var map = { video: "视频讨论", audio: "语言讨论", scan: "扫码说课", export: "导出" };
+          toast((map[btn.getAttribute("data-ca-rail")] || "操作") + "（示意）");
+        });
+      });
+      var caSearch = document.getElementById("caSearch");
+      if (caSearch) {
+        caSearch.addEventListener("input", function () { renderCollectiveFollow(); });
+      }
 
       /* —— 资源类型管理：系统内置，不可新增/删除 —— */
       var RT_ALL_FORMATS = [
@@ -2720,11 +3456,21 @@
           return;
         }
 
+        var caView = e.target.closest("[data-ca-view]");
+        if (caView) {
+          openCaEdit(caView.getAttribute("data-ca-view"));
+          return;
+        }
+        var caFollow = e.target.closest("[data-ca-follow]");
+        if (caFollow) {
+          openCaDetail(caFollow.getAttribute("data-ca-follow"));
+          return;
+        }
+
         var a = e.target.closest("[data-action]");
         if (a && a.getAttribute("data-action") !== "add-scheme") {
           var map = {
-            "export-personal": "已触发导出进度",
-            "add-collective": "打开新建集备活动"
+            "export-personal": "已触发导出进度"
           };
           toast(map[a.getAttribute("data-action")] || "已操作");
           return;
