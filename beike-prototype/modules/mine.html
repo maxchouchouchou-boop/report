@@ -2407,53 +2407,69 @@
       function enableSchemeFloatDrag(bar) {
         if (!bar || bar.__dragWired) return;
         bar.__dragWired = true;
-        var pid = null;
+        var active = false;
+        var dragging = false;
         var startX = 0;
         var startY = 0;
         var origL = 0;
         var origT = 0;
-        var moved = false;
-        bar.addEventListener("pointerdown", function (e) {
-          if (e.button !== 0) return;
-          moved = false;
-          pid = e.pointerId;
-          try { bar.setPointerCapture(pid); } catch (err) {}
-          var rect = bar.getBoundingClientRect();
-          startX = e.clientX;
-          startY = e.clientY;
-          origL = rect.left;
-          origT = rect.top;
-          bar.style.left = origL + "px";
-          bar.style.top = origT + "px";
-          bar.style.right = "auto";
-        });
-        bar.addEventListener("pointermove", function (e) {
-          if (pid == null || e.pointerId !== pid) return;
+        var pid = null;
+
+        function onMove(e) {
+          if (!active || (pid != null && e.pointerId !== pid)) return;
           var dx = e.clientX - startX;
           var dy = e.clientY - startY;
-          if (!moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
-            moved = true;
+          if (!dragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+            dragging = true;
             bar.classList.add("is-dragging");
+            var rect = bar.getBoundingClientRect();
+            origL = rect.left;
+            origT = rect.top;
+            startX = e.clientX;
+            startY = e.clientY;
+            bar.style.left = origL + "px";
+            bar.style.top = origT + "px";
+            bar.style.right = "auto";
+            try { bar.setPointerCapture(pid); } catch (err) {}
           }
-          if (!moved) return;
+          if (!dragging) return;
           var doc = bar.ownerDocument;
           var maxX = Math.max(0, doc.documentElement.clientWidth - bar.offsetWidth);
           var maxY = Math.max(0, doc.documentElement.clientHeight - bar.offsetHeight);
-          bar.style.left = Math.min(maxX, Math.max(0, origL + dx)) + "px";
-          bar.style.top = Math.min(maxY, Math.max(0, origT + dy)) + "px";
-        });
-        function endDrag(e) {
-          if (pid == null || (e && e.pointerId !== pid)) return;
-          try { bar.releasePointerCapture(pid); } catch (err) {}
+          bar.style.left = Math.min(maxX, Math.max(0, origL + (e.clientX - startX))) + "px";
+          bar.style.top = Math.min(maxY, Math.max(0, origT + (e.clientY - startY))) + "px";
+        }
+
+        function onUp(e) {
+          if (!active || (pid != null && e.pointerId !== pid)) return;
+          active = false;
+          var doc = bar.ownerDocument;
+          doc.removeEventListener("pointermove", onMove, true);
+          doc.removeEventListener("pointerup", onUp, true);
+          doc.removeEventListener("pointercancel", onUp, true);
+          try { if (pid != null) bar.releasePointerCapture(pid); } catch (err) {}
           pid = null;
           bar.classList.remove("is-dragging");
-          if (moved) {
+          if (dragging) {
+            dragging = false;
             bar.__suppressClick = true;
-            setTimeout(function () { bar.__suppressClick = false; }, 0);
+            setTimeout(function () { bar.__suppressClick = false; }, 50);
           }
         }
-        bar.addEventListener("pointerup", endDrag);
-        bar.addEventListener("pointercancel", endDrag);
+
+        bar.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0) return;
+          active = true;
+          dragging = false;
+          pid = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          var doc = bar.ownerDocument;
+          doc.addEventListener("pointermove", onMove, true);
+          doc.addEventListener("pointerup", onUp, true);
+          doc.addEventListener("pointercancel", onUp, true);
+        });
+
         bar.addEventListener("click", function (e) {
           if (!bar.__suppressClick) return;
           e.preventDefault();
@@ -2462,13 +2478,14 @@
       }
 
       function mountSchemeFloatToShell() {
-        var bar = document.getElementById("mineSchemeFloat");
+        var bar = document.getElementById("mineSchemeFloat") || (canUseParentOverlay() ? window.parent.document.getElementById("mineSchemeFloat") : null);
         if (!bar) return;
-        if (canUseParentOverlay()) {
+        if (canUseParentOverlay() && bar.ownerDocument === document) {
           ensureOverlayStyles();
           try { window.parent.document.body.appendChild(bar); } catch (err) {}
         }
         enableSchemeFloatDrag(bar);
+        wireSchemeTabs(bar.ownerDocument || document);
       }
 
       function fillCollective() {
@@ -2620,11 +2637,21 @@
         else restorePrepWorkbench();
       }
       function wireSchemeTabs(root) {
-        var tabs = (root || document).querySelectorAll(".mine-scheme-tab");
+        var scope = root || document;
+        var tabs = [];
+        if (scope && scope.querySelectorAll) {
+          tabs = scope.id === "mineSchemeFloat"
+            ? scope.querySelectorAll(".mine-scheme-tab")
+            : scope.querySelectorAll("#mineSchemeFloat .mine-scheme-tab, .mine-scheme-tab");
+        }
         Array.prototype.forEach.call(tabs, function (tab) {
           if (tab.__schemeWired) return;
           tab.__schemeWired = true;
-          tab.addEventListener("click", function () {
+          tab.addEventListener("click", function (e) {
+            var bar = tab.closest("#mineSchemeFloat");
+            if (bar && bar.__suppressClick) return;
+            e.preventDefault();
+            e.stopPropagation();
             setScheme(tab.getAttribute("data-scheme"));
           });
         });
