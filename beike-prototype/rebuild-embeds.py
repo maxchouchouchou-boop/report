@@ -227,10 +227,7 @@ def js_string(value: str) -> str:
     return json.dumps(value, ensure_ascii=False).replace("</", "<\\/")
 
 
-def build_preview() -> None:
-    if not SHELL.exists():
-        raise SystemExit("preview.shell.html missing")
-    shell = inline_stylesheets(SHELL.read_text(encoding="utf-8"))
+def build_module_docs() -> str:
     docs = {
         "home": inline_stylesheets(HOME_EMBED.read_text(encoding="utf-8")),
         "management": inline_stylesheets(MGMT_EMBED.read_text(encoding="utf-8")),
@@ -240,14 +237,24 @@ def build_preview() -> None:
     blob = "window.MODULE_DOCS = {\n" + ",\n".join(
         f"  {json.dumps(key)}: {js_string(html)}" for key, html in docs.items()
     ) + "\n};\n"
-    marker = "  <script>\n    (function () {"
-    if marker not in shell:
-        raise SystemExit("preview.shell.html script marker not found")
+    docs_path = ROOT / "module-docs.js"
+    docs_path.write_text(blob, encoding="utf-8")
+    return blob
+
+
+def build_preview() -> None:
+    if not SHELL.exists():
+        raise SystemExit("preview.shell.html missing")
+    shell = inline_stylesheets(SHELL.read_text(encoding="utf-8"))
+    build_module_docs()
     if "window.MODULE_DOCS =" in shell:
         raise SystemExit("preview.shell.html already contains MODULE_DOCS assignment; keep it as the shell template")
-    shell = shell.replace(marker, "  <script>\n" + blob + "  </script>\n" + marker, 1)
+    if "ensureModuleDocs" not in shell:
+        raise SystemExit("preview.shell.html missing ensureModuleDocs loader")
     if "modules/management.embed.html" in shell or 'src: "modules/' in shell:
         raise SystemExit("preview shell still depends on nested module files")
+    # preview.html stays lean; module-docs.js is loaded at runtime
+    # (relative for file:// & local http; CDN fallback for htmlpreview).
     PREVIEW.write_text(shell, encoding="utf-8")
 
 
@@ -257,6 +264,7 @@ def main() -> None:
     build_preview()
     print("wrote", HOME_EMBED)
     print("wrote", MGMT_EMBED)
+    print("wrote", ROOT / "module-docs.js")
     print("wrote", PREVIEW)
 
 

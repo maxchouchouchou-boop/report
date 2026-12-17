@@ -588,6 +588,33 @@
 
   <script>
     (function () {
+      var CDN_DOCS = "https://cdn.jsdelivr.net/gh/maxchouchouchou-boop/report@cursor/beike-mine-preview-de28/beike-prototype/module-docs.js";
+
+      function ensureModuleDocs(done) {
+        if (window.MODULE_DOCS && window.MODULE_DOCS.mine) {
+          done();
+          return;
+        }
+        var s = document.createElement("script");
+        var host = location.hostname || "";
+        var useCdn = /htmlpreview\.github\.io/i.test(host) || /raw\.githack\.com/i.test(host) || location.protocol === "data:";
+        s.src = useCdn ? CDN_DOCS : "module-docs.js";
+        s.async = false;
+        s.onload = function () { done(); };
+        s.onerror = function () {
+          if (!useCdn) {
+            var s2 = document.createElement("script");
+            s2.src = CDN_DOCS;
+            s2.onload = function () { done(); };
+            s2.onerror = function () { done(); };
+            document.head.appendChild(s2);
+            return;
+          }
+          done();
+        };
+        document.head.appendChild(s);
+      }
+
       var MODULES = {
         home: { doc: "home", label: "个人备课" },
         analysis: { doc: "analysis", label: "分析报告" },
@@ -604,12 +631,18 @@
 
       function loadModule(mod) {
         frame.removeAttribute("src");
+        var html = moduleDoc(mod.doc);
+        if (!html) {
+          frame.removeAttribute("data-doc");
+          frame.srcdoc = "<!DOCTYPE html><html><body style=\"font:14px/1.6 sans-serif;padding:24px;color:#4d5b6b\">模块内容未加载。请使用本地 preview 或稍后重试。</body></html>";
+          return;
+        }
         if (frame.getAttribute("data-doc") === mod.doc && frame.srcdoc) {
           paintFrameWhite();
           return;
         }
         frame.setAttribute("data-doc", mod.doc);
-        frame.srcdoc = moduleDoc(mod.doc);
+        frame.srcdoc = html;
       }
 
       var SEC_ICONS = {
@@ -903,7 +936,9 @@
         if (data.type === "beike-nav" && data.view) showView(data.view);
       });
 
-      showView(parseHash());
+      ensureModuleDocs(function () {
+        showView(parseHash());
+      });
     })();
   </script>
 </body>
