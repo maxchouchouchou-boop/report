@@ -366,6 +366,11 @@
 
     .panel { display: none; }
     .panel.is-on { display: block; }
+    .panel[data-panel="personal"].is-on {
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 180px);
+    }
 
     .table-card {
       border: 1px solid #e8edf5;
@@ -374,6 +379,361 @@
       background: #fff;
       min-height: 360px;
       position: relative;
+    }
+
+    /* —— 个备进度跟进：左树（对齐「我的备课·方案A」）+ 右教师表 —— */
+    .pp-layout {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      border: 1px solid #e8edf5;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      min-height: 480px;
+    }
+    .pp-left {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-right: 1px solid var(--gz-line);
+      background: #fbfcfe;
+    }
+    .pp-search {
+      flex: 0 0 auto;
+      position: relative;
+      padding: 10px 8px 8px;
+      border-bottom: 1px solid var(--gz-line);
+    }
+    .pp-search svg {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: #98a2b3;
+      pointer-events: none;
+    }
+    .pp-search input {
+      width: 100%;
+      height: 32px;
+      border: 1px solid var(--gz-line);
+      border-radius: 6px;
+      padding: 0 10px 0 32px;
+      background: #fff;
+      font-size: 13px;
+    }
+    .pp-search input:focus {
+      outline: none;
+      border-color: var(--gz-blue-mid);
+      box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.12);
+    }
+    .pp-search input::placeholder { color: #b0b8c6; }
+    .pp-tree {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 8px 8px 12px;
+    }
+    .pp-tree-group + .pp-tree-group { margin-top: 8px; }
+    .pp-tree-branch,
+    .pp-tree-leaf {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      border-radius: 6px;
+    }
+    .pp-tree-branch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #eef2f7;
+      color: #3a4a5c;
+    }
+    .pp-tree-branch:hover { background: #e6ecf4; }
+    .pp-tree-branch-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .pp-tree-chev {
+      width: 12px;
+      height: 12px;
+      flex: 0 0 12px;
+      color: var(--gz-ink-3);
+      transition: transform .15s ease;
+    }
+    .pp-tree-group.is-collapsed .pp-tree-chev { transform: rotate(-90deg); }
+    .pp-tree-group.is-collapsed .pp-tree-kids { display: none; }
+    .pp-tree-kids {
+      margin-top: 2px;
+      padding-left: 12px;
+      border-left: 1px solid #e2e8f0;
+      margin-left: 12px;
+    }
+    .pp-tree-kids .pp-tree-kids {
+      margin-left: 8px;
+      padding-left: 10px;
+    }
+    .pp-tree-leaf {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 6px 6px 8px;
+      margin: 1px 0;
+      color: var(--gz-ink);
+      font-size: 13px;
+    }
+    .pp-tree-leaf:hover { background: #f3f7fc; }
+    .pp-tree-leaf.is-on {
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+      font-weight: 600;
+    }
+    .pp-tree-leaf-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+    .pp-tree-hours {
+      flex: 0 0 auto;
+      font-size: 11px;
+      color: var(--gz-ink-3);
+      font-weight: 500;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .pp-tree-leaf.is-on .pp-tree-hours { color: #5b86d6; }
+    .pp-st {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      min-width: 34px;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      flex: 0 0 auto;
+    }
+    .pp-st-ok { background: var(--gz-ok-soft); color: var(--gz-ok); }
+    .pp-st-todo { background: var(--gz-warn-soft); color: var(--gz-warn); }
+    .pp-tree-empty {
+      padding: 24px 12px;
+      text-align: center;
+      color: #98a2b3;
+      font-size: 13px;
+    }
+
+    .pp-right {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: #fff;
+    }
+    .pp-right-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #eef1f6;
+    }
+    .pp-right-title {
+      min-width: 0;
+      font-size: 14px;
+      color: #344054;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pp-right-title strong {
+      font-weight: 650;
+      color: #1f2937;
+    }
+    .pp-right-title .pp-meta {
+      color: #98a2b3;
+      font-size: 13px;
+      font-weight: 400;
+    }
+    .pp-right-tools {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .pp-right-tools .pp-label {
+      font-size: 13px;
+      color: #667085;
+      white-space: nowrap;
+    }
+    .pp-teacher-search {
+      position: relative;
+      width: 200px;
+    }
+    .pp-teacher-search svg {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: #98a2b3;
+      pointer-events: none;
+    }
+    .pp-teacher-search input {
+      width: 100%;
+      height: 32px;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      padding: 0 32px 0 10px;
+      background: #fff;
+      font-size: 13px;
+    }
+    .pp-teacher-search input:focus {
+      outline: none;
+      border-color: #9db7ff;
+      box-shadow: 0 0 0 3px rgba(47,107,255,.12);
+    }
+    .pp-export {
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      background: #fff;
+      color: #344054;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    .pp-export:hover { background: #f7f9fc; }
+    .pp-export svg { width: 14px; height: 14px; color: #667085; }
+    .pp-table-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      position: relative;
+    }
+    .pp-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+    .pp-table th {
+      padding: 12px 12px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 600;
+      color: #667085;
+      background: var(--ref-table-h);
+      border-bottom: 1px solid #eef1f6;
+      white-space: nowrap;
+    }
+    .pp-table td {
+      padding: 14px 12px;
+      border-bottom: 1px solid #eef1f6;
+      font-size: 13px;
+      color: #344054;
+      vertical-align: middle;
+    }
+    .pp-table tbody tr:hover td { background: #f8fbff; }
+    .pp-th-tip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pp-tip {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid #f0a020;
+      color: #f0a020;
+      font-size: 10px;
+      line-height: 1;
+      display: inline-grid;
+      place-items: center;
+      font-weight: 700;
+      cursor: help;
+    }
+    .pp-reprep-yes { color: #1f7a4d; font-weight: 500; }
+    .pp-reprep-no { color: #98a2b3; }
+    .pp-link {
+      border: none;
+      background: transparent;
+      color: var(--ref-blue);
+      padding: 0;
+      font-size: 13px;
+    }
+    .pp-link:hover { text-decoration: underline; }
+    .pp-pager {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 12px 16px;
+      border-top: 1px solid #eef1f6;
+      font-size: 13px;
+      color: #667085;
+    }
+    .pp-pager-total { margin-right: auto; }
+    .pp-pager-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pp-page-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid #e4e9f2;
+      border-radius: 4px;
+      background: #fff;
+      color: #667085;
+      display: inline-grid;
+      place-items: center;
+    }
+    .pp-page-btn.is-on {
+      background: var(--ref-blue);
+      border-color: var(--ref-blue);
+      color: #fff;
+      font-weight: 650;
+    }
+    .pp-page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .pp-pager-goto {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .pp-pager-goto input {
+      width: 40px;
+      height: 28px;
+      border: 1px solid #d0d5dd;
+      border-radius: 4px;
+      text-align: center;
+      padding: 0;
     }
     table {
       width: 100%;
@@ -823,49 +1183,61 @@
       </section>
 
       <section class="panel" data-panel="personal" role="tabpanel" hidden>
-        <div class="toolbar">
-          <div class="search-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
-            <input class="search" type="search" data-filter="personal" placeholder="请输入教师或课题名称" />
+        <div class="pp-layout">
+          <aside class="pp-left" aria-label="备课方案目录树">
+            <div class="pp-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
+              <input type="search" id="ppTreeSearch" placeholder="请输入教学内容" aria-label="搜索教学内容" />
+            </div>
+            <div class="pp-tree" id="ppSchemeTree" aria-label="方案A目录树"></div>
+          </aside>
+          <div class="pp-right">
+            <div class="pp-right-head">
+              <div class="pp-right-title" id="ppRightTitle">
+                <strong id="ppSelectedName">—</strong>
+                <span class="pp-meta" id="ppSelectedMeta"></span>
+              </div>
+              <div class="pp-right-tools">
+                <span class="pp-label">搜索</span>
+                <div class="pp-teacher-search">
+                  <input type="search" id="ppTeacherSearch" placeholder="请输入教师姓名" aria-label="搜索教师姓名" />
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
+                </div>
+                <button type="button" class="pp-export" data-action="export-personal" title="导出">
+                  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 10.5 12 14.5 16 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                  导出
+                </button>
+              </div>
+            </div>
+            <div class="pp-table-wrap">
+              <table class="pp-table" data-table="personal">
+                <thead>
+                  <tr>
+                    <th style="width:64px">序号</th>
+                    <th style="width:100px">教师姓名</th>
+                    <th style="width:100px">完成进度</th>
+                    <th style="width:100px">个备资源数</th>
+                    <th style="width:130px">最近个备日期</th>
+                    <th style="width:110px">
+                      <span class="pp-th-tip">个人复备 <span class="pp-tip" title="教师在个备完成后的个人复备情况">?</span></span>
+                    </th>
+                    <th style="width:100px">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="ppTeacherBody"></tbody>
+              </table>
+              <div class="empty" data-empty="personal" hidden>暂无数据</div>
+            </div>
+            <div class="pp-pager" id="ppPager">
+              <span class="pp-pager-total" id="ppPagerTotal">共 0 条</span>
+              <div class="pp-pager-nav">
+                <button type="button" class="pp-page-btn" id="ppPagePrev" aria-label="上一页" disabled>‹</button>
+                <button type="button" class="pp-page-btn is-on" id="ppPageCurr">1</button>
+                <button type="button" class="pp-page-btn" id="ppPageNext" aria-label="下一页" disabled>›</button>
+              </div>
+              <label class="pp-pager-goto">前往 <input type="number" id="ppPageGoto" min="1" value="1" /> 页</label>
+            </div>
           </div>
-          <button type="button" class="btn-primary" data-action="export-personal">导出进度</button>
-        </div>
-        <div class="table-card">
-          <table data-table="personal">
-            <thead>
-              <tr>
-                <th>教师</th>
-                <th>课题 / 单元</th>
-                <th>所属方案</th>
-                <th>进度</th>
-                <th>操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr data-name="张婷 春">
-                <td>张婷</td>
-                <td>《春》课时教学设计</td>
-                <td>七年级语文上册单元备课方案</td>
-                <td><span class="bar"><i style="width:85%"></i></span>85%</td>
-                <td class="ops"><button type="button" data-op="view">查看</button><button type="button" data-op="remind">提醒</button></td>
-              </tr>
-              <tr data-name="刘洋 亿以内数的认识">
-                <td>刘洋</td>
-                <td>亿以内数的认识</td>
-                <td>小学数学人教版四年级备课方案</td>
-                <td><span class="bar"><i style="width:40%"></i></span>40%</td>
-                <td class="ops"><button type="button" data-op="view">查看</button><button type="button" data-op="remind">提醒</button></td>
-              </tr>
-              <tr data-name="赵倩 Family rules">
-                <td>赵倩</td>
-                <td>Unit 2 Family rules</td>
-                <td>高一英语主题读写备课方案</td>
-                <td><span class="bar"><i style="width:100%"></i></span>100%</td>
-                <td class="ops"><button type="button" data-op="view">查看</button><button type="button" data-op="remind">提醒</button></td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="empty" data-empty="personal" hidden>暂无数据</div>
         </div>
       </section>
 
@@ -1061,6 +1433,7 @@
           if (on) p.removeAttribute("hidden");
           else p.setAttribute("hidden", "");
         });
+        if (key === "personal") renderPersonalProgress();
       }
       tabs.forEach(function (t) {
         t.addEventListener("click", function () { switchTab(t.getAttribute("data-tab")); });
@@ -1112,6 +1485,256 @@
           filterTable(input.getAttribute("data-filter"), input.value);
         });
       });
+
+      /* —— 个备进度跟进：左树对齐「我的备课·方案A」，右表为组内教师进度 —— */
+      var SCHEME_A = [
+        { id: "u1", name: "第一单元", children: [
+          { id: "u1-1", name: "1 春", hours: 2, status: "done", children: [] },
+          { id: "u1-2", name: "2 济南的冬天", hours: 2, status: "done", children: [] },
+          { id: "u1-3", name: "3 雨的四季", children: [
+            { id: "u1-3-1", name: "第1课时 整体感知", hours: 1, status: "done", reprep: true, children: [] },
+            { id: "u1-3-2", name: "第2课时 品读赏析", hours: 1, status: "todo", children: [] }
+          ]},
+          { id: "u1-4", name: "4 古代诗歌四首", children: [
+            { id: "u1-4-1", name: "观沧海", hours: 1, status: "done", reprep: true, children: [] },
+            { id: "u1-4-2", name: "次北固山下", hours: 1, status: "todo", reprep: true, children: [] },
+            { id: "u1-4-3", name: "钱塘湖春行", hours: 1, status: "todo", children: [] },
+            { id: "u1-4-4", name: "天净沙·秋思", hours: 1, status: "todo", children: [] }
+          ]},
+          { id: "u1-5", name: "写作 热爱生活，热爱写作", hours: 2, status: "todo", children: [] }
+        ]},
+        { id: "u2", name: "第二单元", children: [
+          { id: "u2-1", name: "5 秋天的怀念", hours: 2, status: "done", reprep: true, children: [] },
+          { id: "u2-2", name: "6 散步", hours: 1, status: "done", children: [] },
+          { id: "u2-3", name: "7 《世说新语》二则", hours: 2, status: "todo", children: [] },
+          { id: "u2-4", name: "写作 学会记事", hours: 2, status: "todo", children: [] }
+        ]},
+        { id: "u3", name: "第三单元", children: [
+          { id: "u3-1", name: "8 从百草园到三味书屋", hours: 3, status: "todo", children: [] },
+          { id: "u3-2", name: "9 再塑生命的人", hours: 2, status: "todo", children: [] },
+          { id: "u3-3", name: "10 《论语》十二章", hours: 3, status: "todo", children: [] }
+        ]}
+      ];
+
+      var PP_TEACHERS = [
+        { name: "何杨", prepared: false, resources: 0, lastDate: "", reprep: false },
+        { name: "宏宇", prepared: false, resources: 0, lastDate: "", reprep: false },
+        { name: "张红", prepared: true, resources: 7, lastDate: "2026-12-17", reprep: true },
+        { name: "李明", prepared: true, resources: 3, lastDate: "2026-12-16", reprep: false },
+        { name: "王芳", prepared: false, resources: 1, lastDate: "2026-12-10", reprep: false },
+        { name: "陈晨", prepared: true, resources: 5, lastDate: "2026-12-15", reprep: true },
+        { name: "刘洋", prepared: false, resources: 0, lastDate: "", reprep: false },
+        { name: "赵倩", prepared: true, resources: 2, lastDate: "2026-12-12", reprep: false },
+        { name: "周杰", prepared: true, resources: 4, lastDate: "2026-12-14", reprep: true }
+      ];
+
+      var ppState = {
+        selectedId: "u1-1",
+        treeQuery: "",
+        teacherQuery: "",
+        page: 1,
+        pageSize: 10
+      };
+
+      var ppTreeEl = document.getElementById("ppSchemeTree");
+      var ppTeacherBody = document.getElementById("ppTeacherBody");
+      var ppSelectedName = document.getElementById("ppSelectedName");
+      var ppSelectedMeta = document.getElementById("ppSelectedMeta");
+      var ppEmpty = document.querySelector('[data-empty="personal"]');
+      var ppPagerTotal = document.getElementById("ppPagerTotal");
+      var ppPagePrev = document.getElementById("ppPagePrev");
+      var ppPageNext = document.getElementById("ppPageNext");
+      var ppPageCurr = document.getElementById("ppPageCurr");
+      var ppPageGoto = document.getElementById("ppPageGoto");
+
+      function ppEscape(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function ppIsLeaf(node) { return !node.children || !node.children.length; }
+      function ppWalkLeaves(nodes, out) {
+        (nodes || []).forEach(function (n) {
+          if (ppIsLeaf(n)) out.push(n); else ppWalkLeaves(n.children, out);
+        });
+        return out;
+      }
+      function ppFindNode(nodes, id) {
+        for (var i = 0; i < (nodes || []).length; i++) {
+          if (nodes[i].id === id) return nodes[i];
+          var hit = ppFindNode(nodes[i].children || [], id);
+          if (hit) return hit;
+        }
+        return null;
+      }
+      function ppLeafMatch(node, q) {
+        if (!q) return true;
+        return String(node.name || "").toLowerCase().indexOf(q) !== -1;
+      }
+      function ppBranchHasVisible(node, q) {
+        if (ppIsLeaf(node)) return ppLeafMatch(node, q);
+        return (node.children || []).some(function (c) { return ppBranchHasVisible(c, q); });
+      }
+
+      function ppRenderLeaf(node) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pp-tree-leaf" + (node.id === ppState.selectedId ? " is-on" : "");
+        var stLabel = node.status === "done" ? "已备" : "未备";
+        var stClass = node.status === "done" ? "pp-st-ok" : "pp-st-todo";
+        btn.innerHTML =
+          '<span class="pp-tree-leaf-name">' + ppEscape(node.name) + "</span>" +
+          '<span class="pp-tree-hours">' + (Number(node.hours) || 1) + "课时</span>" +
+          '<span class="pp-st ' + stClass + '">' + stLabel + "</span>";
+        btn.addEventListener("click", function () {
+          ppState.selectedId = node.id;
+          ppState.page = 1;
+          if (ppPageGoto) ppPageGoto.value = "1";
+          renderPersonalProgress();
+        });
+        return btn;
+      }
+
+      function ppRenderGroup(node, q) {
+        if (ppIsLeaf(node)) {
+          if (!ppLeafMatch(node, q)) {
+            var skip = document.createElement("span");
+            skip.hidden = true;
+            return skip;
+          }
+          return ppRenderLeaf(node);
+        }
+        var wrap = document.createElement("div");
+        wrap.className = "pp-tree-group";
+        var branch = document.createElement("button");
+        branch.type = "button";
+        branch.className = "pp-tree-branch";
+        branch.innerHTML =
+          '<svg class="pp-tree-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '<span class="pp-tree-branch-name">' + ppEscape(node.name) + "</span>";
+        branch.addEventListener("click", function () { wrap.classList.toggle("is-collapsed"); });
+        var kids = document.createElement("div");
+        kids.className = "pp-tree-kids";
+        (node.children || []).forEach(function (child) {
+          if (!ppBranchHasVisible(child, q)) return;
+          kids.appendChild(ppIsLeaf(child) ? ppRenderLeaf(child) : ppRenderGroup(child, q));
+        });
+        wrap.appendChild(branch);
+        wrap.appendChild(kids);
+        return wrap;
+      }
+
+      function ppRenderTree() {
+        if (!ppTreeEl) return;
+        var q = (ppState.treeQuery || "").trim().toLowerCase();
+        ppTreeEl.innerHTML = "";
+        SCHEME_A.forEach(function (unit) {
+          if (!ppBranchHasVisible(unit, q)) return;
+          ppTreeEl.appendChild(ppRenderGroup(unit, q));
+        });
+        if (!ppTreeEl.children.length) {
+          var empty = document.createElement("div");
+          empty.className = "pp-tree-empty";
+          empty.textContent = "暂无匹配教学内容";
+          ppTreeEl.appendChild(empty);
+        }
+      }
+
+      function ppFilteredTeachers() {
+        var q = (ppState.teacherQuery || "").trim().toLowerCase();
+        return PP_TEACHERS.filter(function (t) {
+          return !q || t.name.toLowerCase().indexOf(q) !== -1;
+        });
+      }
+
+      function ppRenderTeacherTable() {
+        if (!ppTeacherBody) return;
+        var node = ppFindNode(SCHEME_A, ppState.selectedId);
+        if (!node || !ppIsLeaf(node)) {
+          var leaves = ppWalkLeaves(SCHEME_A, []);
+          node = leaves[0] || null;
+          if (node) ppState.selectedId = node.id;
+        }
+        var hours = node ? (Number(node.hours) || 1) : 0;
+        if (ppSelectedName) ppSelectedName.textContent = node ? node.name : "—";
+        if (ppSelectedMeta) ppSelectedMeta.textContent = node ? ("共计" + hours + "个课时") : "";
+
+        var list = ppFilteredTeachers();
+        var total = list.length;
+        var pages = Math.max(1, Math.ceil(total / ppState.pageSize) || 1);
+        if (ppState.page > pages) ppState.page = pages;
+        if (ppState.page < 1) ppState.page = 1;
+        var start = (ppState.page - 1) * ppState.pageSize;
+        var pageRows = list.slice(start, start + ppState.pageSize);
+
+        ppTeacherBody.innerHTML = "";
+        pageRows.forEach(function (t, i) {
+          var tr = document.createElement("tr");
+          tr.setAttribute("data-name", t.name);
+          var progressText = t.prepared ? "已备" : "未备";
+          var reprepHtml = t.reprep
+            ? '<span class="pp-reprep-yes">有复备</span>'
+            : '<span class="pp-reprep-no">无复备</span>';
+          tr.innerHTML =
+            "<td>" + (start + i + 1) + "</td>" +
+            "<td>" + ppEscape(t.name) + "</td>" +
+            "<td>" + progressText + "</td>" +
+            "<td>" + t.resources + "</td>" +
+            "<td>" + (t.lastDate || "—") + "</td>" +
+            "<td>" + reprepHtml + "</td>" +
+            '<td><button type="button" class="pp-link" data-op="view">查看详情</button></td>';
+          ppTeacherBody.appendChild(tr);
+        });
+
+        if (ppEmpty) ppEmpty.hidden = total > 0;
+        if (ppPagerTotal) ppPagerTotal.textContent = "共 " + total + " 条";
+        if (ppPageCurr) ppPageCurr.textContent = String(ppState.page);
+        if (ppPageGoto) ppPageGoto.value = String(ppState.page);
+        if (ppPagePrev) ppPagePrev.disabled = ppState.page <= 1;
+        if (ppPageNext) ppPageNext.disabled = ppState.page >= pages;
+      }
+
+      function renderPersonalProgress() {
+        ppRenderTree();
+        ppRenderTeacherTable();
+      }
+
+      var ppTreeSearch = document.getElementById("ppTreeSearch");
+      if (ppTreeSearch) {
+        ppTreeSearch.addEventListener("input", function () {
+          ppState.treeQuery = ppTreeSearch.value;
+          ppRenderTree();
+        });
+      }
+      var ppTeacherSearch = document.getElementById("ppTeacherSearch");
+      if (ppTeacherSearch) {
+        ppTeacherSearch.addEventListener("input", function () {
+          ppState.teacherQuery = ppTeacherSearch.value;
+          ppState.page = 1;
+          ppRenderTeacherTable();
+        });
+      }
+      if (ppPagePrev) {
+        ppPagePrev.addEventListener("click", function () {
+          if (ppState.page > 1) { ppState.page--; ppRenderTeacherTable(); }
+        });
+      }
+      if (ppPageNext) {
+        ppPageNext.addEventListener("click", function () {
+          var pages = Math.max(1, Math.ceil(ppFilteredTeachers().length / ppState.pageSize) || 1);
+          if (ppState.page < pages) { ppState.page++; ppRenderTeacherTable(); }
+        });
+      }
+      if (ppPageGoto) {
+        ppPageGoto.addEventListener("change", function () {
+          var n = parseInt(ppPageGoto.value, 10);
+          var pages = Math.max(1, Math.ceil(ppFilteredTeachers().length / ppState.pageSize) || 1);
+          if (!isNaN(n) && n >= 1 && n <= pages) {
+            ppState.page = n;
+            ppRenderTeacherTable();
+          } else {
+            ppPageGoto.value = String(ppState.page);
+          }
+        });
+      }
 
       /* —— 备课方案数据与抽屉 —— */
       var schemes = [];
