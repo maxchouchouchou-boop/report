@@ -37,6 +37,14 @@
       background: rgba(255, 255, 255, 0.96);
       box-shadow: 0 6px 18px rgba(28, 40, 52, 0.14);
       pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .mine-scheme-float.is-dragging {
+      cursor: grabbing;
+      box-shadow: 0 10px 28px rgba(28, 40, 52, 0.22);
     }
 
     .mine-scheme-tab {
@@ -178,15 +186,41 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 0 16px;
       border-bottom: 1px solid var(--gz-line);
       background: #fff;
     }
 
+    .b-prep-full-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      color: var(--gz-ink);
+    }
+
+    .b-prep-full-back:hover {
+      color: var(--gz-blue);
+    }
+
+    .b-prep-full-back svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
     .b-prep-full-title {
       font-size: 14px;
       font-weight: 650;
-      color: var(--gz-ink);
+      color: inherit;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .b-prep-full-host {
@@ -1144,7 +1178,23 @@
     .progress-branch td {
       background: #f7f9fc; color: var(--gz-ink-2); font-weight: 650; font-size: 12px;
     }
-    .progress-leaf-name { display: inline-block; }
+    .progress-leaf-name { display: inline; vertical-align: middle; }
+    .tag-reprep {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      margin-left: 8px;
+      padding: 0 6px;
+      border: 1px solid var(--gz-blue);
+      border-radius: 3px;
+      background: #fff;
+      color: var(--gz-blue);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
     .progress-indent-1 { padding-left: 18px !important; }
     .progress-indent-2 { padding-left: 32px !important; }
     .progress-indent-3 { padding-left: 46px !important; }
@@ -1362,7 +1412,7 @@
             <thead>
               <tr>
                 <th style="width:44px"><input type="checkbox" class="chk" id="bHomeCheckAll" /></th>
-                <th>课时 / 末级内容</th>
+                <th>教学内容</th>
                 <th style="width:72px">课时数</th>
                 <th style="width:72px">状态</th>
                 <th style="width:168px">操作</th>
@@ -1378,9 +1428,9 @@
   <!-- 方案 B：进入备课全屏弹层（挂到壳层，盖住一二级导航） -->
   <div class="b-prep-full" id="bPrepFull" aria-hidden="true">
     <div class="b-prep-full-bar">
-      <span class="b-prep-full-title" id="bPrepFullTitle">进入备课</span>
-      <button type="button" class="xbtn" id="bPrepFullClose" aria-label="关闭">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <button type="button" class="b-prep-full-back" id="bPrepFullClose" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="b-prep-full-title" id="bPrepFullTitle">课时</span>
       </button>
     </div>
     <div class="b-prep-full-host" id="bPrepFullHost"></div>
@@ -1504,7 +1554,7 @@
         <thead>
           <tr>
             <th style="width:44px"><input type="checkbox" class="chk" id="progressCheckAll" /></th>
-            <th>课时 / 末级内容</th>
+            <th>教学内容</th>
             <th style="width:72px">课时数</th>
             <th style="width:72px">状态</th>
             <th style="width:88px">操作</th>
@@ -1794,19 +1844,19 @@
           { id: "u1-1", name: "1 春", hours: 2, status: "done", children: [] },
           { id: "u1-2", name: "2 济南的冬天", hours: 2, status: "done", children: [] },
           { id: "u1-3", name: "3 雨的四季", children: [
-            { id: "u1-3-1", name: "第1课时 整体感知", hours: 1, status: "done", children: [] },
+            { id: "u1-3-1", name: "第1课时 整体感知", hours: 1, status: "done", reprep: true, children: [] },
             { id: "u1-3-2", name: "第2课时 品读赏析", hours: 1, status: "todo", children: [] }
           ]},
           { id: "u1-4", name: "4 古代诗歌四首", children: [
-            { id: "u1-4-1", name: "观沧海", hours: 1, status: "done", children: [] },
-            { id: "u1-4-2", name: "次北固山下", hours: 1, status: "todo", children: [] },
+            { id: "u1-4-1", name: "观沧海", hours: 1, status: "done", reprep: true, children: [] },
+            { id: "u1-4-2", name: "次北固山下", hours: 1, status: "todo", reprep: true, children: [] },
             { id: "u1-4-3", name: "钱塘湖春行", hours: 1, status: "todo", children: [] },
             { id: "u1-4-4", name: "天净沙·秋思", hours: 1, status: "todo", children: [] }
           ]},
           { id: "u1-5", name: "写作 热爱生活，热爱写作", hours: 2, status: "todo", children: [] }
         ]},
         { id: "u2", name: "第二单元", children: [
-          { id: "u2-1", name: "5 秋天的怀念", hours: 2, status: "done", children: [] },
+          { id: "u2-1", name: "5 秋天的怀念", hours: 2, status: "done", reprep: true, children: [] },
           { id: "u2-2", name: "6 散步", hours: 1, status: "done", children: [] },
           { id: "u2-3", name: "7 《世说新语》二则", hours: 2, status: "todo", children: [] },
           { id: "u2-4", name: "写作 学会记事", hours: 2, status: "todo", children: [] }
@@ -1951,8 +2001,8 @@
         btn.addEventListener("click", function (e) {
           e.stopPropagation();
           var open = menu.hidden;
-          document.querySelectorAll(".add-menu").forEach(function (m) { m.hidden = true; });
-          document.querySelectorAll(".add-submenu").forEach(function (m) { m.hidden = true; });
+          queryAllDeep(".add-menu").forEach(function (m) { m.hidden = true; });
+          queryAllDeep(".add-submenu").forEach(function (m) { m.hidden = true; });
           menu.hidden = !open;
           btn.setAttribute("aria-expanded", open ? "true" : "false");
         });
@@ -2064,7 +2114,22 @@
         return btn;
       }
 
+      function isBPrepOpen() {
+        var full = findEl("bPrepFull");
+        return !!(full && full.classList.contains("is-open"));
+      }
+
       function openAi() {
+        /* 方案 B 全屏盖住壳层 AI，改为本页 aiMask 挂到 overlay host */
+        if (isBPrepOpen()) {
+          var el = findEl("aiMask") || aiMask;
+          if (!el || el.classList.contains("is-open")) return;
+          if (!overlayHome) overlayHome = aiMask.parentNode;
+          mountOverlays([el]);
+          el.classList.add("is-open");
+          el.setAttribute("aria-hidden", "false");
+          return;
+        }
         if (window.parent && window.parent !== window) {
           try { window.parent.postMessage({ type: "beike-ai-open" }, "*"); return; } catch (err) {}
         }
@@ -2072,8 +2137,15 @@
         aiMask.setAttribute("aria-hidden", "false");
       }
       function closeAi() {
-        aiMask.classList.remove("is-open");
-        aiMask.setAttribute("aria-hidden", "true");
+        var el = findEl("aiMask") || aiMask;
+        if (!el) return;
+        var wasOpen = el.classList.contains("is-open");
+        el.classList.remove("is-open");
+        el.setAttribute("aria-hidden", "true");
+        if (wasOpen && el.parentNode && el.parentNode.id === "beikeOverlayHost") {
+          releaseOverlays([el]);
+        }
+        try { window.parent.postMessage({ type: "beike-ai-close" }, "*"); } catch (err) {}
       }
 
       var overlayHome = null;
@@ -2089,34 +2161,49 @@
       }
 
       function ensureOverlayStyles() {
-        if (!canUseParentOverlay() || overlayStyleReady) return;
+        if (!canUseParentOverlay()) return;
         var pdoc = window.parent.document;
-        if (pdoc.getElementById("beike-mine-overlay-style")) {
-          overlayStyleReady = true;
-          return;
+        if (!overlayStyleReady && !pdoc.getElementById("beike-mine-overlay-style")) {
+          var css = "";
+          Array.prototype.forEach.call(document.querySelectorAll("style"), function (node) {
+            css += node.textContent + "\n";
+          });
+          Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"]'), function (link) {
+            try {
+              if (link.sheet) {
+                Array.prototype.forEach.call(link.sheet.cssRules || [], function (rule) {
+                  css += rule.cssText + "\n";
+                });
+              }
+            } catch (err) {}
+          });
+          var style = pdoc.createElement("style");
+          style.id = "beike-mine-overlay-style";
+          style.textContent = css +
+            "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}";
+          pdoc.head.appendChild(style);
         }
-        var css = "";
-        Array.prototype.forEach.call(document.querySelectorAll("style"), function (node) {
-          css += node.textContent + "\n";
-        });
-        Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"]'), function (link) {
-          try {
-            if (link.sheet) {
-              Array.prototype.forEach.call(link.sheet.cssRules || [], function (rule) {
-                css += rule.cssText + "\n";
-              });
-            }
-          } catch (err) {}
-        });
-        var style = pdoc.createElement("style");
-        style.id = "beike-mine-overlay-style";
-        style.textContent = css +
-          "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}" +
-          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask,#beikeOverlayHost .drawer,#beikeOverlayHost .b-prep-full{pointer-events:auto;}" +
-          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask{background:transparent;}" +
-          "#mineSchemeFloat{position:fixed;top:12px;right:16px;z-index:320;}";
-        pdoc.head.appendChild(style);
         overlayStyleReady = true;
+        /* 每次刷新层叠：弹窗必须高于方案 B 全屏，否则点击「无反应」 */
+        var stack = pdoc.getElementById("beike-mine-overlay-stack");
+        if (!stack) {
+          stack = pdoc.createElement("style");
+          stack.id = "beike-mine-overlay-stack";
+          pdoc.head.appendChild(stack);
+        }
+        stack.textContent =
+          "#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}" +
+          "#beikeOverlayHost .b-prep-full{pointer-events:auto;position:relative;z-index:1;}" +
+          "#beikeOverlayHost .dlg-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
+          "#beikeOverlayHost .dlg-mask.is-open{display:grid !important;}" +
+          "#beikeOverlayHost .drawer-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
+          "#beikeOverlayHost .drawer-mask.is-open{display:block !important;}" +
+          "#beikeOverlayHost .drawer{pointer-events:auto;z-index:51 !important;}" +
+          "#beikeOverlayHost .ai-mask{pointer-events:auto;z-index:60 !important;}" +
+          "#beikeOverlayHost .ai-mask.is-open{display:flex !important;}" +
+          "#beikeOverlayHost .add-menu,#beikeOverlayHost .add-submenu{z-index:40 !important;}" +
+          "#mineSchemeFloat{position:fixed;z-index:320;cursor:grab;touch-action:none;user-select:none;}" +
+          "#mineSchemeFloat.is-dragging{cursor:grabbing;}";
       }
 
       function getOverlayHost() {
@@ -2139,11 +2226,27 @@
         return null;
       }
 
+      function queryAllDeep(sel) {
+        var out = [];
+        Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { out.push(el); });
+        try {
+          if (canUseParentOverlay()) {
+            Array.prototype.forEach.call(window.parent.document.querySelectorAll(sel), function (el) {
+              if (out.indexOf(el) < 0) out.push(el);
+            });
+          }
+        } catch (err) {}
+        return out;
+      }
+
       function mountOverlays(nodes) {
         var host = getOverlayHost();
         if (!host) return;
+        ensureOverlayStyles();
         nodes.forEach(function (el) {
-          if (el && el.parentNode !== host) host.appendChild(el);
+          if (!el) return;
+          /* 始终挪到 host 末尾，保证盖在方案 B 全屏之上 */
+          host.appendChild(el);
         });
         try { window.parent.postMessage({ type: "beike-veil-open" }, "*"); } catch (err) {}
         openOverlayCount += 1;
@@ -2218,6 +2321,7 @@
             if (isLeaf(node)) {
               var st = node.status === "done" ? '<span class="st st-ok">已备</span>' : '<span class="st st-todo">未备</span>';
               var indent = "progress-indent-" + Math.min(depth, 3);
+              var reprep = node.reprep ? '<span class="tag-reprep">有复备</span>' : "";
               var ops = '<button type="button" class="btn-ghost" data-export-leaf="' + node.id + '">导出</button>';
               if (withEnter) {
                 ops = '<div class="mine-b-ops">' + ops +
@@ -2226,7 +2330,7 @@
               rows.push(
                 '<tr class="progress-leaf" data-leaf-id="' + node.id + '">' +
                   '<td><input type="checkbox" class="chk progress-row-chk" /></td>' +
-                  '<td class="' + indent + '"><span class="progress-leaf-name">' + escapeHtml(node.name) + "</span></td>" +
+                  '<td class="' + indent + '"><span class="progress-leaf-name">' + escapeHtml(node.name) + "</span>" + reprep + "</td>" +
                   "<td>" + (Number(node.hours) || 1) + "</td>" +
                   "<td>" + st + "</td>" +
                   "<td>" + ops + "</td>" +
@@ -2279,7 +2383,7 @@
         var title = findEl("bPrepFullTitle") || document.getElementById("bPrepFullTitle");
         if (!full || !host || !stage) return;
         if (full.classList.contains("is-open")) return;
-        if (title) title.textContent = leaf ? ("进入备课 · " + leaf.name) : "进入备课";
+        if (title) title.textContent = leaf ? leaf.name : "课时";
         if (!overlayHome) overlayHome = full.parentNode;
         mountOverlays([full]);
         host = findEl("bPrepFullHost") || host;
@@ -2300,13 +2404,88 @@
         releaseOverlays([full]);
       }
 
+      function enableSchemeFloatDrag(bar) {
+        if (!bar || bar.__dragWired) return;
+        bar.__dragWired = true;
+        var active = false;
+        var dragging = false;
+        var startX = 0;
+        var startY = 0;
+        var origL = 0;
+        var origT = 0;
+        var pid = null;
+
+        function onMove(e) {
+          if (!active || (pid != null && e.pointerId !== pid)) return;
+          var dx = e.clientX - startX;
+          var dy = e.clientY - startY;
+          if (!dragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+            dragging = true;
+            bar.classList.add("is-dragging");
+            var rect = bar.getBoundingClientRect();
+            origL = rect.left;
+            origT = rect.top;
+            startX = e.clientX;
+            startY = e.clientY;
+            bar.style.left = origL + "px";
+            bar.style.top = origT + "px";
+            bar.style.right = "auto";
+            try { bar.setPointerCapture(pid); } catch (err) {}
+          }
+          if (!dragging) return;
+          var doc = bar.ownerDocument;
+          var maxX = Math.max(0, doc.documentElement.clientWidth - bar.offsetWidth);
+          var maxY = Math.max(0, doc.documentElement.clientHeight - bar.offsetHeight);
+          bar.style.left = Math.min(maxX, Math.max(0, origL + (e.clientX - startX))) + "px";
+          bar.style.top = Math.min(maxY, Math.max(0, origT + (e.clientY - startY))) + "px";
+        }
+
+        function onUp(e) {
+          if (!active || (pid != null && e.pointerId !== pid)) return;
+          active = false;
+          var doc = bar.ownerDocument;
+          doc.removeEventListener("pointermove", onMove, true);
+          doc.removeEventListener("pointerup", onUp, true);
+          doc.removeEventListener("pointercancel", onUp, true);
+          try { if (pid != null) bar.releasePointerCapture(pid); } catch (err) {}
+          pid = null;
+          bar.classList.remove("is-dragging");
+          if (dragging) {
+            dragging = false;
+            bar.__suppressClick = true;
+            setTimeout(function () { bar.__suppressClick = false; }, 50);
+          }
+        }
+
+        bar.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0) return;
+          active = true;
+          dragging = false;
+          pid = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          var doc = bar.ownerDocument;
+          doc.addEventListener("pointermove", onMove, true);
+          doc.addEventListener("pointerup", onUp, true);
+          doc.addEventListener("pointercancel", onUp, true);
+        });
+
+        bar.addEventListener("click", function (e) {
+          if (!bar.__suppressClick) return;
+          e.preventDefault();
+          e.stopPropagation();
+        }, true);
+      }
+
       function mountSchemeFloatToShell() {
-        var bar = document.getElementById("mineSchemeFloat");
-        if (!bar || !canUseParentOverlay()) return;
-        ensureOverlayStyles();
-        try {
-          window.parent.document.body.appendChild(bar);
-        } catch (err) {}
+        var bar = document.getElementById("mineSchemeFloat") || (canUseParentOverlay() ? window.parent.document.getElementById("mineSchemeFloat") : null);
+        if (!bar) return;
+        if (canUseParentOverlay() && bar.ownerDocument === document) {
+          ensureOverlayStyles();
+          try { window.parent.document.body.appendChild(bar); } catch (err) {}
+        }
+        enableSchemeFloatDrag(bar);
+        wireSchemeTabs(bar.ownerDocument || document);
       }
 
       function fillCollective() {
@@ -2342,9 +2521,93 @@
             { name: "配套素材.pptx", type: "ppt", time: "2026-12-05 11:05", kind: "课件" }
           ];
         }
-        document.getElementById("exportBody").innerHTML = rows.map(function (r) {
+        var body = findEl("exportBody") || document.getElementById("exportBody");
+        if (!body) return;
+        body.innerHTML = rows.map(function (r) {
           return '<tr><td><input type="checkbox" class="chk" checked /></td><td><div class="file-cell"><span class="mini-ico file-ico ' + icoClass(r.type) + '">' + icoText(r.type) + '</span>' + escapeHtml(r.name) + '</div></td><td>' + escapeHtml(r.time) + '</td><td>' + escapeHtml(r.kind || state.resType) + '</td></tr>';
         }).join("");
+      }
+
+      function handlePrepUiClick(e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var inPrep = t.closest("#prepWorkbench") || t.closest("#bPrepFull") || t.closest("#beikeOverlayHost");
+        if (!inPrep) return;
+
+        var rail = t.closest("[data-rail]");
+        if (rail) {
+          e.preventDefault();
+          e.stopPropagation();
+          var name = rail.getAttribute("data-rail");
+          if (name === "教学反思") openDlg("dlgReflect");
+          else if (name === "邀请听课") openDlg("dlgInvite");
+          else if (name === "导出") { fillExport(); openDlg("dlgExport"); }
+          return;
+        }
+
+        var ai = t.closest(".js-ai");
+        if (ai) {
+          e.preventDefault();
+          e.stopPropagation();
+          openAi();
+          return;
+        }
+
+        var addBtn = t.closest(".js-add-res");
+        if (addBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          var wrap = addBtn.closest(".add-wrap");
+          var menu = wrap && wrap.querySelector(".add-menu");
+          if (!menu) return;
+          var open = menu.hidden;
+          queryAllDeep(".add-menu").forEach(function (m) { m.hidden = true; });
+          queryAllDeep(".add-submenu").forEach(function (m) { m.hidden = true; });
+          menu.hidden = !open;
+          addBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          return;
+        }
+
+        var addItem = t.closest("[data-add]");
+        if (addItem) {
+          e.preventDefault();
+          e.stopPropagation();
+          var label = addItem.getAttribute("data-add");
+          var wrap2 = addItem.closest(".add-wrap");
+          var menu2 = wrap2 && wrap2.querySelector(".add-menu");
+          var sub2 = wrap2 && wrap2.querySelector(".add-submenu");
+          if (label === "新建在线文档") {
+            if (sub2) sub2.hidden = !sub2.hidden;
+            return;
+          }
+          if (menu2) menu2.hidden = true;
+          if (sub2) sub2.hidden = true;
+          if (label === "引用集备共案") openDlg("dlgCollective");
+          else if (label === "选择我的资源") openDlg("dlgMineRes");
+          else if (label === "上传本地文件") openDlg("dlgUpload");
+          return;
+        }
+
+        var docBtn = t.closest("[data-doc]");
+        if (docBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          state.newDocType = docBtn.getAttribute("data-doc");
+          var wrap3 = docBtn.closest(".add-wrap");
+          if (wrap3) {
+            var m3 = wrap3.querySelector(".add-menu");
+            var s3 = wrap3.querySelector(".add-submenu");
+            if (m3) m3.hidden = true;
+            if (s3) s3.hidden = true;
+          }
+          var titleEl = findEl("dlgNewDocTitle") || document.getElementById("dlgNewDocTitle");
+          var inputEl = findEl("newDocTitle") || document.getElementById("newDocTitle");
+          var countEl = findEl("newDocCount") || document.getElementById("newDocCount");
+          if (titleEl) titleEl.textContent = "新建";
+          if (inputEl) inputEl.value = "";
+          if (countEl) countEl.textContent = "0/50";
+          openDlg("dlgNewDoc");
+        }
       }
 
       /* events */
@@ -2374,11 +2637,21 @@
         else restorePrepWorkbench();
       }
       function wireSchemeTabs(root) {
-        var tabs = (root || document).querySelectorAll(".mine-scheme-tab");
+        var scope = root || document;
+        var tabs = [];
+        if (scope && scope.querySelectorAll) {
+          tabs = scope.id === "mineSchemeFloat"
+            ? scope.querySelectorAll(".mine-scheme-tab")
+            : scope.querySelectorAll("#mineSchemeFloat .mine-scheme-tab, .mine-scheme-tab");
+        }
         Array.prototype.forEach.call(tabs, function (tab) {
           if (tab.__schemeWired) return;
           tab.__schemeWired = true;
-          tab.addEventListener("click", function () {
+          tab.addEventListener("click", function (e) {
+            var bar = tab.closest("#mineSchemeFloat");
+            if (bar && bar.__suppressClick) return;
+            e.preventDefault();
+            e.stopPropagation();
             setScheme(tab.getAttribute("data-scheme"));
           });
         });
@@ -2414,10 +2687,14 @@
         });
       });
 
-      document.addEventListener("click", function () {
-        document.querySelectorAll(".add-menu").forEach(function (m) { m.hidden = true; });
-        document.querySelectorAll(".add-submenu").forEach(function (m) { m.hidden = true; });
-      });
+      function closeAddMenus() {
+        queryAllDeep(".add-menu").forEach(function (m) { m.hidden = true; });
+        queryAllDeep(".add-submenu").forEach(function (m) { m.hidden = true; });
+      }
+      document.addEventListener("click", closeAddMenus);
+      try {
+        if (canUseParentOverlay()) window.parent.document.addEventListener("click", closeAddMenus);
+      } catch (err) {}
 
       document.getElementById("btnProgress").addEventListener("click", openProgressDrawer);
       document.getElementById("progressMask").addEventListener("click", closeProgressDrawer);
@@ -2560,6 +2837,12 @@
           else if (name === "导出") { fillExport(); openDlg("dlgExport"); }
         });
       });
+      /* 方案 B 全屏挂到壳层后，在父文档捕获阶段再绑一层，避免点击无响应 */
+      try {
+        if (canUseParentOverlay()) {
+          window.parent.document.addEventListener("click", handlePrepUiClick, true);
+        }
+      } catch (err) {}
 
       document.querySelectorAll("[data-invite-tab]").forEach(function (tab) {
         tab.addEventListener("click", function () {
