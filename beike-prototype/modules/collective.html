@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../shared/tokens.css" />
   <link rel="stylesheet" href="../shared/module.css" />
   <style>
-    /* 集体备课 · 活动列表架（嵌在壳层 iframe 内） */
+    /* 集体备课 · 对齐备课管理 / 我的备课的层级（嵌在壳层 iframe 内） */
     html, body.mod {
       height: 100%;
       overflow: hidden;
@@ -23,83 +23,80 @@
       background: #fff;
     }
 
-    /* 页头：返回 + 标题 | 批量导出 / 添加 */
-    .col-head {
+    /* L1 页头：返回+标题 | 主操作（同备课管理 page-head） */
+    .col-page-head {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
       min-height: 56px;
-      padding: 12px 24px 8px;
+      padding: 14px 24px 10px;
       background: #fff;
     }
 
-    .col-title {
+    .col-page-title {
       margin: 0;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 20px;
+      gap: 6px;
+      min-width: 0;
+      font-size: 22px;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
       color: var(--gz-ink);
     }
 
     .col-back {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      display: inline-grid;
+      place-items: center;
       width: 28px;
       height: 28px;
       margin: 0;
       padding: 0;
       border: 0;
-      border-radius: var(--gz-radius-sm);
+      border-radius: 6px;
       background: transparent;
-      color: var(--gz-ink);
+      color: #667085;
     }
 
-    .col-back:hover { background: var(--gz-surface-muted); }
+    .col-back:hover { background: #f3f6fb; }
 
     .col-back svg {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       display: block;
     }
 
-    .col-head-actions {
+    .col-primary-actions {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 8px;
       flex-shrink: 0;
     }
 
-    .col-link {
+    .col-btn-plain {
       height: 32px;
-      padding: 0 10px;
-      border: 0;
-      border-radius: var(--gz-radius-sm);
-      background: transparent;
-      color: var(--gz-ink-2);
+      padding: 0 12px;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      background: #fff;
+      color: #344054;
       font-size: 13px;
     }
 
-    .col-link:hover {
-      color: var(--gz-blue);
-      background: var(--gz-blue-soft);
-    }
+    .col-btn-plain:hover { background: #f7f9fc; }
 
-    /* 筛选行 */
-    .col-toolbar {
+    /* L2 条件筛选：只放学年 / 备课组 / 更多筛选 */
+    .col-filter-bar {
       flex: 0 0 auto;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px 12px;
-      padding: 4px 24px 14px;
+      gap: 10px;
+      padding: 0 24px 12px;
       background: #fff;
-      border-bottom: 1px solid var(--gz-line);
     }
 
     .col-select {
@@ -149,12 +146,23 @@
       display: block;
     }
 
+    /* L3 视图切换 + 数量（同我的备课 list-toolbar：左切换 / 右计数） */
+    .col-list-toolbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 24px 12px;
+      border-bottom: 1px solid var(--gz-line);
+      background: #fff;
+    }
+
     .col-roles {
       display: inline-flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 14px;
-      margin-left: 4px;
+      gap: 16px;
     }
 
     .col-role {
@@ -174,16 +182,19 @@
       accent-color: var(--gz-blue);
     }
 
-    .col-role.is-on { color: var(--gz-ink); font-weight: 600; }
+    .col-role.is-on {
+      color: var(--gz-ink);
+      font-weight: 600;
+    }
 
     .col-count {
-      margin-left: auto;
       color: var(--gz-ink-3);
       font-size: 13px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
-    /* 卡片列表 */
+    /* L4 内容列表 */
     .col-list {
       flex: 1;
       min-height: 0;
@@ -220,8 +231,9 @@
 </head>
 <body class="mod">
   <div class="mod-page col-page">
-    <header class="col-head">
-      <h1 class="col-title">
+    <!-- L1：页面标题 + 主操作 -->
+    <header class="col-page-head">
+      <h1 class="col-page-title">
         <button type="button" class="col-back" id="btnBack" aria-label="返回备课" title="返回备课">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -229,13 +241,14 @@
         </button>
         集体备课
       </h1>
-      <div class="col-head-actions">
-        <button type="button" class="col-link" id="btnExport">批量导出</button>
+      <div class="col-primary-actions">
+        <button type="button" class="col-btn-plain" id="btnExport">批量导出</button>
         <button type="button" class="btn btn-primary" id="btnAdd">添加集备活动</button>
       </div>
     </header>
 
-    <div class="col-toolbar" role="search" aria-label="集备筛选">
+    <!-- L2：数据条件筛选 -->
+    <div class="col-filter-bar" role="search" aria-label="集备条件筛选">
       <label class="tiny" for="selTerm" hidden>学年学期</label>
       <select class="col-select" id="selTerm" aria-label="学年学期">
         <option selected>2025-2026学年 上学期</option>
@@ -257,7 +270,10 @@
           <path d="M4 7h16M7 12h10M10 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
         </svg>
       </button>
+    </div>
 
+    <!-- L3：参与角色视图 + 数量 -->
+    <div class="col-list-toolbar">
       <div class="col-roles" role="radiogroup" aria-label="参与角色">
         <label class="col-role is-on">
           <input type="radio" name="colRole" value="all" checked />
@@ -272,10 +288,10 @@
           我协备
         </label>
       </div>
-
       <span class="col-count" id="colCount">共 4 个活动</span>
     </div>
 
+    <!-- L4：活动列表 -->
     <div class="col-list" id="colList" aria-label="集备活动列表">
       <button type="button" class="col-card" data-card="1">集备卡片1</button>
       <button type="button" class="col-card" data-card="2">集备卡片2</button>
@@ -309,15 +325,12 @@
       }
 
       document.getElementById("btnBack").addEventListener("click", goHome);
-
       document.getElementById("btnExport").addEventListener("click", function () {
         toast("批量导出（示意）");
       });
-
       document.getElementById("btnAdd").addEventListener("click", function () {
         toast("添加集备活动（示意）");
       });
-
       document.getElementById("btnMoreFilter").addEventListener("click", function () {
         toast("更多筛选（示意）");
       });
