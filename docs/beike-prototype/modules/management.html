@@ -386,7 +386,7 @@
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 280px 1fr;
+      grid-template-columns: 320px 1fr;
       border: 1px solid #e8edf5;
       border-radius: 8px;
       overflow: hidden;
@@ -402,13 +402,40 @@
     }
     .pp-search {
       flex: 0 0 auto;
-      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
       padding: 10px 8px 8px;
       border-bottom: 1px solid var(--gz-line);
     }
-    .pp-search svg {
+    .pp-group {
+      flex: 0 0 118px;
+      width: 118px;
+      height: 32px;
+      padding: 0 22px 0 8px;
+      border: 1px solid var(--gz-line);
+      border-radius: 6px;
+      background: #fff
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398a2b3' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+        right 8px center no-repeat;
+      appearance: none;
+      font-size: 12px;
+      color: #344054;
+      min-width: 0;
+    }
+    .pp-group:focus {
+      outline: none;
+      border-color: var(--gz-blue-mid);
+      box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.12);
+    }
+    .pp-search-field {
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .pp-search-field svg {
       position: absolute;
-      left: 18px;
+      left: 10px;
       top: 50%;
       transform: translateY(-50%);
       width: 14px;
@@ -416,7 +443,7 @@
       color: #98a2b3;
       pointer-events: none;
     }
-    .pp-search input {
+    .pp-search-field input {
       width: 100%;
       height: 32px;
       border: 1px solid var(--gz-line);
@@ -425,12 +452,12 @@
       background: #fff;
       font-size: 13px;
     }
-    .pp-search input:focus {
+    .pp-search-field input:focus {
       outline: none;
       border-color: var(--gz-blue-mid);
       box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.12);
     }
-    .pp-search input::placeholder { color: #b0b8c6; }
+    .pp-search-field input::placeholder { color: #b0b8c6; }
     .pp-tree {
       flex: 1;
       min-height: 0;
@@ -1345,13 +1372,90 @@
     }
     .ca-filters .scheme-group { min-width: 148px; }
     .ca-filters .search-wrap { width: 240px; }
+    .table-card.is-ca-scroll {
+      overflow: auto;
+    }
+    .table-card.is-ca-scroll .empty {
+      position: sticky;
+      left: 0;
+      width: 100%;
+    }
+    .ca-table {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: auto;
+    }
     .ca-table th,
-    .ca-table td { text-align: center; }
+    .ca-table td {
+      text-align: center;
+      white-space: nowrap;
+      padding: 12px 14px;
+      vertical-align: middle;
+      border-bottom: 1px solid #eef1f6;
+      background: #fff;
+    }
+    .ca-table th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--ref-table-h);
+      font-size: 12px;
+      font-weight: 600;
+      color: #667085;
+    }
     .ca-table th:nth-child(2),
     .ca-table td:nth-child(2),
     .ca-table th:nth-child(4),
     .ca-table td:nth-child(4) { text-align: left; }
     .ca-table td.ops { text-align: right; }
+    .ca-table tbody tr:hover td { background: #f8fbff; }
+    .ca-table .tag { white-space: nowrap; }
+    .ca-col-idx { min-width: 64px; }
+    .ca-col-name { min-width: 160px; }
+    .ca-col-group { min-width: 110px; }
+    .ca-col-source { min-width: 148px; }
+    .ca-col-lead { min-width: 88px; }
+    .ca-col-assist { min-width: 72px; }
+    .ca-col-outcome { min-width: 100px; }
+    .ca-col-note { min-width: 80px; }
+    .ca-col-video { min-width: 88px; }
+    .ca-col-time { min-width: 200px; }
+    .ca-col-status { min-width: 88px; }
+    .ca-col-ops { min-width: 120px; }
+    .ca-table th:nth-child(1),
+    .ca-table td:nth-child(1) {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      box-shadow: 1px 0 0 #eef1f6;
+    }
+    .ca-table th:nth-child(2),
+    .ca-table td:nth-child(2) {
+      position: sticky;
+      left: 64px;
+      z-index: 4;
+      box-shadow: 1px 0 0 #eef1f6;
+    }
+    .ca-table th:last-child,
+    .ca-table td:last-child {
+      position: sticky;
+      right: 0;
+      z-index: 4;
+      box-shadow: -1px 0 0 #eef1f6;
+    }
+    .ca-table th:nth-child(1),
+    .ca-table th:nth-child(2),
+    .ca-table th:last-child {
+      z-index: 5;
+      background: var(--ref-table-h);
+    }
+    .ca-table tbody tr:hover td:nth-child(1),
+    .ca-table tbody tr:hover td:nth-child(2),
+    .ca-table tbody tr:hover td:last-child {
+      background: #f8fbff;
+    }
     .ca-source-scheme { color: #344054; }
     .ca-source-custom { color: #667085; }
 
@@ -1530,8 +1634,16 @@
         <div class="pp-layout">
           <aside class="pp-left" aria-label="备课方案目录树">
             <div class="pp-search">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
-              <input type="search" id="ppTreeSearch" placeholder="请输入教学内容" aria-label="搜索教学内容" />
+              <select class="pp-group" id="ppGroupFilter" aria-label="备课组">
+                <option value="一年级语文备课组" selected>一年级语文</option>
+                <option value="二年级语文备课组">二年级语文</option>
+                <option value="六年级语文备课组">六年级语文</option>
+                <option value="四年级数学备课组">四年级数学</option>
+              </select>
+              <div class="pp-search-field">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
+                <input type="search" id="ppTreeSearch" placeholder="请输入教学内容" aria-label="搜索教学内容" />
+              </div>
             </div>
             <div class="pp-tree" id="ppSchemeTree" aria-label="方案A目录树"></div>
           </aside>
@@ -1606,22 +1718,22 @@
             </div>
           </div>
         </div>
-        <div class="table-card">
+        <div class="table-card is-ca-scroll">
           <table data-table="collective" class="ca-table">
             <thead>
               <tr>
-                <th style="width:52px">序号</th>
-                <th>活动名称</th>
-                <th style="width:100px">备课组</th>
-                <th style="width:120px">主题来源</th>
-                <th style="width:72px">主备人</th>
-                <th style="width:64px">协作人</th>
-                <th style="width:88px">集备成果数</th>
-                <th style="width:72px">批注数</th>
-                <th style="width:72px">视频讨论</th>
-                <th style="width:150px">时间</th>
-                <th style="width:72px">状态</th>
-                <th style="width:100px">操作</th>
+                <th class="ca-col-idx">序号</th>
+                <th class="ca-col-name">活动名称</th>
+                <th class="ca-col-group">备课组</th>
+                <th class="ca-col-source">主题来源</th>
+                <th class="ca-col-lead">主备人</th>
+                <th class="ca-col-assist">协作人</th>
+                <th class="ca-col-outcome">集备成果数</th>
+                <th class="ca-col-note">批注数</th>
+                <th class="ca-col-video">视频讨论</th>
+                <th class="ca-col-time">时间</th>
+                <th class="ca-col-status">状态</th>
+                <th class="ca-col-ops">操作</th>
               </tr>
             </thead>
             <tbody id="caBody"></tbody>
@@ -2906,6 +3018,12 @@
         ppTreeSearch.addEventListener("input", function () {
           ppState.treeQuery = ppTreeSearch.value;
           ppRenderTree();
+        });
+      }
+      var ppGroupFilter = document.getElementById("ppGroupFilter");
+      if (ppGroupFilter) {
+        ppGroupFilter.addEventListener("change", function () {
+          toast("已切换备课组：" + ppGroupFilter.options[ppGroupFilter.selectedIndex].text);
         });
       }
       var ppTeacherSearch = document.getElementById("ppTeacherSearch");
