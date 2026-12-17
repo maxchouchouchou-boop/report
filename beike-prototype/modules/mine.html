@@ -40,11 +40,68 @@
       background: #fbfcfe;
     }
 
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .mine-scope {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 8px 8px;
+    }
+
+    .mine-scope-select {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 34px;
+      padding: 0 28px 0 12px;
+      border: 1px solid var(--gz-line);
+      border-radius: 12px;
+      background: #fff
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1.2 5 5.2 9 1.2' fill='none' stroke='%23606b78' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        no-repeat right 10px center;
+      color: var(--gz-ink);
+      font-size: 12px;
+      font-weight: 500;
+      box-shadow: 0 1px 3px rgba(28, 40, 52, 0.06);
+      cursor: pointer;
+    }
+
+    .mine-scope-select:hover {
+      border-color: var(--gz-line-strong);
+    }
+
+    .mine-scope-select:focus {
+      outline: none;
+      border-color: var(--gz-blue-mid);
+      box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.12);
+    }
+
+    .mine-scope-select.is-term {
+      width: 100%;
+    }
+
+    .mine-scope-select.is-group {
+      width: 72%;
+      max-width: 148px;
+    }
+
     .mine-filter {
       flex: 0 0 auto;
       display: flex;
       gap: 0;
-      padding: 10px 8px 8px;
+      padding: 0 8px 8px;
       border-bottom: 1px solid var(--gz-line);
     }
 
@@ -1026,6 +1083,21 @@
     <div class="mine-work" id="mineWork">
       <!-- 左：筛选 + 方案目录树 + 进度 -->
       <aside class="mine-left" aria-label="备课方案">
+        <div class="mine-scope" aria-label="学期与备课组筛选">
+          <label class="visually-hidden" for="filterTerm">学期</label>
+          <select id="filterTerm" class="mine-scope-select is-term" title="学期">
+            <option value="2025-2026-1" selected>2025-2026学年 上学期</option>
+            <option value="2024-2025-2">2024-2025学年 下学期</option>
+            <option value="2024-2025-1">2024-2025学年 上学期</option>
+          </select>
+          <label class="visually-hidden" for="filterGroup">备课组</label>
+          <select id="filterGroup" class="mine-scope-select is-group" title="备课组">
+            <option value="all" selected>全部备课组</option>
+            <option value="yw">初一语文备课组</option>
+            <option value="sx">初一数学备课组</option>
+            <option value="yy">初一英语备课组</option>
+          </select>
+        </div>
         <div class="mine-filter" role="tablist" aria-label="备课状态筛选">
           <button type="button" class="mine-filter-btn is-on" role="tab" aria-selected="true" data-filter="all">全部</button>
           <button type="button" class="mine-filter-btn" role="tab" aria-selected="false" data-filter="done">已备</button>
@@ -1983,6 +2055,15 @@
           });
           renderTree();
         });
+      });
+
+      document.getElementById("filterTerm").addEventListener("change", function () {
+        var el = document.getElementById("filterTerm");
+        toast("已切换学期：" + el.options[el.selectedIndex].text);
+      });
+      document.getElementById("filterGroup").addEventListener("change", function () {
+        var el = document.getElementById("filterGroup");
+        toast("已切换备课组：" + el.options[el.selectedIndex].text);
       });
 
       document.querySelectorAll(".res-tab").forEach(function (btn) {
