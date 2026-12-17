@@ -27,7 +27,7 @@
       min-height: 0;
       display: grid;
       /* 左栏约为原 280px 的 2/3 */
-      grid-template-columns: 186px minmax(0, 1fr) 76px;
+      grid-template-columns: 220px minmax(0, 1fr) 76px;
       background: #fff;
     }
 
@@ -93,7 +93,7 @@
       padding: 8px 8px 12px;
     }
 
-    .tree-group + .tree-group { margin-top: 4px; }
+    .tree-group + .tree-group { margin-top: 8px; }
 
     .tree-branch,
     .tree-leaf {
@@ -101,21 +101,30 @@
       border: 0;
       background: transparent;
       text-align: left;
-      border-radius: 7px;
+      border-radius: 6px;
     }
 
     .tree-branch {
       display: flex;
       align-items: center;
       gap: 6px;
-      min-height: 34px;
-      padding: 4px 8px;
+      min-height: 32px;
+      padding: 6px 8px;
       color: var(--gz-ink);
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #eef2f7;
+      color: #3a4a5c;
     }
 
-    .tree-branch:hover { background: #f0f4f9; }
+    .tree-branch:hover { background: #e6ecf4; }
+
+    .tree-branch-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
     .tree-chev {
       width: 12px;
@@ -128,16 +137,25 @@
     .tree-group.is-collapsed .tree-chev { transform: rotate(-90deg); }
     .tree-group.is-collapsed .tree-kids { display: none; }
 
-    .tree-kids { padding-left: 10px; }
+    .tree-kids {
+      margin-top: 2px;
+      padding-left: 12px;
+      border-left: 1px solid #e2e8f0;
+      margin-left: 12px;
+    }
+
+    .tree-kids .tree-kids {
+      margin-left: 8px;
+      padding-left: 10px;
+    }
 
     .tree-leaf {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 4px 8px;
+      display: flex;
       align-items: center;
-      min-height: 44px;
-      padding: 6px 8px;
-      margin-bottom: 2px;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 6px 6px 8px;
+      margin: 1px 0;
       color: var(--gz-ink);
       font-size: 13px;
     }
@@ -150,34 +168,37 @@
     }
 
     .tree-leaf-name {
-      grid-column: 1 / -1;
+      flex: 1 1 auto;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-
-    .tree-leaf-meta {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      line-height: 1.35;
     }
 
     .tree-hours {
-      font-size: 12px;
+      flex: 0 0 auto;
+      font-size: 11px;
       color: var(--gz-ink-3);
       font-weight: 500;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .tree-leaf.is-on .tree-hours { color: #5b86d6; }
 
+    .tree-leaf .st {
+      flex: 0 0 auto;
+    }
+
     .st {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       height: 20px;
-      padding: 0 7px;
-      border-radius: 999px;
+      min-width: 34px;
+      padding: 0 6px;
+      border-radius: 4px;
       font-size: 11px;
       font-weight: 650;
       letter-spacing: 0.02em;
@@ -869,15 +890,27 @@
     .drawer.is-open { transform: translateX(0); }
     .drawer-h {
       flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 16px; border-bottom: 1px solid var(--gz-line); font-weight: 700; font-size: 16px;
+      padding: 14px 16px 10px; font-weight: 700; font-size: 16px;
     }
-    .drawer-title {
-      display: inline-flex; align-items: baseline; gap: 10px;
+    .drawer-title { font-weight: 700; font-size: 16px; color: var(--gz-ink); }
+    .drawer-sub {
+      flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 0 16px 12px;
+      border-bottom: 1px solid var(--gz-line);
     }
-    .drawer-pct {
-      font-size: 14px; font-weight: 650; color: var(--gz-blue);
+    .drawer-sub-left {
+      display: flex; align-items: baseline; gap: 14px;
+      min-width: 0; flex-wrap: wrap;
+      font-size: 13px; color: var(--gz-ink-2);
     }
-    .drawer-tools { display: flex; align-items: center; gap: 8px; }
+    .drawer-sub-left strong {
+      font-weight: 650; color: var(--gz-blue); font-variant-numeric: tabular-nums;
+    }
+    .drawer-hours {
+      color: var(--gz-ink-2); font-variant-numeric: tabular-nums;
+    }
+    .drawer-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .drawer-tools .btn {
       height: 30px; padding: 0 12px; font-size: 13px; font-weight: 600;
     }
@@ -1163,12 +1196,18 @@
   <div class="drawer-mask" id="progressMask"></div>
   <aside class="drawer" id="progressDrawer" aria-label="备课进度明细">
     <div class="drawer-h">
-      <span class="drawer-title">备课进度<span class="drawer-pct" id="drawerPct">0%</span></span>
+      <span class="drawer-title">备课进度</span>
+      <button type="button" class="xbtn" id="progressClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="drawer-sub">
+      <div class="drawer-sub-left">
+        <span>备课进度 <strong id="drawerPct">0%</strong></span>
+        <span class="drawer-hours">已备课时 <span id="drawerHours">0/0</span></span>
+      </div>
       <div class="drawer-tools">
         <button type="button" class="btn btn-primary" id="btnBatchExportProgress">批量导出</button>
-        <button type="button" class="xbtn" id="progressClose" aria-label="关闭">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        </button>
       </div>
     </div>
     <div class="drawer-b">
@@ -1584,13 +1623,17 @@
 
       function syncProgress() {
         var leaves = walkLeaves(SCHEME, []);
-        var done = leaves.filter(function (l) { return l.status === "done"; }).length;
-        var pct = leaves.length ? Math.round((done / leaves.length) * 100) : 0;
+        var doneLeaves = leaves.filter(function (l) { return l.status === "done"; });
+        var totalHours = leaves.reduce(function (sum, l) { return sum + (Number(l.hours) || 1); }, 0);
+        var doneHours = doneLeaves.reduce(function (sum, l) { return sum + (Number(l.hours) || 1); }, 0);
+        var pct = leaves.length ? Math.round((doneLeaves.length / leaves.length) * 100) : 0;
         var text = pct + "%";
         progressPct.textContent = text;
         progressBar.style.width = pct + "%";
         var drawerPct = (typeof findEl === "function" ? findEl("drawerPct") : null) || document.getElementById("drawerPct");
+        var drawerHours = (typeof findEl === "function" ? findEl("drawerHours") : null) || document.getElementById("drawerHours");
         if (drawerPct) drawerPct.textContent = text;
+        if (drawerHours) drawerHours.textContent = doneHours + "/" + totalHours;
       }
 
       function syncEmptyTitle() {
@@ -1698,7 +1741,7 @@
         var branch = document.createElement("button");
         branch.type = "button";
         branch.className = "tree-branch";
-        branch.innerHTML = '<svg class="tree-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + escapeHtml(node.name) + "</span>";
+        branch.innerHTML = '<svg class="tree-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tree-branch-name">' + escapeHtml(node.name) + "</span>";
         branch.addEventListener("click", function () { wrap.classList.toggle("is-collapsed"); });
         var kids = document.createElement("div");
         kids.className = "tree-kids";
@@ -1719,7 +1762,7 @@
         btn.className = "tree-leaf" + (node.id === state.selectedId ? " is-on" : "");
         var stLabel = node.status === "done" ? "已备" : "未备";
         var stClass = node.status === "done" ? "st-ok" : "st-todo";
-        btn.innerHTML = '<span class="tree-leaf-name">' + escapeHtml(node.name) + '</span><span class="tree-leaf-meta"><span class="tree-hours">' + (Number(node.hours) || 1) + ' 课时</span><span class="st ' + stClass + '">' + stLabel + '</span></span>';
+        btn.innerHTML = '<span class="tree-leaf-name">' + escapeHtml(node.name) + '</span><span class="tree-hours">' + (Number(node.hours) || 1) + '课时</span><span class="st ' + stClass + '">' + stLabel + '</span>';
         btn.addEventListener("click", function () {
           state.selectedId = node.id;
           renderTree();
