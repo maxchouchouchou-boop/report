@@ -23,16 +23,26 @@
       background: #fff;
     }
 
-    /* L1 主操作条：返回+标题由壳层 renderHeadChrome 提供，模块内只留右侧操作 */
+    /* L1：左筛选 | 右主操作（返回+标题由壳层提供） */
     .col-page-head {
       flex: 0 0 auto;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: flex-end;
-      gap: 16px;
+      justify-content: space-between;
+      gap: 12px 16px;
       min-height: 48px;
-      padding: 10px 24px 6px;
+      padding: 10px 24px 8px;
       background: #fff;
+    }
+
+    .col-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
     }
 
     .col-primary-actions {
@@ -41,6 +51,7 @@
       justify-content: flex-end;
       gap: 8px;
       flex-shrink: 0;
+      margin-left: auto;
     }
 
     .col-btn-plain {
@@ -54,17 +65,6 @@
     }
 
     .col-btn-plain:hover { background: #f7f9fc; }
-
-    /* L2 条件筛选：只放学年 / 备课组 / 更多筛选 */
-    .col-filter-bar {
-      flex: 0 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      padding: 0 24px 12px;
-      background: #fff;
-    }
 
     .col-select {
       height: 32px;
@@ -113,16 +113,24 @@
       display: block;
     }
 
-    /* L3 视图切换 + 数量（同我的备课 list-toolbar：左切换 / 右计数） */
+    /* L2：共 x 个活动在前 + 角色筛选；无底部分隔线 */
     .col-list-toolbar {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 24px 12px;
-      border-bottom: 1px solid var(--gz-line);
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 4px 24px 12px;
+      border-bottom: 0;
       background: #fff;
+    }
+
+    .col-count {
+      color: var(--gz-ink-3);
+      font-size: 13px;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .col-roles {
@@ -152,13 +160,6 @@
     .col-role.is-on {
       color: var(--gz-ink);
       font-weight: 600;
-    }
-
-    .col-count {
-      color: var(--gz-ink-3);
-      font-size: 13px;
-      white-space: nowrap;
-      flex-shrink: 0;
     }
 
     /* L4 内容列表 */
@@ -198,41 +199,40 @@
 </head>
 <body class="mod">
   <div class="mod-page col-page">
-    <!-- L1：主操作（壳层已提供 ← 集体备课） -->
+    <!-- L1：左筛选 + 右主操作（壳层已提供 ← 集体备课） -->
     <header class="col-page-head">
+      <div class="col-filter-bar" role="search" aria-label="集备条件筛选">
+        <label class="tiny" for="selTerm" hidden>学年学期</label>
+        <select class="col-select" id="selTerm" aria-label="学年学期">
+          <option selected>2025-2026学年 上学期</option>
+          <option>2024-2025学年 下学期</option>
+          <option>2024-2025学年 上学期</option>
+        </select>
+
+        <label class="tiny" for="selGroup" hidden>备课组</label>
+        <select class="col-select" id="selGroup" aria-label="备课组">
+          <option selected>全部备课组</option>
+          <option>语文备课组</option>
+          <option>数学备课组</option>
+          <option>英语备课组</option>
+        </select>
+
+        <button type="button" class="col-more-filter" id="btnMoreFilter">
+          更多筛选
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M7 12h10M10 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
       <div class="col-primary-actions">
         <button type="button" class="col-btn-plain" id="btnExport">批量导出</button>
         <button type="button" class="btn btn-primary" id="btnAdd">添加集备活动</button>
       </div>
     </header>
 
-    <!-- L2：数据条件筛选 -->
-    <div class="col-filter-bar" role="search" aria-label="集备条件筛选">
-      <label class="tiny" for="selTerm" hidden>学年学期</label>
-      <select class="col-select" id="selTerm" aria-label="学年学期">
-        <option selected>2025-2026学年 上学期</option>
-        <option>2024-2025学年 下学期</option>
-        <option>2024-2025学年 上学期</option>
-      </select>
-
-      <label class="tiny" for="selGroup" hidden>备课组</label>
-      <select class="col-select" id="selGroup" aria-label="备课组">
-        <option selected>全部备课组</option>
-        <option>语文备课组</option>
-        <option>数学备课组</option>
-        <option>英语备课组</option>
-      </select>
-
-      <button type="button" class="col-more-filter" id="btnMoreFilter">
-        更多筛选
-        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M4 7h16M7 12h10M10 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-      </button>
-    </div>
-
-    <!-- L3：参与角色视图 + 数量 -->
+    <!-- L2：数量在前 + 角色筛选（无底线） -->
     <div class="col-list-toolbar">
+      <span class="col-count" id="colCount">共 4 个活动</span>
       <div class="col-roles" role="radiogroup" aria-label="参与角色">
         <label class="col-role is-on">
           <input type="radio" name="colRole" value="all" checked />
@@ -247,10 +247,9 @@
           我协备
         </label>
       </div>
-      <span class="col-count" id="colCount">共 4 个活动</span>
     </div>
 
-    <!-- L4：活动列表 -->
+    <!-- L3：活动列表 -->
     <div class="col-list" id="colList" aria-label="集备活动列表">
       <button type="button" class="col-card" data-card="1">集备卡片1</button>
       <button type="button" class="col-card" data-card="2">集备卡片2</button>
