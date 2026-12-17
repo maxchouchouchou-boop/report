@@ -281,6 +281,7 @@
       background: #eef2f6;
     }
 
+    /* 角色标签与状态标签分色：状态蓝/橙/灰；角色绿/青/中性 */
     .col-card-role {
       flex-shrink: 0;
       display: inline-flex;
@@ -290,9 +291,19 @@
       border-radius: 4px;
       font-size: 12px;
       font-weight: 600;
-      color: #185dcc;
-      background: #e8f1fd;
       white-space: nowrap;
+      color: #067647;
+      background: #ecfdf3;
+    }
+
+    .col-card-role.is-assist {
+      color: #0e7490;
+      background: #e0f7fa;
+    }
+
+    .col-card-role.is-join {
+      color: #475467;
+      background: #f2f4f7;
     }
 
     .col-more {
@@ -1194,7 +1205,9 @@
         }
         listEl.innerHTML = rows.map(function (a) {
           var st = statusOf(a);
-          var myRole = a.lead === ME ? "我主备" : (a.assist.indexOf(ME) >= 0 ? "我协备" : "参与");
+          var roleKey = a.lead === ME ? "lead" : (a.assist.indexOf(ME) >= 0 ? "assist" : "join");
+          var myRole = roleKey === "lead" ? "我主备" : (roleKey === "assist" ? "我协备" : "参与");
+          var roleClass = roleKey === "lead" ? "col-card-role" : (roleKey === "assist" ? "col-card-role is-assist" : "col-card-role is-join");
           var assistText = a.assist.length ? a.assist.join("、") : "—";
           return (
             '<article class="col-card" data-id="' + a.id + '" tabindex="0" role="button" aria-label="打开' + escapeHtml(a.theme) + '">' +
@@ -1203,7 +1216,7 @@
                   '<div class="col-card-heading">' +
                     '<h3 class="col-card-title">' + escapeHtml(a.theme) + "</h3>" +
                     '<span class="col-badge is-' + st.key + '">' + st.label + "</span>" +
-                    '<span class="col-card-role">' + myRole + "</span>" +
+                    '<span class="' + roleClass + '">' + myRole + "</span>" +
                   "</div>" +
                   '<div class="col-more">' +
                     '<button type="button" class="col-more-btn" data-more-toggle="' + a.id + '" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false">' +
