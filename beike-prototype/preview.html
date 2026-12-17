@@ -825,7 +825,7 @@ body.mod {
       pointer-events: auto;
       cursor: grab;
       user-select: none;
-      touch-action: manipulation;
+      touch-action: none;
     }
     .mine-scheme-float.is-visible { display: inline-flex; }
     .mine-scheme-float.is-dragging {
@@ -1081,8 +1081,8 @@ body.mod {
   <div class="toast" id="toast" hidden></div>
 
   <div class="mine-scheme-float" id="mineSchemeFloat" data-host-owned="1" role="tablist" aria-label="方案 A / 方案 B" hidden>
-    <button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="a">方案 A</button>
-    <button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="b">方案 B</button>
+    <button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="a">方案 A</button>
+    <button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="b">方案 B</button>
   </div>
 
   <div class="gz-page-veil" id="pageVeil" aria-hidden="true"></div>
@@ -1216,13 +1216,16 @@ body.mod {
 
       frame.addEventListener("load", function () {
         paintFrameWhite();
-        if (state.view === "mine" && pendingMineScheme) {
+        if (state.view === "mine") {
+          var scheme = pendingMineScheme || "b";
+          pendingMineScheme = scheme;
+          syncMineSchemeTabs(scheme);
           try {
             var win = frame.contentWindow;
             if (win && typeof win.__mineSetScheme === "function") {
-              win.__mineSetScheme(pendingMineScheme);
+              win.__mineSetScheme(scheme);
             } else if (win && win.postMessage) {
-              win.postMessage({ type: "beike-set-scheme", scheme: pendingMineScheme }, "*");
+              win.postMessage({ type: "beike-set-scheme", scheme: scheme }, "*");
             }
           } catch (err) {}
         }
@@ -1329,11 +1332,11 @@ body.mod {
         var applied = false;
         try {
           var win = frame.contentWindow;
+          /* 只走一条通道，避免 setScheme 被调用两次导致蒙层计数错乱 */
           if (win && typeof win.__mineSetScheme === "function") {
             win.__mineSetScheme(next);
             applied = true;
-          }
-          if (win && win.postMessage) {
+          } else if (win && win.postMessage) {
             win.postMessage({ type: "beike-set-scheme", scheme: next }, "*");
             applied = true;
           }
@@ -1359,6 +1362,7 @@ body.mod {
           var dy = e.clientY - startY;
           if (!dragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
             dragging = true;
+            bar.__suppressClick = true;
             bar.classList.add("is-dragging");
             var rect = bar.getBoundingClientRect();
             origL = rect.left;
@@ -1371,6 +1375,7 @@ body.mod {
             try { bar.setPointerCapture(pid); } catch (err) {}
           }
           if (!dragging) return;
+          e.preventDefault();
           var maxX = Math.max(0, document.documentElement.clientWidth - bar.offsetWidth);
           var maxY = Math.max(0, document.documentElement.clientHeight - bar.offsetHeight);
           bar.style.left = Math.min(maxX, Math.max(0, origL + (e.clientX - startX))) + "px";
@@ -1379,6 +1384,7 @@ body.mod {
 
         function onUp(e) {
           if (!active || (pid != null && e.pointerId !== pid)) return;
+          var wasDragging = dragging;
           active = false;
           document.removeEventListener("pointermove", onMove, true);
           document.removeEventListener("pointerup", onUp, true);
@@ -1387,13 +1393,18 @@ body.mod {
           pid = null;
           bar.classList.remove("is-dragging");
           dragging = false;
+          if (wasDragging) {
+            bar.__suppressClick = true;
+            setTimeout(function () { bar.__suppressClick = false; }, 80);
+          }
         }
 
+        /* 整条悬浮条都可拖：含 A/B 按钮；移动超阈值才算拖，否则仍点切换 */
         bar.addEventListener("pointerdown", function (e) {
           if (e.button !== 0) return;
-          if (e.target && e.target.closest && e.target.closest(".mine-scheme-tab")) return;
           active = true;
           dragging = false;
+          bar.__suppressClick = false;
           pid = e.pointerId;
           startX = e.clientX;
           startY = e.clientY;
@@ -1408,6 +1419,11 @@ body.mod {
         mineSchemeFloat.__schemeWired = true;
         enableHostSchemeFloatDrag(mineSchemeFloat);
         mineSchemeFloat.addEventListener("click", function (e) {
+          if (mineSchemeFloat.__suppressClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           var tab = e.target && e.target.closest && e.target.closest(".mine-scheme-tab");
           if (!tab || !mineSchemeFloat.contains(tab)) return;
           e.preventDefault();
@@ -1432,7 +1448,8 @@ body.mod {
           setMineSchemeFloatVisible(view === "mine");
           if (view === "mine") {
             wireHostSchemeFloat();
-            syncMineSchemeTabs(pendingMineScheme || "a");
+            if (!pendingMineScheme) pendingMineScheme = "b";
+            syncMineSchemeTabs(pendingMineScheme);
           } else {
             pendingMineScheme = null;
           }
@@ -1577,6 +1594,11 @@ body.mod {
         pageVeil.classList.remove("is-open");
         pageVeil.setAttribute("aria-hidden", "true");
       }
+      function forceClosePageVeil() {
+        veilCount = 0;
+        pageVeil.classList.remove("is-open");
+        pageVeil.setAttribute("aria-hidden", "true");
+      }
 
       window.addEventListener("message", function (e) {
         var data = e.data || {};
@@ -1585,6 +1607,7 @@ body.mod {
         if (data.type === "beike-ai-close") closeAiFull();
         if (data.type === "beike-veil-open") openPageVeil();
         if (data.type === "beike-veil-close") closePageVeil();
+        if (data.type === "beike-veil-force-close") forceClosePageVeil();
         if (data.type === "beike-nav" && data.view) showView(data.view);
         if (data.type === "beike-scheme-changed") {
           pendingMineScheme = data.scheme === "b" ? "b" : "a";
