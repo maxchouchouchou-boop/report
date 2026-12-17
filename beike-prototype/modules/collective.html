@@ -1400,6 +1400,13 @@
         #fff;
     }
 
+    .detail-pane.has-list {
+      align-items: stretch;
+      justify-content: stretch;
+      padding: 12px 16px 16px;
+      background: #fff;
+    }
+
     .detail-empty {
       width: min(420px, 100%);
       display: flex;
@@ -1407,6 +1414,250 @@
       align-items: center;
       text-align: center;
       gap: 12px;
+    }
+
+    .detail-empty[hidden],
+    .detail-list[hidden] { display: none !important; }
+
+    .detail-list {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      padding: 8px 8px 20px;
+      overflow: auto;
+    }
+
+    .detail-list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .detail-list-count {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: #344054;
+    }
+
+    .detail-list-count::before {
+      content: "";
+      width: 3px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--gz-blue);
+      flex-shrink: 0;
+    }
+
+    .detail-res-row {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 8px;
+      border-bottom: 1px solid #eef2f6;
+    }
+
+    .detail-res-row:hover { background: #f8fbff; }
+
+    .detail-res-doc {
+      width: 40px;
+      height: 48px;
+      position: relative;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+      border: 1px solid #dbe3ec;
+      box-shadow: 0 1px 2px rgba(28, 40, 52, 0.06);
+    }
+
+    .detail-res-doc::after {
+      content: attr(data-ext);
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      background: #2f6fed;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .detail-res-doc.is-ppt::after { background: #e6862f; }
+    .detail-res-doc.is-pdf::after { background: #e14b4b; }
+    .detail-res-doc.is-vod::after { background: #6b4de8; }
+
+    .detail-res-main { min-width: 0; }
+    .detail-res-title {
+      font-size: 14px;
+      font-weight: 650;
+      color: #1c2834;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .detail-res-meta {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #98a2b3;
+    }
+
+    .detail-res-ops {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      position: relative;
+    }
+
+    .detail-res-more {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #98a2b3;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .detail-res-more:hover { background: #f2f4f7; color: #344054; }
+    .detail-res-more svg { width: 16px; height: 16px; }
+
+    .detail-res-more-menu {
+      position: absolute;
+      top: 30px;
+      right: 0;
+      z-index: 4;
+      min-width: 120px;
+      padding: 6px;
+      border: 1px solid #e5eaf2;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 10px 24px rgba(28, 40, 52, 0.12);
+    }
+    .detail-res-more-menu[hidden] { display: none; }
+    .detail-res-more-menu button {
+      display: block;
+      width: 100%;
+      height: 32px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #344054;
+      font-size: 13px;
+      text-align: left;
+      padding: 0 10px;
+      cursor: pointer;
+    }
+    .detail-res-more-menu button:hover { background: #f5f8fc; }
+    .detail-res-more-menu button.is-danger { color: #e34d59; }
+
+    .detail-switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border: 0;
+      border-radius: 999px;
+      background: #d0d5dd;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .detail-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(28, 40, 52, 0.18);
+      transition: transform 0.15s ease;
+    }
+    .detail-switch.is-on { background: #1f6feb; }
+    .detail-switch.is-on::after { transform: translateX(18px); }
+
+    .detail-side {
+      flex: 0 0 320px;
+      width: 320px;
+      min-width: 280px;
+      max-width: 360px;
+      display: none;
+      flex-direction: column;
+      background: #fff;
+      border-left: 1px solid #e5eaf2;
+      box-shadow: -8px 0 24px rgba(28, 40, 52, 0.06);
+    }
+    .detail-side.is-open { display: flex; }
+
+    .detail-side-h {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 48px;
+      padding: 10px 14px;
+      border-bottom: 1px solid #eef2f6;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1c2834;
+    }
+
+    .detail-side-b {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-side-sec {
+      margin: 0 0 18px;
+      font-size: 13px;
+      font-weight: 650;
+      color: #344054;
+    }
+
+    .detail-side-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      color: #98a2b3;
+      font-size: 13px;
+      padding: 24px 12px 48px;
+    }
+
+    .detail-side-empty-art {
+      width: 160px;
+      height: 120px;
+      display: block;
+    }
+
+    .detail-rail-btn.is-on { color: #185dcc; }
+    .detail-rail-btn.is-on .detail-rail-ico {
+      background: #e8f1fd;
+      color: #185dcc;
     }
 
     .detail-empty-art {
@@ -1791,7 +2042,7 @@
             <button type="button" class="detail-record" id="btnDetailRecord">课时协作记录</button>
           </div>
           <div class="detail-pane" id="detailPane">
-            <div class="detail-empty">
+            <div class="detail-empty" id="detailEmpty">
               <svg class="detail-empty-art" viewBox="0 0 168 128" fill="none" aria-hidden="true">
                 <rect x="46" y="18" width="86" height="78" rx="10" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.5"/>
                 <rect x="58" y="32" width="62" height="8" rx="4" fill="#C7D2FE"/>
@@ -1828,10 +2079,46 @@
                 </div>
               </div>
             </div>
+            <div class="detail-list" id="detailList" hidden>
+              <div class="detail-list-head">
+                <p class="detail-list-count" id="detailListCount">共0份教案资源</p>
+                <div class="detail-draft-wrap" id="detailDraftWrapList">
+                  <button type="button" class="detail-draft-btn" id="btnDetailDraftList" aria-haspopup="menu" aria-expanded="false">
+                    添加资源
+                    <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div id="detailResList"></div>
+            </div>
           </div>
         </div>
+        <aside class="detail-side" id="detailSide" aria-hidden="true">
+          <div class="detail-side-h">
+            <span id="detailSideTitle">视频讨论</span>
+            <button type="button" class="xbtn" id="btnDetailSideClose" aria-label="关闭">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="detail-side-b">
+            <p class="detail-side-sec" id="detailSideSec">视频历史记录</p>
+            <div class="detail-side-empty">
+              <svg class="detail-side-empty-art" viewBox="0 0 168 128" fill="none" aria-hidden="true">
+                <rect x="38" y="28" width="92" height="64" rx="10" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.5"/>
+                <rect x="52" y="42" width="40" height="28" rx="4" fill="#DBEAFE"/>
+                <path d="M64 50l14 8-14 8V50z" fill="#185DCC"/>
+                <circle cx="118" cy="78" r="16" fill="#DBEAFE"/>
+                <circle cx="118" cy="72" r="6" fill="#93C5FD"/>
+                <path d="M106 94c2-8 22-8 24 0" fill="#93C5FD"/>
+              </svg>
+              <span>暂无内容</span>
+            </div>
+          </div>
+        </aside>
         <aside class="detail-rail" aria-label="集备工具">
-          <button type="button" class="detail-rail-btn" id="btnDetailVideo">
+          <button type="button" class="detail-rail-btn" id="btnDetailVideo" data-side="video">
             <span class="detail-rail-ico" aria-hidden="true">
               <svg viewBox="0 0 20 20" fill="none">
                 <rect x="2.5" y="4.5" width="11" height="11" rx="2.2" stroke="currentColor" stroke-width="1.6"/>
@@ -1840,7 +2127,17 @@
             </span>
             视频讨论
           </button>
-          <button type="button" class="detail-rail-btn" id="btnDetailScan">
+          <button type="button" class="detail-rail-btn" id="btnDetailAudio" data-side="audio">
+            <span class="detail-rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none">
+                <rect x="7.5" y="2.5" width="5" height="9" rx="2.5" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M4.5 9.5a5.5 5.5 0 0011 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M10 15v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </span>
+            语言讨论
+          </button>
+          <button type="button" class="detail-rail-btn" id="btnDetailScan" data-side="scan">
             <span class="detail-rail-ico" aria-hidden="true">
               <svg viewBox="0 0 20 20" fill="none">
                 <path d="M4 7V5.2A1.2 1.2 0 015.2 4H7M13 4h1.8A1.2 1.2 0 0116 5.2V7M16 13v1.8a1.2 1.2 0 01-1.2 1.2H13M7 16H5.2A1.2 1.2 0 014 14.8V13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -1848,6 +2145,16 @@
               </svg>
             </span>
             扫码说课
+          </button>
+          <button type="button" class="detail-rail-btn" id="btnDetailExport">
+            <span class="detail-rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="none">
+                <path d="M10 3.5v8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M6.5 8.5L10 12l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M4 15.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </span>
+            导出
           </button>
         </aside>
       </div>
@@ -2301,6 +2608,72 @@
         btn.setAttribute("aria-disabled", ok ? "false" : "true");
       }
 
+      function currentTabResources(item) {
+        var res = ensureResources(item);
+        var tab = activeDetailTab || "教案";
+        return res[tab] || [];
+      }
+
+      function formatResTime(ts) {
+        if (ts) return String(ts);
+        var d = new Date();
+        function pad(n) { return n < 10 ? "0" + n : String(n); }
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+          pad(d.getHours()) + ":" + pad(d.getMinutes());
+      }
+
+      function extLabel(type, name) {
+        if (type === "ppt") return "PPT";
+        if (type === "pdf") return "PDF";
+        if (type === "vod") return "VOD";
+        if (/\.xlsx?$/i.test(name || "")) return "XLS";
+        return "DOC";
+      }
+
+      function renderDetailResources(item) {
+        var pane = findEl("detailPane") || document.getElementById("detailPane");
+        var empty = findEl("detailEmpty") || document.getElementById("detailEmpty");
+        var list = findEl("detailList") || document.getElementById("detailList");
+        var host = findEl("detailResList") || document.getElementById("detailResList");
+        var countEl = findEl("detailListCount") || document.getElementById("detailListCount");
+        var draftWrap = findEl("detailDraftWrap");
+        var draftWrapList = findEl("detailDraftWrapList");
+        if (!empty || !list || !host) return;
+        var tab = activeDetailTab || "教案";
+        var rows = currentTabResources(item);
+        var has = rows.length > 0;
+        empty.hidden = has;
+        list.hidden = !has;
+        if (pane) pane.classList.toggle("has-list", has);
+        if (countEl) countEl.textContent = "共" + rows.length + "份" + tab + "资源";
+        var isLead = item && item.lead === ME;
+        if (draftWrap) draftWrap.hidden = !isLead;
+        if (draftWrapList) draftWrapList.hidden = !isLead;
+        host.innerHTML = rows.map(function (r, idx) {
+          var t = r.type || "doc";
+          var ext = extLabel(t, r.name);
+          var on = !!r.shared;
+          return '<div class="detail-res-row" data-res-idx="' + idx + '">' +
+            '<div class="detail-res-doc' + (t === "ppt" || t === "pdf" || t === "vod" ? " is-" + t : "") + '" data-ext="' + ext + '" aria-hidden="true"></div>' +
+            '<div class="detail-res-main">' +
+              '<div class="detail-res-title">' + escapeHtml(r.name || "未命名资源") + "</div>" +
+              '<div class="detail-res-meta">更新时间：' + escapeHtml(formatResTime(r.time)) + "</div>" +
+            "</div>" +
+            '<div class="detail-res-ops">' +
+              '<button type="button" class="detail-res-more" data-res-more="' + idx + '" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false">' +
+                '<svg viewBox="0 0 16 16" fill="none"><circle cx="3.5" cy="8" r="1.3" fill="currentColor"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="12.5" cy="8" r="1.3" fill="currentColor"/></svg>' +
+              "</button>" +
+              '<div class="detail-res-more-menu" data-res-menu="' + idx + '" role="menu" hidden>' +
+                '<button type="button" role="menuitem" data-res-act="preview" data-idx="' + idx + '">预览</button>' +
+                '<button type="button" role="menuitem" data-res-act="download" data-idx="' + idx + '">下载</button>' +
+                '<button type="button" class="is-danger" role="menuitem" data-res-act="delete" data-idx="' + idx + '">删除</button>' +
+              "</div>" +
+              '<button type="button" class="detail-switch' + (on ? " is-on" : "") + '" data-res-share="' + idx + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="共享开关"></button>' +
+            "</div>" +
+          "</div>";
+        }).join("");
+      }
+
       function syncDetailEmpty(item) {
         var titleEl = findEl("detailEmptyTitle");
         var descEl = findEl("detailEmptyDesc");
@@ -2317,7 +2690,57 @@
           descEl.textContent = "添加资源后，即可参与集备讨论与协作";
           if (draftWrap) draftWrap.hidden = true;
         }
+        renderDetailResources(item);
         syncDetailDone(item);
+      }
+
+      var SIDE_META = {
+        video: { title: "视频讨论", sec: "视频历史记录" },
+        audio: { title: "语言讨论", sec: "语言历史记录" },
+        scan: { title: "扫码说课", sec: "说课记录" }
+      };
+
+      function closeDetailSide() {
+        var side = findEl("detailSide") || document.getElementById("detailSide");
+        var root = findEl("dlgDetail") || document.getElementById("dlgDetail");
+        if (side) {
+          side.classList.remove("is-open");
+          side.setAttribute("aria-hidden", "true");
+        }
+        if (root) {
+          root.querySelectorAll(".detail-rail-btn.is-on").forEach(function (b) {
+            b.classList.remove("is-on");
+          });
+        }
+      }
+
+      function openDetailSide(kind) {
+        var meta = SIDE_META[kind];
+        if (!meta) return;
+        var side = findEl("detailSide") || document.getElementById("detailSide");
+        var title = findEl("detailSideTitle") || document.getElementById("detailSideTitle");
+        var sec = findEl("detailSideSec") || document.getElementById("detailSideSec");
+        var root = findEl("dlgDetail") || document.getElementById("dlgDetail");
+        if (!side) return;
+        if (title) title.textContent = meta.title;
+        if (sec) sec.textContent = meta.sec;
+        side.classList.add("is-open");
+        side.setAttribute("aria-hidden", "false");
+        if (root) {
+          root.querySelectorAll(".detail-rail-btn[data-side]").forEach(function (b) {
+            b.classList.toggle("is-on", b.getAttribute("data-side") === kind);
+          });
+        }
+      }
+
+      function toggleDetailSide(kind) {
+        var side = findEl("detailSide") || document.getElementById("detailSide");
+        var title = findEl("detailSideTitle") || document.getElementById("detailSideTitle");
+        var meta = SIDE_META[kind];
+        if (!side || !meta) return;
+        var same = side.classList.contains("is-open") && title && title.textContent === meta.title;
+        if (same) closeDetailSide();
+        else openDetailSide(kind);
       }
 
       function fillDetail(item) {
@@ -2340,6 +2763,7 @@
           });
         }
         closeDetailDraftMenu();
+        closeDetailSide();
         syncDetailEmpty(item);
       }
 
@@ -2371,6 +2795,7 @@
         var el = findEl("dlgDetail");
         if (!el || !el.classList.contains("is-open")) return;
         closeDetailDraftMenu();
+        closeDetailSide();
         el.classList.remove("is-open");
         el.setAttribute("aria-hidden", "true");
         activeDetailId = null;
@@ -2381,9 +2806,26 @@
         var menu = findEl("detailDraftMenu");
         var sub = findEl("detailDraftSubmenu");
         var btn = findEl("btnDetailDraft");
+        var btnList = findEl("btnDetailDraftList");
         if (menu) menu.hidden = true;
         if (sub) sub.hidden = true;
         if (btn) btn.setAttribute("aria-expanded", "false");
+        if (btnList) btnList.setAttribute("aria-expanded", "false");
+      }
+
+      function openDetailDraftMenu(fromList) {
+        var menu = findEl("detailDraftMenu") || document.getElementById("detailDraftMenu");
+        var wrap = findEl(fromList ? "detailDraftWrapList" : "detailDraftWrap") ||
+          document.getElementById(fromList ? "detailDraftWrapList" : "detailDraftWrap");
+        var btn = findEl(fromList ? "btnDetailDraftList" : "btnDetailDraft");
+        if (!menu || !wrap || !btn) return;
+        if (menu.parentNode !== wrap) wrap.appendChild(menu);
+        var open = menu.hidden;
+        closeDetailDraftMenu();
+        if (open) {
+          menu.hidden = false;
+          btn.setAttribute("aria-expanded", "true");
+        }
       }
 
       function addDetailResource(file) {
@@ -2395,9 +2837,21 @@
           id: Date.now() + Math.random(),
           name: file.name,
           type: file.type || "doc",
-          via: file.via || "add"
+          via: file.via || "add",
+          time: formatResTime(),
+          shared: false
         });
-        syncDetailDone(item);
+        syncDetailEmpty(item);
+      }
+
+      function closeAllResMoreMenus() {
+        var root = findEl("dlgDetail") || document.getElementById("dlgDetail");
+        if (!root) return;
+        root.querySelectorAll(".detail-res-more-menu").forEach(function (menu) {
+          menu.hidden = true;
+          var btn = menu.parentNode && menu.parentNode.querySelector("[data-res-more]");
+          if (btn) btn.setAttribute("aria-expanded", "false");
+        });
       }
 
       function fillMineRes() {
@@ -3109,12 +3563,17 @@
             toast("课时协作记录（示意）");
             return;
           }
-          if (t.closest && t.closest("#btnDetailVideo")) {
-            toast("视频讨论（示意）");
+          if (t.closest && t.closest("#btnDetailSideClose")) {
+            closeDetailSide();
             return;
           }
-          if (t.closest && t.closest("#btnDetailScan")) {
-            toast("扫码说课（示意）");
+          var sideBtn = t.closest && t.closest(".detail-rail-btn[data-side]");
+          if (sideBtn) {
+            toggleDetailSide(sideBtn.getAttribute("data-side"));
+            return;
+          }
+          if (t.closest && t.closest("#btnDetailExport")) {
+            toast("导出（示意）");
             return;
           }
           var tab = t.closest && t.closest("[data-detail-tab]");
@@ -3127,18 +3586,56 @@
             });
             syncDetailEmpty(currentDetailItem());
             closeDetailDraftMenu();
+            closeAllResMoreMenus();
             return;
           }
-          if (t.closest && t.closest("#btnDetailDraft")) {
+          if (t.closest && (t.closest("#btnDetailDraft") || t.closest("#btnDetailDraftList"))) {
             e.stopPropagation();
-            var menu = findEl("detailDraftMenu");
-            var btn = findEl("btnDetailDraft");
-            if (!menu || !btn) return;
-            var open = menu.hidden;
-            closeDetailDraftMenu();
-            if (open) {
-              menu.hidden = false;
-              btn.setAttribute("aria-expanded", "true");
+            openDetailDraftMenu(!!t.closest("#btnDetailDraftList"));
+            return;
+          }
+          var moreBtn = t.closest && t.closest("[data-res-more]");
+          if (moreBtn) {
+            e.stopPropagation();
+            var mIdx = moreBtn.getAttribute("data-res-more");
+            var menuEl = root.querySelector('[data-res-menu="' + mIdx + '"]');
+            var wasOpen = menuEl && !menuEl.hidden;
+            closeAllResMoreMenus();
+            if (!wasOpen && menuEl) {
+              menuEl.hidden = false;
+              moreBtn.setAttribute("aria-expanded", "true");
+            }
+            return;
+          }
+          var resAct = t.closest && t.closest("[data-res-act]");
+          if (resAct) {
+            e.stopPropagation();
+            var act = resAct.getAttribute("data-res-act");
+            var rIdx = Number(resAct.getAttribute("data-idx"));
+            var itemNow = currentDetailItem();
+            var listNow = currentTabResources(itemNow);
+            closeAllResMoreMenus();
+            if (act === "delete" && itemNow && listNow[rIdx]) {
+              listNow.splice(rIdx, 1);
+              syncDetailEmpty(itemNow);
+              toast("已删除资源");
+            } else if (act === "preview") {
+              toast("预览资源（示意）");
+            } else if (act === "download") {
+              toast("下载资源（示意）");
+            }
+            return;
+          }
+          var shareBtn = t.closest && t.closest("[data-res-share]");
+          if (shareBtn) {
+            e.stopPropagation();
+            var sIdx = Number(shareBtn.getAttribute("data-res-share"));
+            var itemShare = currentDetailItem();
+            var listShare = currentTabResources(itemShare);
+            if (itemShare && listShare[sIdx]) {
+              listShare[sIdx].shared = !listShare[sIdx].shared;
+              shareBtn.classList.toggle("is-on", !!listShare[sIdx].shared);
+              shareBtn.setAttribute("aria-pressed", listShare[sIdx].shared ? "true" : "false");
             }
             return;
           }
@@ -3165,8 +3662,11 @@
             openResDlg("dlgNewDoc");
             return;
           }
-          if (!(t.closest && t.closest("#detailDraftWrap"))) {
+          if (!(t.closest && (t.closest("#detailDraftWrap") || t.closest("#detailDraftWrapList") || t.closest("#detailDraftMenu")))) {
             closeDetailDraftMenu();
+          }
+          if (!(t.closest && t.closest(".detail-res-ops"))) {
+            closeAllResMoreMenus();
           }
         });
       }
@@ -3341,12 +3841,14 @@
       document.addEventListener("click", function () {
         closeSchemeDd();
         closeDetailDraftMenu();
+        closeAllResMoreMenus();
       });
       try {
         if (canUseParentOverlay()) {
           window.parent.document.addEventListener("click", function () {
             closeSchemeDd();
             closeDetailDraftMenu();
+            closeAllResMoreMenus();
           });
         }
       } catch (err) {}
