@@ -229,6 +229,7 @@
           var dy = e.clientY - startY;
           if (!dragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
             dragging = true;
+            bar.__suppressClick = true;
             bar.classList.add("is-dragging");
             var rect = bar.getBoundingClientRect();
             origL = rect.left;
@@ -241,6 +242,7 @@
             try { bar.setPointerCapture(pid); } catch (err) {}
           }
           if (!dragging) return;
+          e.preventDefault();
           var maxX = Math.max(0, document.documentElement.clientWidth - bar.offsetWidth);
           var maxY = Math.max(0, document.documentElement.clientHeight - bar.offsetHeight);
           bar.style.left = Math.min(maxX, Math.max(0, origL + (e.clientX - startX))) + "px";
@@ -249,6 +251,7 @@
 
         function onUp(e) {
           if (!active || (pid != null && e.pointerId !== pid)) return;
+          var wasDragging = dragging;
           active = false;
           document.removeEventListener("pointermove", onMove, true);
           document.removeEventListener("pointerup", onUp, true);
@@ -257,13 +260,18 @@
           pid = null;
           bar.classList.remove("is-dragging");
           dragging = false;
+          if (wasDragging) {
+            bar.__suppressClick = true;
+            setTimeout(function () { bar.__suppressClick = false; }, 80);
+          }
         }
 
+        /* 整条悬浮条都可拖：含 A/B 按钮；移动超阈值才算拖，否则仍点切换 */
         bar.addEventListener("pointerdown", function (e) {
           if (e.button !== 0) return;
-          if (e.target && e.target.closest && e.target.closest(".mine-scheme-tab")) return;
           active = true;
           dragging = false;
+          bar.__suppressClick = false;
           pid = e.pointerId;
           startX = e.clientX;
           startY = e.clientY;
@@ -278,6 +286,11 @@
         mineSchemeFloat.__schemeWired = true;
         enableHostSchemeFloatDrag(mineSchemeFloat);
         mineSchemeFloat.addEventListener("click", function (e) {
+          if (mineSchemeFloat.__suppressClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           var tab = e.target && e.target.closest && e.target.closest(".mine-scheme-tab");
           if (!tab || !mineSchemeFloat.contains(tab)) return;
           e.preventDefault();

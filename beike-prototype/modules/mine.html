@@ -2208,7 +2208,7 @@
           "#beikeOverlayHost .ai-mask{pointer-events:auto;z-index:60 !important;}" +
           "#beikeOverlayHost .ai-mask.is-open{display:flex !important;}" +
           "#beikeOverlayHost .add-menu,#beikeOverlayHost .add-submenu{z-index:40 !important;}" +
-          "#mineSchemeFloat{position:fixed;z-index:320;cursor:grab;touch-action:manipulation;user-select:none;}" +
+          "#mineSchemeFloat{position:fixed;z-index:320;cursor:grab;touch-action:none;user-select:none;}" +
           "#mineSchemeFloat.is-dragging{cursor:grabbing;}";
       }
 
@@ -2449,6 +2449,7 @@
           var dy = e.clientY - startY;
           if (!dragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
             dragging = true;
+            bar.__suppressClick = true;
             bar.classList.add("is-dragging");
             var rect = bar.getBoundingClientRect();
             origL = rect.left;
@@ -2461,6 +2462,7 @@
             try { bar.setPointerCapture(pid); } catch (err) {}
           }
           if (!dragging) return;
+          e.preventDefault();
           var doc = bar.ownerDocument;
           var maxX = Math.max(0, doc.documentElement.clientWidth - bar.offsetWidth);
           var maxY = Math.max(0, doc.documentElement.clientHeight - bar.offsetHeight);
@@ -2470,6 +2472,7 @@
 
         function onUp(e) {
           if (!active || (pid != null && e.pointerId !== pid)) return;
+          var wasDragging = dragging;
           active = false;
           var doc = bar.ownerDocument;
           doc.removeEventListener("pointermove", onMove, true);
@@ -2478,19 +2481,19 @@
           try { if (pid != null) bar.releasePointerCapture(pid); } catch (err) {}
           pid = null;
           bar.classList.remove("is-dragging");
-          if (dragging) {
-            dragging = false;
+          dragging = false;
+          if (wasDragging) {
             bar.__suppressClick = true;
-            setTimeout(function () { bar.__suppressClick = false; }, 50);
+            setTimeout(function () { bar.__suppressClick = false; }, 80);
           }
         }
 
+        /* 整条可拖（含按钮）；移动超阈值才算拖，否则仍点切换 */
         bar.addEventListener("pointerdown", function (e) {
           if (e.button !== 0) return;
-          /* 点在 A/B 按钮上不启动拖拽，避免吞掉切换点击 */
-          if (e.target && e.target.closest && e.target.closest(".mine-scheme-tab")) return;
           active = true;
           dragging = false;
+          bar.__suppressClick = false;
           pid = e.pointerId;
           startX = e.clientX;
           startY = e.clientY;
@@ -2572,6 +2575,7 @@
           tab.addEventListener("click", function (e) {
             e.preventDefault();
             e.stopPropagation();
+            if (bar.__suppressClick) return;
             setScheme(tab.getAttribute("data-scheme"));
           });
         });
@@ -2756,6 +2760,8 @@
           tab.addEventListener("click", function (e) {
             e.preventDefault();
             e.stopPropagation();
+            var bar = tab.closest ? tab.closest("#mineSchemeFloat") : null;
+            if (bar && bar.__suppressClick) return;
             setScheme(tab.getAttribute("data-scheme"));
           });
           tab.__schemeWired = true;

@@ -420,7 +420,7 @@ a { color: var(--gz-blue); text-decoration: none; }
       pointer-events: auto;
       cursor: grab;
       user-select: none;
-      touch-action: manipulation;
+      touch-action: none;
     }
     .mine-scheme-float.is-visible { display: inline-flex; }
     .mine-scheme-float.is-dragging {
