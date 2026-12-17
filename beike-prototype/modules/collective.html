@@ -109,9 +109,11 @@
       border: 1px solid var(--gz-line);
       border-radius: var(--gz-radius-sm);
       background-color: var(--gz-surface);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%237a8796' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-image: linear-gradient(45deg, transparent 50%, #7a8796 50%),
+        linear-gradient(135deg, #7a8796 50%, transparent 50%);
+      background-position: calc(100% - 14px) calc(50% - 1px), calc(100% - 9px) calc(50% - 1px);
+      background-size: 5px 5px, 5px 5px;
       background-repeat: no-repeat;
-      background-position: right 10px center;
       appearance: none;
       -webkit-appearance: none;
       color: var(--gz-ink);
