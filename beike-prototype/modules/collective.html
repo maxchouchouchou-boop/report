@@ -1021,18 +1021,27 @@
 
     .detail-done {
       flex-shrink: 0;
+      margin-left: auto;
       height: 34px;
       padding: 0 14px;
       border: 0;
       border-radius: 6px;
-      background: #eef2ff;
-      color: #4338ca;
+      background: #1f6feb;
+      color: #fff;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
 
-    .detail-done:hover { background: #e0e7ff; }
+    .detail-done:hover:not(:disabled) { background: #185dcc; }
+
+    .detail-done:disabled,
+    .detail-done[aria-disabled="true"] {
+      background: #e8edf3;
+      color: #98a2b3;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
 
     .detail-body {
       flex: 1;
@@ -1452,7 +1461,7 @@
             <span class="detail-avatars" id="detailAvatars" aria-hidden="true"></span>
           </span>
         </div>
-        <button type="button" class="detail-done" id="btnDetailDone">完成集备活动</button>
+        <button type="button" class="detail-done" id="btnDetailDone" disabled aria-disabled="true">完成集备活动</button>
       </header>
       <div class="detail-body">
         <div class="detail-main">
@@ -1478,18 +1487,18 @@
                 <rect x="78" y="88" width="42" height="26" rx="6" fill="#185DCC"/>
                 <path d="M90 97h18M90 105h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
               </svg>
-              <p class="detail-empty-title" id="detailEmptyTitle">您是主备教师，快去上传或在线编辑初稿吧</p>
-              <p class="detail-empty-desc" id="detailEmptyDesc">上传初稿后，即可对内容进行集备</p>
+              <p class="detail-empty-title" id="detailEmptyTitle">您是主备教师，快添加资源吧</p>
+              <p class="detail-empty-desc" id="detailEmptyDesc">添加资源后，即可对内容进行集备</p>
               <div class="detail-draft-wrap" id="detailDraftWrap">
                 <button type="button" class="detail-draft-btn" id="btnDetailDraft" aria-haspopup="menu" aria-expanded="false">
-                  上传/新建初稿
+                  添加资源
                   <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
                     <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
                 </button>
                 <div class="detail-draft-menu" id="detailDraftMenu" role="menu" hidden>
                   <button type="button" class="detail-draft-item" role="menuitem" data-draft-act="upload">上传本地文件</button>
-                  <button type="button" class="detail-draft-item" role="menuitem" data-draft-act="create">在线新建初稿</button>
+                  <button type="button" class="detail-draft-item" role="menuitem" data-draft-act="create">在线新建资源</button>
                 </div>
               </div>
             </div>
@@ -1536,7 +1545,9 @@
           start: "2026-12-17",
           end: "2026-12-26",
           lead: "周宏宇",
-          assist: ["杜菲", "管云龙", "李明", "王芳", "陈晨"]
+          assist: ["杜菲", "管云龙", "李明", "王芳", "陈晨"],
+          /* 任一 Tab 有资源则「完成集备活动」可点 */
+          resources: { "教案": [], "课件": [], "习题": [] }
         }
       ];
       var nextId = 2;
@@ -1781,6 +1792,30 @@
         host.innerHTML = html;
       }
 
+      function ensureResources(item) {
+        if (!item) return { "教案": [], "课件": [], "习题": [] };
+        if (!item.resources) item.resources = { "教案": [], "课件": [], "习题": [] };
+        ["教案", "课件", "习题"].forEach(function (k) {
+          if (!Array.isArray(item.resources[k])) item.resources[k] = [];
+        });
+        return item.resources;
+      }
+
+      function hasAnyResource(item) {
+        var res = ensureResources(item);
+        return ["教案", "课件", "习题"].some(function (k) {
+          return res[k] && res[k].length > 0;
+        });
+      }
+
+      function syncDetailDone(item) {
+        var btn = findEl("btnDetailDone");
+        if (!btn) return;
+        var ok = hasAnyResource(item);
+        btn.disabled = !ok;
+        btn.setAttribute("aria-disabled", ok ? "false" : "true");
+      }
+
       function syncDetailEmpty(item) {
         var titleEl = findEl("detailEmptyTitle");
         var descEl = findEl("detailEmptyDesc");
@@ -1789,14 +1824,15 @@
         var isLead = item && item.lead === ME;
         var tab = activeDetailTab || "教案";
         if (isLead) {
-          titleEl.textContent = "您是主备教师，快去上传或在线编辑初稿吧";
-          descEl.textContent = "上传初稿后，即可对内容进行集备";
+          titleEl.textContent = "您是主备教师，快添加资源吧";
+          descEl.textContent = "添加资源后，即可对内容进行集备";
           if (draftWrap) draftWrap.hidden = false;
         } else {
-          titleEl.textContent = "主备教师尚未上传「" + tab + "」初稿";
-          descEl.textContent = "初稿上传后，即可参与集备讨论与协作";
+          titleEl.textContent = "主备教师尚未添加「" + tab + "」资源";
+          descEl.textContent = "添加资源后，即可参与集备讨论与协作";
           if (draftWrap) draftWrap.hidden = true;
         }
+        syncDetailDone(item);
       }
 
       function fillDetail(item) {
@@ -2406,7 +2442,8 @@
               start: form.start,
               end: form.end,
               lead: form.lead,
-              assist: form.assist
+              assist: form.assist,
+              resources: { "教案": [], "课件": [], "习题": [] }
             });
             closeDlg();
             renderList();
@@ -2490,6 +2527,12 @@
             return;
           }
           if (t.closest && t.closest("#btnDetailDone")) {
+            var doneBtn = findEl("btnDetailDone");
+            if (doneBtn && doneBtn.disabled) return;
+            if (!hasAnyResource(currentDetailItem())) {
+              toast("请先添加资源后再完成集备活动");
+              return;
+            }
             toast("已完成集备活动（示意）");
             closeDetail();
             return;
@@ -2536,7 +2579,18 @@
             e.stopPropagation();
             var act = draftAct.getAttribute("data-draft-act");
             closeDetailDraftMenu();
-            toast(act === "upload" ? "上传本地文件（示意）" : "在线新建初稿（示意）");
+            var item = currentDetailItem();
+            if (item) {
+              var res = ensureResources(item);
+              var tab = activeDetailTab || "教案";
+              res[tab].push({
+                id: Date.now(),
+                name: act === "upload" ? "本地文件（示意）" : "在线新建资源（示意）",
+                via: act
+              });
+              syncDetailDone(item);
+            }
+            toast(act === "upload" ? "已添加本地文件（示意）" : "已在线新建资源（示意）");
             return;
           }
           if (!(t.closest && t.closest("#detailDraftWrap"))) {
