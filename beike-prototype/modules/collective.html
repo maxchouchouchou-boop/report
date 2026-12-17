@@ -6,13 +6,335 @@
   <title>集体备课 · 果之</title>
   <link rel="stylesheet" href="../shared/tokens.css" />
   <link rel="stylesheet" href="../shared/module.css" />
+  <style>
+    /* 集体备课 · 活动列表架（嵌在壳层 iframe 内） */
+    html, body.mod {
+      height: 100%;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .mod-page.col-page {
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    /* 页头：返回 + 标题 | 批量导出 / 添加 */
+    .col-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 56px;
+      padding: 12px 24px 8px;
+      background: #fff;
+    }
+
+    .col-title {
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--gz-ink);
+    }
+
+    .col-back {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: var(--gz-radius-sm);
+      background: transparent;
+      color: var(--gz-ink);
+    }
+
+    .col-back:hover { background: var(--gz-surface-muted); }
+
+    .col-back svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .col-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .col-link {
+      height: 32px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: var(--gz-radius-sm);
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 13px;
+    }
+
+    .col-link:hover {
+      color: var(--gz-blue);
+      background: var(--gz-blue-soft);
+    }
+
+    /* 筛选行 */
+    .col-toolbar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 12px;
+      padding: 4px 24px 14px;
+      background: #fff;
+      border-bottom: 1px solid var(--gz-line);
+    }
+
+    .col-select {
+      height: 32px;
+      min-width: 168px;
+      padding: 0 28px 0 10px;
+      border: 1px solid var(--gz-line);
+      border-radius: var(--gz-radius-sm);
+      background-color: var(--gz-surface);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%237a8796' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      appearance: none;
+      -webkit-appearance: none;
+      color: var(--gz-ink);
+      font-size: 13px;
+    }
+
+    .col-select:focus {
+      outline: 2px solid var(--gz-blue-mid);
+      border-color: var(--gz-blue);
+    }
+
+    .col-more-filter {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 32px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: var(--gz-radius-sm);
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 13px;
+    }
+
+    .col-more-filter:hover {
+      color: var(--gz-blue);
+      background: var(--gz-blue-soft);
+    }
+
+    .col-more-filter svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+    }
+
+    .col-roles {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-left: 4px;
+    }
+
+    .col-role {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--gz-ink-2);
+      font-size: 13px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .col-role input {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--gz-blue);
+    }
+
+    .col-role.is-on { color: var(--gz-ink); font-weight: 600; }
+
+    .col-count {
+      margin-left: auto;
+      color: var(--gz-ink-3);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    /* 卡片列表 */
+    .col-list {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 16px 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: #fff;
+    }
+
+    .col-card {
+      display: flex;
+      align-items: center;
+      min-height: 88px;
+      padding: 18px 20px;
+      border: 1px solid var(--gz-line);
+      border-radius: var(--gz-radius);
+      background: var(--gz-surface-muted);
+      color: var(--gz-ink-2);
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      width: 100%;
+      box-shadow: none;
+    }
+
+    .col-card:hover {
+      border-color: var(--gz-blue-mid);
+      background: #f3f8ff;
+      color: var(--gz-ink);
+    }
+  </style>
 </head>
 <body class="mod">
-  <div class="mod-page">
-    <div class="card card-pad empty">
-      <strong>集体备课待接入</strong>
-      切换其他页签可继续浏览壳层。
+  <div class="mod-page col-page">
+    <header class="col-head">
+      <h1 class="col-title">
+        <button type="button" class="col-back" id="btnBack" aria-label="返回备课" title="返回备课">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        集体备课
+      </h1>
+      <div class="col-head-actions">
+        <button type="button" class="col-link" id="btnExport">批量导出</button>
+        <button type="button" class="btn btn-primary" id="btnAdd">添加集备活动</button>
+      </div>
+    </header>
+
+    <div class="col-toolbar" role="search" aria-label="集备筛选">
+      <label class="tiny" for="selTerm" hidden>学年学期</label>
+      <select class="col-select" id="selTerm" aria-label="学年学期">
+        <option selected>2025-2026学年 上学期</option>
+        <option>2024-2025学年 下学期</option>
+        <option>2024-2025学年 上学期</option>
+      </select>
+
+      <label class="tiny" for="selGroup" hidden>备课组</label>
+      <select class="col-select" id="selGroup" aria-label="备课组">
+        <option selected>全部备课组</option>
+        <option>语文备课组</option>
+        <option>数学备课组</option>
+        <option>英语备课组</option>
+      </select>
+
+      <button type="button" class="col-more-filter" id="btnMoreFilter">
+        更多筛选
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16M7 12h10M10 17h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <div class="col-roles" role="radiogroup" aria-label="参与角色">
+        <label class="col-role is-on">
+          <input type="radio" name="colRole" value="all" checked />
+          全部集备
+        </label>
+        <label class="col-role">
+          <input type="radio" name="colRole" value="lead" />
+          我主备
+        </label>
+        <label class="col-role">
+          <input type="radio" name="colRole" value="assist" />
+          我协备
+        </label>
+      </div>
+
+      <span class="col-count" id="colCount">共 4 个活动</span>
+    </div>
+
+    <div class="col-list" id="colList" aria-label="集备活动列表">
+      <button type="button" class="col-card" data-card="1">集备卡片1</button>
+      <button type="button" class="col-card" data-card="2">集备卡片2</button>
+      <button type="button" class="col-card" data-card="3">集备卡片3</button>
+      <button type="button" class="col-card" data-card="4">集备卡片4</button>
     </div>
   </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    (function () {
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 1800);
+      }
+
+      function goHome() {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "beike-nav", view: "home" }, "*");
+            return;
+          }
+        } catch (e) {}
+        location.href = "../preview.html";
+      }
+
+      document.getElementById("btnBack").addEventListener("click", goHome);
+
+      document.getElementById("btnExport").addEventListener("click", function () {
+        toast("批量导出（示意）");
+      });
+
+      document.getElementById("btnAdd").addEventListener("click", function () {
+        toast("添加集备活动（示意）");
+      });
+
+      document.getElementById("btnMoreFilter").addEventListener("click", function () {
+        toast("更多筛选（示意）");
+      });
+
+      document.querySelectorAll('input[name="colRole"]').forEach(function (input) {
+        input.addEventListener("change", function () {
+          document.querySelectorAll(".col-role").forEach(function (label) {
+            label.classList.toggle("is-on", label.querySelector("input").checked);
+          });
+          toast("已切换筛选（示意）");
+        });
+      });
+
+      document.getElementById("colList").addEventListener("click", function (e) {
+        var card = e.target.closest("[data-card]");
+        if (!card) return;
+        toast("打开" + card.textContent.trim() + "（示意）");
+      });
+    })();
+  </script>
 </body>
 </html>
