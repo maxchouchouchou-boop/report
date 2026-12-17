@@ -1,0 +1,327 @@
+(function () {
+      var MODULES = {
+        home: { doc: "home", label: "个人备课" },
+        analysis: { doc: "analysis", label: "分析报告" },
+        mine: { doc: "mine", label: "我的备课" },
+        collective: { doc: "collective", label: "集体备课" },
+        resources: { doc: "resources", label: "备课资源" },
+        management: { doc: "management", label: "备课管理" }
+      };
+
+      function moduleDoc(key) {
+        var docs = window.MODULE_DOCS || {};
+        return docs[key] || "";
+      }
+
+      function loadModule(mod) {
+        frame.removeAttribute("src");
+        var html = moduleDoc(mod.doc);
+        if (!html) {
+          frame.removeAttribute("data-doc");
+          frame.srcdoc = "<!DOCTYPE html><html><body style=\"font:14px/1.6 sans-serif;padding:24px;color:#4d5b6b\">模块内容未加载。请使用本地 preview 或稍后重试。</body></html>";
+          return;
+        }
+        if (frame.getAttribute("data-doc") === mod.doc && frame.srcdoc) {
+          paintFrameWhite();
+          return;
+        }
+        frame.setAttribute("data-doc", mod.doc);
+        frame.srcdoc = html;
+      }
+
+      var SEC_ICONS = {
+        "备课": '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4.5" width="14" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 9h7M8.5 12.2h7M8.5 15.4h4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        "任务": '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4.5" width="14" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8.4 9.4 9.8 10.8 12.4 8M8.4 14.2 9.8 15.6 12.4 12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 9.6h2.4M14 14.4h2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        "学业评价": '<svg viewBox="0 0 24 24" fill="none"><path d="M5 18.5V12M12 18.5V6.5M19 18.5v-4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+        "报告单": '<svg viewBox="0 0 24 24" fill="none"><path d="M7 4h7l3.5 3.5V20H7V4Z" stroke="currentColor" stroke-width="1.6"/><path d="M14 4v4h3.5M9.5 12h5M9.5 15.2h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+      };
+
+      var SECONDARY = {
+        "教学": [
+          { id: "beike", label: "备课" },
+          { id: "task-1", label: "任务" },
+          { id: "task-2", label: "任务" },
+          { id: "eval-1", label: "学业评价" },
+          { id: "eval-2", label: "学业评价" },
+          { id: "report", label: "报告单" }
+        ]
+      };
+
+      var DEFAULT_SOLID = { resources: true, management: true };
+
+      var state = {
+        primary: "教学",
+        secondaryId: "beike",
+        view: "home"
+      };
+
+      var frame = document.getElementById("moduleFrame");
+      var blankPane = document.getElementById("blankPane");
+      var placeholder = document.getElementById("placeholder");
+      var beikeHead = document.getElementById("beikeHead");
+      var pageTitle = document.getElementById("pageTitle");
+      var beikeTabs = document.getElementById("beikeTabs");
+      var toastEl = document.getElementById("toast");
+      var morePanel = document.getElementById("morePanel");
+      var toastTimer = null;
+      var BACK_ARROW = '<span class="gz-back-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2200);
+      }
+
+      function paintFrameWhite() {
+        try {
+          var doc = frame.contentDocument;
+          if (!doc || !doc.head) return;
+          if (doc.getElementById("gz-shell-white")) return;
+          var style = doc.createElement("style");
+          style.id = "gz-shell-white";
+          style.textContent = "html,body,body.mod{background:#fff !important;}";
+          doc.head.appendChild(style);
+        } catch (err) {}
+      }
+
+      frame.addEventListener("load", paintFrameWhite);
+
+      function parseHash() {
+        var raw = (location.hash || "").replace(/^#/, "");
+        if (MODULES[raw]) return raw;
+        return "home";
+      }
+
+      function setHash(view) {
+        var next = view ? "#" + view : location.pathname + location.search;
+        if (view) {
+          if (location.hash !== "#" + view) history.replaceState(null, "", "#" + view);
+        } else if (location.hash) {
+          history.replaceState(null, "", next);
+        }
+      }
+
+      function renderPrimary() {
+        document.querySelectorAll(".gz-p-item[data-primary]").forEach(function (btn) {
+          var on = btn.getAttribute("data-primary") === state.primary;
+          btn.classList.toggle("is-on", on);
+          if (on) btn.setAttribute("aria-current", "page");
+          else btn.removeAttribute("aria-current");
+        });
+      }
+
+      function secIcon(name) {
+        return SEC_ICONS[name] || '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.6"/></svg>';
+      }
+
+      function renderSecondary() {
+        var title = document.getElementById("secTitle");
+        var list = document.getElementById("secList");
+        title.textContent = state.primary === "教学" ? "教学" : state.primary;
+        var items = SECONDARY[state.primary];
+        if (!items) {
+          list.innerHTML = "";
+          return;
+        }
+        list.innerHTML = items.map(function (item) {
+          var on = item.id === state.secondaryId ? " is-on" : "";
+          return '<button type="button" class="gz-s-item' + on + '" data-sec-id="' + item.id + '" data-sec="' + item.label + '"><span class="gz-s-ico">' + secIcon(item.label) + "</span>" + item.label + "</button>";
+        }).join("");
+      }
+
+      function renderButtons() {
+        document.querySelectorAll(".gz-mod-btn").forEach(function (btn) {
+          var view = btn.getAttribute("data-view");
+          var solid;
+          if (!state.view || state.view === "home") solid = !!DEFAULT_SOLID[view];
+          else solid = view === state.view;
+          btn.classList.toggle("is-solid", solid);
+          btn.setAttribute("aria-selected", state.view && state.view !== "home" && view === state.view ? "true" : "false");
+        });
+      }
+
+      function renderHeadChrome() {
+        var chromeLabel = "";
+        if (state.view === "mine") chromeLabel = "我的备课";
+        else if (state.view === "resources") chromeLabel = "备课资源";
+        if (chromeLabel) {
+          pageTitle.innerHTML = BACK_ARROW + chromeLabel;
+          pageTitle.setAttribute("title", "返回备课");
+          beikeTabs.hidden = true;
+        } else {
+          pageTitle.textContent = "备课";
+          pageTitle.removeAttribute("title");
+          beikeTabs.hidden = false;
+        }
+      }
+
+      function inBeike() {
+        return state.primary === "教学" && state.secondaryId === "beike";
+      }
+
+      function renderMain() {
+        if (inBeike()) {
+          var view = MODULES[state.view] ? state.view : "home";
+          beikeHead.hidden = view === "management";
+          renderHeadChrome();
+          renderButtons();
+          placeholder.hidden = true;
+          blankPane.hidden = true;
+          frame.hidden = false;
+          var mod = MODULES[view];
+          frame.title = mod.label;
+          loadModule(mod);
+          setHash(view === "home" ? "" : view);
+        } else {
+          beikeHead.hidden = true;
+          frame.hidden = true;
+          blankPane.hidden = true;
+          placeholder.hidden = false;
+          if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+        }
+      }
+
+      function showHome() {
+        state.primary = "教学";
+        state.secondaryId = "beike";
+        state.view = "home";
+        renderPrimary();
+        renderSecondary();
+        renderMain();
+      }
+
+      function showView(view) {
+        state.primary = "教学";
+        state.secondaryId = "beike";
+        state.view = MODULES[view] ? view : "home";
+        renderPrimary();
+        renderSecondary();
+        renderMain();
+      }
+
+      document.querySelector(".gz-primary").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-primary]");
+        if (!btn) return;
+        var name = btn.getAttribute("data-primary");
+        if (name === "更多") {
+          morePanel.hidden = !morePanel.hidden;
+          return;
+        }
+        morePanel.hidden = true;
+        state.primary = name;
+        if (name === "教学") {
+          state.secondaryId = "beike";
+        } else {
+          state.secondaryId = name;
+        }
+        renderPrimary();
+        renderSecondary();
+        renderMain();
+      });
+
+      document.getElementById("secondaryNav").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-sec-id]");
+        if (!btn) return;
+        state.secondaryId = btn.getAttribute("data-sec-id");
+        renderSecondary();
+        renderMain();
+      });
+
+      document.getElementById("beikeTabs").addEventListener("click", function (e) {
+        var tab = e.target.closest("[data-view]");
+        if (!tab) return;
+        showView(tab.getAttribute("data-view"));
+      });
+
+      document.getElementById("pageTitle").addEventListener("click", function () {
+        showHome();
+      });
+      document.getElementById("pageTitle").style.cursor = "pointer";
+
+      document.getElementById("btnBell").addEventListener("click", function () {
+        toast("暂无新通知");
+      });
+      document.getElementById("btnDownload").addEventListener("click", function () {
+        toast("下载中心稍后接入");
+      });
+      document.getElementById("btnUser").addEventListener("click", function () {
+        toast("当前用户：宏宇");
+      });
+      document.getElementById("searchBox").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          var q = e.target.value.trim();
+          toast(q ? "搜索「" + q + "」稍后接入" : "请输入课表或功能关键词");
+        }
+      });
+
+      morePanel.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-more]");
+        if (!btn) return;
+        morePanel.hidden = true;
+        toast(btn.getAttribute("data-more") + "稍后接入");
+      });
+
+      document.addEventListener("click", function (e) {
+        if (morePanel.hidden) return;
+        if (e.target.closest("#morePanel") || e.target.closest("#btnMore")) return;
+        morePanel.hidden = true;
+      });
+
+      window.addEventListener("hashchange", function () {
+        showView(parseHash());
+      });
+
+      var aiFullMask = document.getElementById("aiFullMask");
+      var aiFullFrame = document.getElementById("aiFullFrame");
+
+      function openAiFull() {
+        aiFullMask.classList.add("is-open");
+        aiFullMask.setAttribute("aria-hidden", "false");
+        var html = moduleDoc("home");
+        if (html && aiFullFrame.getAttribute("data-doc") !== "home") {
+          aiFullFrame.setAttribute("data-doc", "home");
+          aiFullFrame.srcdoc = html;
+        } else if (html && !aiFullFrame.srcdoc) {
+          aiFullFrame.srcdoc = html;
+        }
+      }
+
+      function closeAiFull() {
+        aiFullMask.classList.remove("is-open");
+        aiFullMask.setAttribute("aria-hidden", "true");
+        aiFullFrame.removeAttribute("srcdoc");
+        aiFullFrame.removeAttribute("data-doc");
+      }
+
+      document.getElementById("aiFullClose").addEventListener("click", closeAiFull);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && aiFullMask.classList.contains("is-open")) closeAiFull();
+      });
+
+      var pageVeil = document.getElementById("pageVeil");
+      var veilCount = 0;
+      function openPageVeil() {
+        veilCount += 1;
+        pageVeil.classList.add("is-open");
+        pageVeil.setAttribute("aria-hidden", "false");
+      }
+      function closePageVeil() {
+        veilCount = Math.max(0, veilCount - 1);
+        if (veilCount > 0) return;
+        pageVeil.classList.remove("is-open");
+        pageVeil.setAttribute("aria-hidden", "true");
+      }
+
+      window.addEventListener("message", function (e) {
+        var data = e.data || {};
+        if (!data || !data.type) return;
+        if (data.type === "beike-ai-open") openAiFull();
+        if (data.type === "beike-ai-close") closeAiFull();
+        if (data.type === "beike-veil-open") openPageVeil();
+        if (data.type === "beike-veil-close") closePageVeil();
+        if (data.type === "beike-nav" && data.view) showView(data.view);
+      });
+
+      showView(parseHash());
+    })();
