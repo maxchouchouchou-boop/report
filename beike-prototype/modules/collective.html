@@ -1624,11 +1624,22 @@
       var schemeLeaf = null; /* { id, name, hours, pathLabel } */
       var activeSchemeMeta = null; /* 当前组选用的方案（内部用，不进级联列） */
 
+      function ensureToastHost() {
+        if (!toastEl) return null;
+        var host = getOverlayHost();
+        if (host && toastEl.parentNode !== host) {
+          host.appendChild(toastEl);
+        }
+        return toastEl;
+      }
+
       function toast(msg) {
-        toastEl.textContent = msg;
-        toastEl.hidden = false;
+        var el = ensureToastHost() || toastEl;
+        if (!el) return;
+        el.textContent = msg;
+        el.hidden = false;
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 1800);
+        toastTimer = setTimeout(function () { el.hidden = true; }, 1800);
       }
 
       function escapeHtml(s) {
@@ -1812,17 +1823,25 @@
       }
 
       function openDetail(item) {
-        var el = findEl("dlgDetail");
-        if (!el) return;
+        var el = document.getElementById("dlgDetail") || findEl("dlgDetail");
+        if (!el) {
+          toast("详情页未加载，请硬刷新后重试");
+          return;
+        }
         if (!overlayHome) {
           var pub = document.getElementById("dlgPublish");
           overlayHome = (pub && pub.parentNode) || el.parentNode;
         }
         fillDetail(item);
         if (!el.classList.contains("is-open")) {
-          mountOverlays([el]);
+          var host = getOverlayHost();
+          if (host) {
+            forceClosePageVeil();
+            mountOverlays([el], { skipVeil: true });
+          }
           el.classList.add("is-open");
           el.setAttribute("aria-hidden", "false");
+          ensureToastHost();
         }
         bindDetailEvents(el);
       }
@@ -1834,7 +1853,7 @@
         el.classList.remove("is-open");
         el.setAttribute("aria-hidden", "true");
         activeDetailId = null;
-        releaseOverlays([el]);
+        releaseOverlays([el], { forceVeilClose: true });
       }
 
       function closeDetailDraftMenu() {
@@ -1881,12 +1900,25 @@
       }
 
       function ensureOverlayStyles() {
-        if (!canUseParentOverlay() || overlayStyleReady) return;
+        if (!canUseParentOverlay()) return;
         var pdoc = window.parent.document;
-        if (pdoc.getElementById("beike-collective-overlay-style")) {
+        var styleId = "beike-collective-overlay-style-v2";
+        var hostCss =
+          "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;width:100%;height:100%;pointer-events:none;}" +
+          "#beikeOverlayHost .dlg-mask{pointer-events:auto;z-index:50 !important;background:transparent;}" +
+          "#beikeOverlayHost .dlg-mask.is-open{display:grid !important;}" +
+          "#beikeOverlayHost .detail-mask{pointer-events:auto;position:absolute;inset:0;z-index:2;width:100%;height:100%;display:none;flex-direction:column;background:#f3f6fa;}" +
+          "#beikeOverlayHost .detail-mask.is-open{display:flex !important;}" +
+          "#beikeOverlayHost .toast{pointer-events:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:320;}" +
+          "#beikeOverlayHost .toast[hidden]{display:none !important;}";
+        var style = pdoc.getElementById(styleId);
+        if (style) {
           overlayStyleReady = true;
           return;
         }
+        /* 清掉旧版未含详情强制样式的 style，避免 display:none 卡住 */
+        var legacy = pdoc.getElementById("beike-collective-overlay-style");
+        if (legacy && legacy.parentNode) legacy.parentNode.removeChild(legacy);
         var css = "";
         Array.prototype.forEach.call(document.querySelectorAll("style"), function (node) {
           css += node.textContent + "\n";
@@ -1900,12 +1932,9 @@
             }
           } catch (err) {}
         });
-        var style = pdoc.createElement("style");
-        style.id = "beike-collective-overlay-style";
-        style.textContent = css +
-          "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}" +
-          "#beikeOverlayHost .dlg-mask{pointer-events:auto;background:transparent;}" +
-          "#beikeOverlayHost .detail-mask{pointer-events:auto;background:#f3f6fa;}";
+        style = pdoc.createElement("style");
+        style.id = styleId;
+        style.textContent = css + hostCss;
         pdoc.head.appendChild(style);
         overlayStyleReady = true;
       }
@@ -1930,24 +1959,42 @@
         return null;
       }
 
-      function mountOverlays(nodes) {
-        var host = getOverlayHost();
-        if (!host) return;
-        nodes.forEach(function (el) {
-          if (el && el.parentNode !== host) host.appendChild(el);
-        });
-        try { window.parent.postMessage({ type: "beike-veil-open" }, "*"); } catch (err) {}
-        openOverlayCount += 1;
+      function forceClosePageVeil() {
+        try { window.parent.postMessage({ type: "beike-veil-force-close" }, "*"); } catch (err) {}
+        openOverlayCount = 0;
       }
 
-      function releaseOverlays(nodes) {
+      function mountOverlays(nodes, opts) {
+        var host = getOverlayHost();
+        if (!host) return;
+        opts = opts || {};
         nodes.forEach(function (el) {
           if (!el) return;
-          if (overlayHome && el.parentNode !== overlayHome) overlayHome.appendChild(el);
+          /* 始终挪到 host 末尾，保证盖在其它层之上 */
+          host.appendChild(el);
         });
+        /* 不透明全屏详情不必再开壳层蒙层，避免挡住交互/返回后计数卡住 */
+        if (!opts.skipVeil) {
+          try { window.parent.postMessage({ type: "beike-veil-open" }, "*"); } catch (err) {}
+          openOverlayCount += 1;
+        }
+      }
+
+      function releaseOverlays(nodes, opts) {
+        opts = opts || {};
+        try {
+          nodes.forEach(function (el) {
+            if (!el) return;
+            if (overlayHome && el.parentNode !== overlayHome) overlayHome.appendChild(el);
+          });
+        } catch (err) {}
+        if (opts.forceVeilClose) {
+          forceClosePageVeil();
+          return;
+        }
         openOverlayCount = Math.max(0, openOverlayCount - 1);
         if (openOverlayCount === 0) {
-          try { window.parent.postMessage({ type: "beike-veil-close" }, "*"); } catch (err) {}
+          try { window.parent.postMessage({ type: "beike-veil-close" }, "*"); } catch (err2) {}
         }
       }
 
@@ -2297,8 +2344,12 @@
           e.stopPropagation();
           return;
         }
+        if (e.target.closest(".col-more")) return;
         var card = e.target.closest(".col-card[data-id]");
         if (!card) return;
+        e.preventDefault();
+        e.stopPropagation();
+        closeAllMoreMenus();
         openCard(card.getAttribute("data-id"));
       });
 
