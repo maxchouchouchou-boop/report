@@ -1,0 +1,64 @@
+:root {
+  --gz-page: #eef3f8;
+  --gz-page-deep: #e6edf5;
+  --gz-surface: #ffffff;
+  --gz-surface-muted: #f5f8fb;
+  --gz-ink: #1c2834;
+  --gz-ink-2: #4d5b6b;
+  --gz-ink-3: #7a8796;
+  --gz-line: #dbe3ec;
+  --gz-line-strong: #c5d0dc;
+  --gz-blue: #1f6feb;
+  --gz-blue-hover: #185dcc;
+  --gz-blue-soft: #e8f1fd;
+  --gz-blue-mid: #b7d0f8;
+  --gz-ok: #1f7a4d;
+  --gz-ok-soft: #e8f6ee;
+  --gz-warn: #8a5a12;
+  --gz-warn-soft: #f8f1e3;
+  --gz-bad: #b42318;
+  --gz-bad-soft: #fdecea;
+  --gz-top: 52px;
+  --gz-primary: 76px;
+  --gz-secondary: 148px;
+  --gz-radius: 8px;
+  --gz-radius-sm: 6px;
+  --gz-shadow: 0 1px 2px rgba(28, 40, 52, 0.06);
+  --gz-font: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --gz-space-1: 4px;
+  --gz-space-2: 8px;
+  --gz-space-3: 12px;
+  --gz-space-4: 16px;
+  --gz-space-5: 20px;
+  --gz-space-6: 24px;
+  --gz-text: 14px;
+  --gz-text-sm: 12px;
+  --gz-text-lg: 16px;
+  --gz-title: 20px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--gz-font);
+  font-size: var(--gz-text);
+  line-height: 1.5;
+  color: var(--gz-ink);
+  background: var(--gz-page);
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button { cursor: pointer; }
+
+a { color: var(--gz-blue); text-decoration: none; }
+
+[hidden] { display: none !important; }
