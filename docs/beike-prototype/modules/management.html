@@ -1335,6 +1335,25 @@
     .ca-status-todo { background: #e8f0ff; color: var(--ref-blue); }
     .ca-status-doing { background: #e8f6ee; color: #1f7a4d; }
     .ca-status-done { background: #f2f4f7; color: #667085; }
+    .ca-toolbar { justify-content: flex-start; }
+    .ca-filters {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-width: 0;
+    }
+    .ca-filters .scheme-group { min-width: 148px; }
+    .ca-filters .search-wrap { width: 240px; }
+    .ca-table th,
+    .ca-table td { text-align: center; }
+    .ca-table th:nth-child(2),
+    .ca-table td:nth-child(2),
+    .ca-table th:nth-child(4),
+    .ca-table td:nth-child(4) { text-align: left; }
+    .ca-table td.ops { text-align: right; }
+    .ca-source-scheme { color: #344054; }
+    .ca-source-custom { color: #667085; }
 
     .toast {
       position: fixed;
@@ -1567,28 +1586,56 @@
       </section>
 
       <section class="panel" data-panel="collective" role="tabpanel" hidden>
-        <div class="toolbar">
-          <div class="search-wrap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
-            <input class="search" type="search" id="caSearch" data-filter="collective" placeholder="请输入集备活动名称" />
+        <div class="toolbar ca-toolbar">
+          <div class="ca-filters">
+            <select class="scheme-group" id="caFilterGroup" aria-label="备课组">
+              <option value="" selected>全部备课组</option>
+              <option>语文备课组</option>
+              <option>数学备课组</option>
+              <option>英语备课组</option>
+            </select>
+            <select class="scheme-group" id="caFilterStatus" aria-label="活动状态">
+              <option value="" selected>全部活动状态</option>
+              <option value="todo">未开始</option>
+              <option value="doing">进行中</option>
+              <option value="done">已结束</option>
+            </select>
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
+              <input class="search" type="search" id="caSearch" placeholder="请输入集备活动名称" />
+            </div>
           </div>
-          <span class="scheme-total">共 <strong id="caTotal">0</strong> 个活动</span>
         </div>
         <div class="table-card">
-          <table data-table="collective">
+          <table data-table="collective" class="ca-table">
             <thead>
               <tr>
-                <th style="width:28%">活动名称</th>
-                <th style="width:14%">备课组</th>
-                <th style="width:18%">主备人</th>
-                <th style="width:22%">时间</th>
-                <th style="width:10%">状态</th>
-                <th style="width:12%">操作</th>
+                <th style="width:52px">序号</th>
+                <th>活动名称</th>
+                <th style="width:100px">备课组</th>
+                <th style="width:120px">主题来源</th>
+                <th style="width:72px">主备人</th>
+                <th style="width:64px">协作人</th>
+                <th style="width:88px">集备成果数</th>
+                <th style="width:72px">批注数</th>
+                <th style="width:72px">视频讨论</th>
+                <th style="width:150px">时间</th>
+                <th style="width:72px">状态</th>
+                <th style="width:100px">操作</th>
               </tr>
             </thead>
             <tbody id="caBody"></tbody>
           </table>
           <div class="empty" data-empty="collective" hidden>暂无数据</div>
+        </div>
+        <div class="pp-pager" id="caPager">
+          <span class="pp-pager-total" id="caPagerTotal">共 0 条</span>
+          <div class="pp-pager-nav">
+            <button type="button" class="pp-page-btn" id="caPagePrev" aria-label="上一页" disabled>‹</button>
+            <button type="button" class="pp-page-btn is-on" id="caPageCurr">1</button>
+            <button type="button" class="pp-page-btn" id="caPageNext" aria-label="下一页" disabled>›</button>
+          </div>
+          <label class="pp-pager-goto">前往 <input type="number" id="caPageGoto" min="1" value="1" /> 页</label>
         </div>
       </section>
 
@@ -1989,62 +2036,117 @@
         {
           id: 1,
           theme: "2 丁香结",
+          themeSource: "scheme",
           group: "语文备课组",
           start: "2026-12-17",
           end: "2026-12-26",
           lead: "周宏宇",
           assist: ["杜菲", "管云龙", "李明", "王芳", "陈晨"],
-          resources: {
-            "教案": [],
-            "课件": [],
-            "习题": []
-          }
+          annotations: 3,
+          videos: 1,
+          resources: { "教案": [], "课件": [], "习题": [] }
         },
         {
           id: 2,
           theme: "亿以内数的认识",
+          themeSource: "scheme",
           group: "数学备课组",
           start: "2026-12-20",
           end: "2026-12-28",
           lead: "李明",
-          assist: ["王芳", "赵雪"],
+          assist: ["王芳", "赵雪", "周杰", "陈晨", "杜菲", "管云龙", "外请教师甲", "外请教师乙", "张红"],
+          annotations: 1,
+          videos: 0,
           resources: { "教案": [{ id: "r1", name: "大数认识教案.docx", type: "doc", time: "2026-12-17 10:20" }], "课件": [], "习题": [] }
         },
         {
           id: 3,
           theme: "Unit 1 Reading",
+          themeSource: "custom",
           group: "英语备课组",
           start: "2026-12-10",
           end: "2026-12-15",
           lead: "陈晨",
           assist: ["赵雪", "周杰"],
+          annotations: 0,
+          videos: 0,
           resources: { "教案": [], "课件": [], "习题": [] }
         },
         {
           id: 4,
           theme: "3 古诗词三首",
+          themeSource: "scheme",
           group: "语文备课组",
           start: "2026-12-22",
           end: "2026-12-30",
           lead: "杜菲",
-          assist: ["周宏宇", "管云龙"],
+          assist: ["周宏宇", "管云龙", "李明", "王芳", "陈晨", "赵雪", "周杰", "张红", "外请教师甲", "外请教师乙"],
+          annotations: 1,
+          videos: 1,
           resources: { "教案": [], "课件": [], "习题": [] }
         },
         {
           id: 5,
           theme: "面积单位换算",
+          themeSource: "custom",
           group: "数学备课组",
           start: "2026-11-01",
           end: "2026-11-08",
           lead: "王芳",
           assist: ["李明"],
+          annotations: 3,
+          videos: 1,
           resources: {
             "教案": [{ id: "r2", name: "面积单位教案.docx", type: "doc", time: "2026-11-03 09:12" }],
             "课件": [{ id: "r3", name: "面积单位课件.pptx", type: "ppt", time: "2026-11-04 15:40" }],
             "习题": []
           }
+        },
+        {
+          id: 6,
+          theme: "1 春",
+          themeSource: "scheme",
+          group: "语文备课组",
+          start: "2026-12-18",
+          end: "2026-12-25",
+          lead: "张红",
+          assist: ["周宏宇", "杜菲", "管云龙", "李明", "王芳", "陈晨", "赵雪", "周杰", "外请教师甲", "外请教师乙"],
+          annotations: 1,
+          videos: 1,
+          resources: { "教案": [{ id: "r4", name: "《春》教案.docx", type: "doc", time: "2026-12-18 11:00" }], "课件": [], "习题": [] }
+        },
+        {
+          id: 7,
+          theme: "Writing：School life",
+          themeSource: "custom",
+          group: "英语备课组",
+          start: "2026-12-28",
+          end: "2027-01-05",
+          lead: "赵雪",
+          assist: ["陈晨", "周杰"],
+          annotations: 0,
+          videos: 0,
+          resources: { "教案": [], "课件": [], "习题": [] }
+        },
+        {
+          id: 8,
+          theme: "数的产生",
+          themeSource: "scheme",
+          group: "数学备课组",
+          start: "2026-10-08",
+          end: "2026-10-15",
+          lead: "张红",
+          assist: ["李明", "王芳", "周宏宇", "杜菲", "管云龙", "陈晨", "赵雪", "周杰", "外请教师甲"],
+          annotations: 2,
+          videos: 0,
+          resources: {
+            "教案": [{ id: "r5", name: "数的产生教案.docx", type: "doc", time: "2026-10-09 09:00" }],
+            "课件": [],
+            "习题": [{ id: "r6", name: "数的产生练习.pdf", type: "pdf", time: "2026-10-10 16:20" }]
+          }
         }
       ];
+      var caState = { page: 1, pageSize: 5 };
       var caEditId = null;
       var caAssistMembers = [];
       var caDetailId = null;
@@ -2052,8 +2154,12 @@
       var caEditMask = document.getElementById("caEditMask");
       var caDetailMask = document.getElementById("caDetailMask");
       var caBody = document.getElementById("caBody");
-      var caTotal = document.getElementById("caTotal");
       var caEmpty = document.querySelector('[data-empty="collective"]');
+      var caPagerTotal = document.getElementById("caPagerTotal");
+      var caPagePrev = document.getElementById("caPagePrev");
+      var caPageNext = document.getElementById("caPageNext");
+      var caPageCurr = document.getElementById("caPageCurr");
+      var caPageGoto = document.getElementById("caPageGoto");
 
       function caEscape(str) {
         return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -2074,23 +2180,60 @@
         var res = item.resources || {};
         return ["教案", "课件", "习题"].some(function (k) { return (res[k] || []).length > 0; });
       }
+      function caOutcomeCount(item) {
+        var res = item.resources || {};
+        var n = 0;
+        ["教案", "课件", "习题"].forEach(function (k) { n += (res[k] || []).length; });
+        return n;
+      }
+      function caDashNum(n) {
+        return n ? String(n) : "—";
+      }
+      function caThemeSourceLabel(item) {
+        return item.themeSource === "custom" ? "自定义主题" : "从备课方案选主题";
+      }
+      function caFilteredActivities() {
+        var group = ((document.getElementById("caFilterGroup") || {}).value || "");
+        var status = ((document.getElementById("caFilterStatus") || {}).value || "");
+        var q = ((document.getElementById("caSearch") || {}).value || "").trim().toLowerCase();
+        return collectiveActivities.filter(function (a) {
+          if (group && a.group !== group) return false;
+          if (status && caStatusOf(a).key !== status) return false;
+          if (q) {
+            var blob = [a.theme, a.group, a.lead, caThemeSourceLabel(a)].join(" ").toLowerCase();
+            if (blob.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+      }
 
       function renderCollectiveFollow() {
         if (!caBody) return;
-        var q = ((document.getElementById("caSearch") || {}).value || "").trim().toLowerCase();
+        var list = caFilteredActivities();
+        var total = list.length;
+        var pages = Math.max(1, Math.ceil(total / caState.pageSize) || 1);
+        if (caState.page > pages) caState.page = pages;
+        if (caState.page < 1) caState.page = 1;
+        var start = (caState.page - 1) * caState.pageSize;
+        var pageRows = list.slice(start, start + caState.pageSize);
+
         caBody.innerHTML = "";
-        var visible = 0;
-        collectiveActivities.forEach(function (a) {
-          var blob = [a.theme, a.group, a.lead].join(" ").toLowerCase();
-          if (q && blob.indexOf(q) === -1) return;
-          visible++;
+        pageRows.forEach(function (a, i) {
           var st = caStatusOf(a);
+          var source = caThemeSourceLabel(a);
+          var sourceCls = a.themeSource === "custom" ? "ca-source-custom" : "ca-source-scheme";
           var tr = document.createElement("tr");
           tr.setAttribute("data-name", a.theme + " " + a.group + " " + a.lead);
           tr.innerHTML =
+            "<td>" + (start + i + 1) + "</td>" +
             "<td>" + caEscape(a.theme) + "</td>" +
             "<td>" + caEscape(a.group) + "</td>" +
+            '<td><span class="' + sourceCls + '">' + caEscape(source) + "</span></td>" +
             "<td>" + caEscape(a.lead) + "</td>" +
+            "<td>" + ((a.assist && a.assist.length) || 0) + "</td>" +
+            "<td>" + caDashNum(caOutcomeCount(a)) + "</td>" +
+            "<td>" + caDashNum(a.annotations) + "</td>" +
+            "<td>" + caDashNum(a.videos) + "</td>" +
             "<td>" + caEscape(a.start || "—") + " ~ " + caEscape(a.end || "—") + "</td>" +
             '<td><span class="tag ' + st.cls + '">' + st.label + "</span></td>" +
             '<td class="ops">' +
@@ -2099,8 +2242,12 @@
             "</td>";
           caBody.appendChild(tr);
         });
-        if (caTotal) caTotal.textContent = String(visible);
-        if (caEmpty) caEmpty.hidden = visible > 0;
+        if (caEmpty) caEmpty.hidden = total > 0;
+        if (caPagerTotal) caPagerTotal.textContent = "共 " + total + " 条";
+        if (caPageCurr) caPageCurr.textContent = String(caState.page);
+        if (caPageGoto) caPageGoto.value = String(caState.page);
+        if (caPagePrev) caPagePrev.disabled = caState.page <= 1;
+        if (caPageNext) caPageNext.disabled = caState.page >= pages;
       }
 
       function caRenderAssistTable() {
@@ -2369,9 +2516,38 @@
           toast((map[btn.getAttribute("data-ca-rail")] || "操作") + "（示意）");
         });
       });
+      function caResetPageAndRender() {
+        caState.page = 1;
+        renderCollectiveFollow();
+      }
       var caSearch = document.getElementById("caSearch");
-      if (caSearch) {
-        caSearch.addEventListener("input", function () { renderCollectiveFollow(); });
+      if (caSearch) caSearch.addEventListener("input", caResetPageAndRender);
+      var caFilterGroup = document.getElementById("caFilterGroup");
+      if (caFilterGroup) caFilterGroup.addEventListener("change", caResetPageAndRender);
+      var caFilterStatus = document.getElementById("caFilterStatus");
+      if (caFilterStatus) caFilterStatus.addEventListener("change", caResetPageAndRender);
+      if (caPagePrev) {
+        caPagePrev.addEventListener("click", function () {
+          if (caState.page > 1) { caState.page--; renderCollectiveFollow(); }
+        });
+      }
+      if (caPageNext) {
+        caPageNext.addEventListener("click", function () {
+          var pages = Math.max(1, Math.ceil(caFilteredActivities().length / caState.pageSize) || 1);
+          if (caState.page < pages) { caState.page++; renderCollectiveFollow(); }
+        });
+      }
+      if (caPageGoto) {
+        caPageGoto.addEventListener("change", function () {
+          var n = parseInt(caPageGoto.value, 10);
+          var pages = Math.max(1, Math.ceil(caFilteredActivities().length / caState.pageSize) || 1);
+          if (!isNaN(n) && n >= 1 && n <= pages) {
+            caState.page = n;
+            renderCollectiveFollow();
+          } else {
+            caPageGoto.value = String(caState.page);
+          }
+        });
       }
 
       /* —— 资源类型管理：系统内置，不可新增/删除 —— */
