@@ -2243,27 +2243,43 @@
         return out;
       }
 
-      function mountOverlays(nodes) {
+      function forceClosePageVeil() {
+        try { window.parent.postMessage({ type: "beike-veil-force-close" }, "*"); } catch (err) {}
+        openOverlayCount = 0;
+      }
+
+      function mountOverlays(nodes, opts) {
         var host = getOverlayHost();
         if (!host) return;
         ensureOverlayStyles();
+        opts = opts || {};
         nodes.forEach(function (el) {
           if (!el) return;
           /* 始终挪到 host 末尾，保证盖在方案 B 全屏之上 */
           host.appendChild(el);
         });
-        try { window.parent.postMessage({ type: "beike-veil-open" }, "*"); } catch (err) {}
-        openOverlayCount += 1;
+        /* 不透明全屏（方案 B 备课台）不必再开壳层蒙层，避免返回后计数卡住 */
+        if (!opts.skipVeil) {
+          try { window.parent.postMessage({ type: "beike-veil-open" }, "*"); } catch (err) {}
+          openOverlayCount += 1;
+        }
       }
 
-      function releaseOverlays(nodes) {
-        nodes.forEach(function (el) {
-          if (!el) return;
-          if (overlayHome && el.parentNode !== overlayHome) overlayHome.appendChild(el);
-        });
+      function releaseOverlays(nodes, opts) {
+        opts = opts || {};
+        try {
+          nodes.forEach(function (el) {
+            if (!el) return;
+            if (overlayHome && el.parentNode !== overlayHome) overlayHome.appendChild(el);
+          });
+        } catch (err) {}
+        if (opts.forceVeilClose) {
+          forceClosePageVeil();
+          return;
+        }
         openOverlayCount = Math.max(0, openOverlayCount - 1);
         if (openOverlayCount === 0) {
-          try { window.parent.postMessage({ type: "beike-veil-close" }, "*"); } catch (err) {}
+          try { window.parent.postMessage({ type: "beike-veil-close" }, "*"); } catch (err2) {}
         }
       }
 
@@ -2386,26 +2402,32 @@
         var stage = findEl("prepWorkbench") || document.getElementById("prepWorkbench");
         var title = findEl("bPrepFullTitle") || document.getElementById("bPrepFullTitle");
         if (!full || !host || !stage) return;
-        if (full.classList.contains("is-open")) return;
+        if (full.classList.contains("is-open") || full.getAttribute("data-opening") === "1") return;
+        full.setAttribute("data-opening", "1");
         if (title) title.textContent = leaf ? leaf.name : "课时";
         if (!overlayHome) overlayHome = full.parentNode;
-        mountOverlays([full]);
-        host = findEl("bPrepFullHost") || host;
-        host.appendChild(stage);
+        /* 先标记打开，避免双击重复 mount；全屏白底无需壳层蒙层 */
         full.classList.add("is-open");
         full.setAttribute("aria-hidden", "false");
+        mountOverlays([full], { skipVeil: true });
+        host = findEl("bPrepFullHost") || host;
+        host.appendChild(stage);
+        full.removeAttribute("data-opening");
       }
 
       function closeBPrepFull() {
         var full = findEl("bPrepFull") || document.getElementById("bPrepFull");
         if (!full || !full.classList.contains("is-open")) {
           restorePrepWorkbench();
+          forceClosePageVeil();
           return;
         }
         full.classList.remove("is-open");
         full.setAttribute("aria-hidden", "true");
+        full.removeAttribute("data-opening");
         restorePrepWorkbench();
-        releaseOverlays([full]);
+        /* 强制清蒙层，避免 open/close 计数不一致导致整页点不动 */
+        releaseOverlays([full], { forceVeilClose: true });
       }
 
       function enableSchemeFloatDrag(bar) {
@@ -2685,8 +2707,9 @@
           var paneB = document.getElementById("schemePaneB");
           if (!page || !paneA || !paneB) return;
           var isA = which !== "b";
+          /* 切方案时一律收起全屏备课并清蒙层，避免残留点不了 */
+          closeBPrepFull();
           if (!isA) closeProgressDrawer();
-          else closeBPrepFull();
           page.setAttribute("data-scheme", isA ? "a" : "b");
           paneA.hidden = !isA;
           paneB.hidden = isA;

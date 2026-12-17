@@ -196,11 +196,11 @@
         var applied = false;
         try {
           var win = frame.contentWindow;
+          /* 只走一条通道，避免 setScheme 被调用两次导致蒙层计数错乱 */
           if (win && typeof win.__mineSetScheme === "function") {
             win.__mineSetScheme(next);
             applied = true;
-          }
-          if (win && win.postMessage) {
+          } else if (win && win.postMessage) {
             win.postMessage({ type: "beike-set-scheme", scheme: next }, "*");
             applied = true;
           }
@@ -444,6 +444,11 @@
         pageVeil.classList.remove("is-open");
         pageVeil.setAttribute("aria-hidden", "true");
       }
+      function forceClosePageVeil() {
+        veilCount = 0;
+        pageVeil.classList.remove("is-open");
+        pageVeil.setAttribute("aria-hidden", "true");
+      }
 
       window.addEventListener("message", function (e) {
         var data = e.data || {};
@@ -452,6 +457,7 @@
         if (data.type === "beike-ai-close") closeAiFull();
         if (data.type === "beike-veil-open") openPageVeil();
         if (data.type === "beike-veil-close") closePageVeil();
+        if (data.type === "beike-veil-force-close") forceClosePageVeil();
         if (data.type === "beike-nav" && data.view) showView(data.view);
         if (data.type === "beike-scheme-changed") {
           pendingMineScheme = data.scheme === "b" ? "b" : "a";
