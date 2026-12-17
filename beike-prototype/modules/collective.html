@@ -1628,12 +1628,73 @@
       flex-direction: column;
     }
 
+    .detail-side-act {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 36px;
+      margin: 0 0 16px;
+      border: 0;
+      border-radius: 6px;
+      background: #185dcc;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .detail-side-act:hover { background: #154db0; }
+    .detail-side-act[hidden] { display: none !important; }
+
     .detail-side-sec {
       margin: 0 0 18px;
       font-size: 13px;
       font-weight: 650;
       color: #344054;
     }
+
+    .collab-tabs {
+      display: flex;
+      align-items: stretch;
+      gap: 28px;
+      margin: 0 0 14px;
+      padding: 0 2px;
+      border-bottom: 1px solid #e5eaf2;
+    }
+    .collab-tab {
+      position: relative;
+      height: 40px;
+      padding: 0 2px;
+      border: 0;
+      background: transparent;
+      color: #344054;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .collab-tab.is-on {
+      color: #185dcc;
+      font-weight: 650;
+    }
+    .collab-tab.is-on::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3px;
+      border-radius: 2px 2px 0 0;
+      background: #185dcc;
+    }
+    .collab-empty {
+      padding: 48px 12px;
+      text-align: center;
+      color: #98a2b3;
+      font-size: 13px;
+    }
+    .dlg.collab { width: min(920px, 100%); }
+    .dlg.collab .dlg-b { padding-top: 12px; }
 
     .detail-side-empty {
       flex: 1;
@@ -2039,7 +2100,7 @@
               <button type="button" class="detail-tab" role="tab" aria-selected="false" data-detail-tab="课件">课件</button>
               <button type="button" class="detail-tab" role="tab" aria-selected="false" data-detail-tab="习题">习题</button>
             </div>
-            <button type="button" class="detail-record" id="btnDetailRecord">课时协作记录</button>
+            <button type="button" class="detail-record" id="btnDetailRecord">协作记录</button>
           </div>
           <div class="detail-pane" id="detailPane">
             <div class="detail-empty" id="detailEmpty">
@@ -2103,6 +2164,7 @@
             </button>
           </div>
           <div class="detail-side-b">
+            <button type="button" class="detail-side-act" id="detailSideAct">发起视频讨论</button>
             <p class="detail-side-sec" id="detailSideSec">视频历史记录</p>
             <div class="detail-side-empty">
               <svg class="detail-side-empty-art" viewBox="0 0 168 128" fill="none" aria-hidden="true">
@@ -2135,7 +2197,7 @@
                 <path d="M10 15v2.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
               </svg>
             </span>
-            语言讨论
+            语音讨论
           </button>
           <button type="button" class="detail-rail-btn" id="btnDetailScan" data-side="scan">
             <span class="detail-rail-ico" aria-hidden="true">
@@ -2280,6 +2342,25 @@
       <div class="dlg-f">
         <button type="button" class="btn" data-close="dlgNewDoc">取消</button>
         <button type="button" class="btn btn-primary" id="btnNewDocOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 协作记录 -->
+  <div class="dlg-mask" id="dlgCollab" aria-hidden="true">
+    <div class="dlg collab" role="dialog" aria-modal="true" aria-labelledby="dlgCollabTitle">
+      <div class="dlg-h">
+        <span id="dlgCollabTitle">协作记录</span>
+        <button type="button" class="xbtn" data-close="dlgCollab" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <div class="collab-tabs" role="tablist" aria-label="协作记录分类">
+          <button type="button" class="collab-tab is-on" role="tab" aria-selected="true" data-collab-tab="result">集体成果(1)</button>
+          <button type="button" class="collab-tab" role="tab" aria-selected="false" data-collab-tab="edit">文档修改(0)</button>
+          <button type="button" class="collab-tab" role="tab" aria-selected="false" data-collab-tab="note">文档批注(3)</button>
+          <button type="button" class="collab-tab" role="tab" aria-selected="false" data-collab-tab="video">视频讨论(1)</button>
+        </div>
+        <div id="collabPane"></div>
       </div>
     </div>
   </div>
@@ -2695,9 +2776,34 @@
       }
 
       var SIDE_META = {
-        video: { title: "视频讨论", sec: "视频历史记录" },
-        audio: { title: "语言讨论", sec: "语言历史记录" },
-        scan: { title: "扫码说课", sec: "说课记录" }
+        video: { title: "视频讨论", sec: "视频历史记录", act: "发起视频讨论" },
+        audio: { title: "语音讨论", sec: "语音历史记录", act: "发起语音讨论" },
+        scan: { title: "扫码说课", sec: "说课记录", act: "" }
+      };
+
+      var COLLAB_DATA = {
+        result: {
+          cols: ["序号", "文档名称", "资源类型", "操作"],
+          rows: [
+            { cells: ["1", "《回忆鲁迅先生(节选)》教案.doc", "教案"], action: "查看" }
+          ]
+        },
+        edit: {
+          cols: ["序号", "文档名称", "修改人", "修改时间", "操作"],
+          rows: []
+        },
+        note: {
+          cols: ["序号", "文档名称", "文档批注数（条）", "批注人及批注数", "批注详情"],
+          rows: [
+            { cells: ["1", "《回忆鲁迅先生(节选)》教案.doc", "3", "张红(2)、伍玉杰(1)"], action: "查看" }
+          ]
+        },
+        video: {
+          cols: ["序号", "时间", "发起人", "讨论人", "视频讨论"],
+          rows: [
+            { cells: ["1", "2026-06-04 11:31:55", "张红", "0人", "未录制视频"] }
+          ]
+        }
       };
 
       function closeDetailSide() {
@@ -2720,10 +2826,21 @@
         var side = findEl("detailSide") || document.getElementById("detailSide");
         var title = findEl("detailSideTitle") || document.getElementById("detailSideTitle");
         var sec = findEl("detailSideSec") || document.getElementById("detailSideSec");
+        var act = findEl("detailSideAct") || document.getElementById("detailSideAct");
         var root = findEl("dlgDetail") || document.getElementById("dlgDetail");
         if (!side) return;
         if (title) title.textContent = meta.title;
         if (sec) sec.textContent = meta.sec;
+        if (act) {
+          if (meta.act) {
+            act.hidden = false;
+            act.textContent = meta.act;
+            act.setAttribute("data-side-kind", kind);
+          } else {
+            act.hidden = true;
+            act.removeAttribute("data-side-kind");
+          }
+        }
         side.classList.add("is-open");
         side.setAttribute("aria-hidden", "false");
         if (root) {
@@ -2731,6 +2848,54 @@
             b.classList.toggle("is-on", b.getAttribute("data-side") === kind);
           });
         }
+      }
+
+      function renderCollabPane(tab) {
+        var pane = findEl("collabPane") || document.getElementById("collabPane");
+        if (!pane) return;
+        var data = COLLAB_DATA[tab] || COLLAB_DATA.result;
+        if (!data.rows.length) {
+          pane.innerHTML = '<div class="collab-empty">暂无内容</div>';
+          return;
+        }
+        var head = data.cols.map(function (c) { return "<th>" + escapeHtml(c) + "</th>"; }).join("");
+        var body = data.rows.map(function (row) {
+          var cells = (row.cells || []).map(function (c) { return "<td>" + escapeHtml(c) + "</td>"; }).join("");
+          if (row.action) {
+            cells += '<td class="op-cell"><button type="button" class="link-btn" data-collab-view="1">' + escapeHtml(row.action) + "</button></td>";
+          }
+          return "<tr>" + cells + "</tr>";
+        }).join("");
+        pane.innerHTML = '<table class="data-table"><thead><tr>' + head + "</tr></thead><tbody>" + body + "</tbody></table>";
+      }
+
+      function setCollabTab(tab) {
+        var root = findEl("dlgCollab") || document.getElementById("dlgCollab");
+        if (!root) return;
+        var key = COLLAB_DATA[tab] ? tab : "result";
+        root.querySelectorAll("[data-collab-tab]").forEach(function (btn) {
+          var on = btn.getAttribute("data-collab-tab") === key;
+          btn.classList.toggle("is-on", on);
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        renderCollabPane(key);
+      }
+
+      function openCollabDlg() {
+        var el = document.getElementById("dlgCollab") || findEl("dlgCollab");
+        if (!el) return;
+        if (!overlayHome) {
+          var pub = document.getElementById("dlgPublish");
+          overlayHome = (pub && pub.parentNode) || el.parentNode;
+        }
+        setCollabTab("result");
+        mountOverlays([el]);
+        el.classList.add("is-open");
+        el.setAttribute("aria-hidden", "false");
+      }
+
+      function closeCollabDlg() {
+        closeResDlg("dlgCollab");
       }
 
       function toggleDetailSide(kind) {
@@ -2794,6 +2959,7 @@
       function closeDetail() {
         var el = findEl("dlgDetail");
         if (!el || !el.classList.contains("is-open")) return;
+        closeCollabDlg();
         closeDetailDraftMenu();
         closeDetailSide();
         el.classList.remove("is-open");
@@ -3560,11 +3726,18 @@
             return;
           }
           if (t.closest && t.closest("#btnDetailRecord")) {
-            toast("课时协作记录（示意）");
+            openCollabDlg();
             return;
           }
           if (t.closest && t.closest("#btnDetailSideClose")) {
             closeDetailSide();
+            return;
+          }
+          if (t.closest && t.closest("#detailSideAct")) {
+            var actBtn = t.closest("#detailSideAct");
+            var actKind = actBtn && actBtn.getAttribute("data-side-kind");
+            var actMeta = actKind && SIDE_META[actKind];
+            toast((actMeta && actMeta.act ? actMeta.act : "发起讨论") + "（示意）");
             return;
           }
           var sideBtn = t.closest && t.closest(".detail-rail-btn[data-side]");
@@ -3767,6 +3940,31 @@
           toast("已新建在线文档（示意）");
           closeResDlg("dlgNewDoc");
         });
+
+        function onCollabClick(e) {
+          var tab = e.target.closest && e.target.closest("[data-collab-tab]");
+          if (tab) {
+            setCollabTab(tab.getAttribute("data-collab-tab") || "result");
+            return;
+          }
+          if (e.target.closest && e.target.closest("[data-collab-view]")) {
+            toast("查看（示意）");
+          }
+        }
+        var collabRoot = document.getElementById("dlgCollab");
+        if (collabRoot && !collabRoot.__colCollabWired) {
+          collabRoot.__colCollabWired = true;
+          collabRoot.addEventListener("click", onCollabClick);
+        }
+        try {
+          if (canUseParentOverlay()) {
+            var pCollab = window.parent.document.getElementById("dlgCollab");
+            if (pCollab && !pCollab.__colCollabWired) {
+              pCollab.__colCollabWired = true;
+              pCollab.addEventListener("click", onCollabClick);
+            }
+          }
+        } catch (errCollab) {}
 
         var finderHost = document.getElementById("finderFiles");
         if (finderHost && !finderHost.__colWired) {
