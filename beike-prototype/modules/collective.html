@@ -572,13 +572,6 @@
       gap: 10px 14px;
     }
 
-    .theme-hours {
-      color: var(--gz-ink-2);
-      font-size: 13px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
     .date-range {
       display: flex;
       flex-wrap: wrap;
@@ -784,7 +777,6 @@
                   </button>
                   <div class="dd-panel is-cascader" id="schemePanel" hidden></div>
                 </div>
-                <span class="theme-hours" id="fldHours">课时: -</span>
               </div>
             </div>
 
@@ -934,8 +926,9 @@
         "英语备课组": ["陈晨", "赵雪"]
       };
 
-      var schemePath = []; /* [schemeId, ...nodeIds] */
+      var schemePath = []; /* 方案目录树节点 id 路径（不含方案名这一层） */
       var schemeLeaf = null; /* { id, name, hours, pathLabel } */
+      var activeSchemeMeta = null; /* 当前组选用的方案（内部用，不进级联列） */
 
       function toast(msg) {
         toastEl.textContent = msg;
@@ -1144,12 +1137,6 @@
         return MGMT_SCHEMES[group] || [];
       }
 
-      function findScheme(group, schemeId) {
-        var list = schemesForGroup(group);
-        for (var i = 0; i < list.length; i++) if (list[i].id === schemeId) return list[i];
-        return null;
-      }
-
       function isLeafNode(n) {
         return !n || !n.children || !n.children.length;
       }
@@ -1163,6 +1150,17 @@
         return null;
       }
 
+      /* 备课组 → 合并该组备课方案的目录树（级联不展示「方案名」这一层） */
+      function schemeForest(group) {
+        var list = schemesForGroup(group);
+        var forest = [];
+        activeSchemeMeta = list.length ? list[0] : null;
+        list.forEach(function (s) {
+          (s.tree || []).forEach(function (n) { forest.push(n); });
+        });
+        return forest;
+      }
+
       function closeSchemeDd() {
         var dd = findEl("schemeDd") || document.getElementById("schemeDd");
         var panel = findEl("schemePanel") || document.getElementById("schemePanel");
@@ -1174,22 +1172,20 @@
 
       function syncSchemeLabel() {
         var label = findEl("schemeLabel") || document.getElementById("schemeLabel");
-        var hours = findEl("fldHours") || document.getElementById("fldHours");
         if (!label) return;
         if (schemeLeaf) {
           label.textContent = schemeLeaf.pathLabel;
           label.classList.remove("is-ph");
-          if (hours) hours.textContent = "课时: " + (schemeLeaf.hours != null ? schemeLeaf.hours : "-");
         } else {
           label.textContent = "请选择备课方案主题";
           label.classList.add("is-ph");
-          if (hours) hours.textContent = "课时: -";
         }
       }
 
       function resetSchemePick() {
         schemePath = [];
         schemeLeaf = null;
+        activeSchemeMeta = null;
         syncSchemeLabel();
         closeSchemeDd();
       }
@@ -1201,19 +1197,11 @@
       }
 
       function cascaderColumns(group) {
-        var cols = [];
-        var schemes = schemesForGroup(group);
-        cols.push({
-          items: schemes.map(function (s) {
-            return { id: s.id, name: s.name, leaf: !(s.tree && s.tree.length) };
-          })
-        });
+        var forest = schemeForest(group);
+        var cols = [{ items: mapTreeItems(forest) }];
         if (!schemePath.length) return cols;
-        var scheme = findScheme(group, schemePath[0]);
-        if (!scheme) return cols;
-        cols.push({ items: mapTreeItems(scheme.tree) });
-        for (var i = 1; i < schemePath.length; i++) {
-          var cur = findTreeNode(scheme.tree, schemePath[i]);
+        for (var i = 0; i < schemePath.length; i++) {
+          var cur = findTreeNode(forest, schemePath[i]);
           if (!cur || isLeafNode(cur)) break;
           cols.push({ items: mapTreeItems(cur.children) });
         }
@@ -1222,11 +1210,10 @@
 
       function buildPathLabel(group) {
         if (!schemePath.length) return "";
-        var scheme = findScheme(group, schemePath[0]);
-        if (!scheme) return "";
-        var parts = [scheme.name];
-        for (var i = 1; i < schemePath.length; i++) {
-          var n = findTreeNode(scheme.tree, schemePath[i]);
+        var forest = schemeForest(group);
+        var parts = [];
+        for (var i = 0; i < schemePath.length; i++) {
+          var n = findTreeNode(forest, schemePath[i]);
           if (n) parts.push(n.name);
         }
         return parts.join(" / ");
@@ -1241,9 +1228,9 @@
           panel.innerHTML = '<div class="dd-empty">请先选择备课组</div>';
           return;
         }
-        var schemes = schemesForGroup(group);
-        if (!schemes.length) {
-          panel.innerHTML = '<div class="dd-empty">该备课组暂无备课方案</div>';
+        var forest = schemeForest(group);
+        if (!forest.length) {
+          panel.innerHTML = '<div class="dd-empty">该备课组暂无备课方案目录</div>';
           return;
         }
         var cols = cascaderColumns(group);
@@ -1285,34 +1272,18 @@
 
       function pickCascaderItem(colIdx, id, isLeaf, hours) {
         var group = currentGroup();
+        var forest = schemeForest(group);
         schemePath = schemePath.slice(0, colIdx);
         schemePath.push(id);
-        if (isLeaf && colIdx > 0) {
-          var node = null;
-          var scheme = findScheme(group, schemePath[0]);
-          if (scheme) node = findTreeNode(scheme.tree, id);
+        var node = findTreeNode(forest, id);
+        if (isLeaf) {
           schemeLeaf = {
             id: id,
             name: node ? node.name : id,
-            hours: node && node.hours != null ? node.hours : (hours != null ? Number(hours) : 1),
+            hours: node && node.hours != null ? node.hours : (hours != null ? Number(hours) : null),
             pathLabel: buildPathLabel(group),
-            schemeId: schemePath[0],
-            schemeName: scheme ? scheme.name : ""
-          };
-          syncSchemeLabel();
-          closeSchemeDd();
-          return;
-        }
-        if (isLeaf && colIdx === 0) {
-          /* scheme with empty tree — treat scheme name as theme */
-          var s = findScheme(group, id);
-          schemeLeaf = {
-            id: id,
-            name: s ? s.name : id,
-            hours: 1,
-            pathLabel: s ? s.name : id,
-            schemeId: id,
-            schemeName: s ? s.name : ""
+            schemeId: activeSchemeMeta ? activeSchemeMeta.id : "",
+            schemeName: activeSchemeMeta ? activeSchemeMeta.name : ""
           };
           syncSchemeLabel();
           closeSchemeDd();
