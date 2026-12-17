@@ -978,13 +978,26 @@
     /* —— 资源列表态 —— */
     .res-stage { position: relative; }
     .res-stage.has-list {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      place-items: stretch;
       padding: 0;
       background: #fff;
-      overflow: auto;
+      overflow: hidden;
+      width: 100%;
     }
     .res-stage.has-list .res-empty { display: none; }
-    .res-list-panel { display: none; height: 100%; flex-direction: column; min-height: 0; }
+    .res-list-panel {
+      display: none;
+      flex: 1 1 auto;
+      height: 100%;
+      width: 100%;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+    }
     .res-stage.has-list .res-list-panel { display: flex; }
     .res-list-toolbar {
       flex: 0 0 auto;
@@ -997,33 +1010,124 @@
     }
     .res-count { font-size: 13px; color: var(--gz-blue); font-weight: 600; }
     .res-list-toolbar .res-actions { gap: 8px; }
-    .res-list { flex: 1; overflow: auto; padding: 0 8px 16px; }
+    .res-list {
+      flex: 1;
+      overflow: auto;
+      padding: 0 16px 16px;
+      width: 100%;
+      box-sizing: border-box;
+    }
     .res-row {
       display: grid;
-      grid-template-columns: 44px minmax(0,1fr) auto;
-      gap: 10px;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: 12px;
       align-items: center;
-      padding: 12px 8px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px 12px;
       border-bottom: 1px solid var(--gz-line);
+      border-radius: 8px;
+      cursor: pointer;
     }
     .res-row:hover { background: #f8fbff; }
+    .res-row:focus-visible {
+      outline: 2px solid var(--gz-blue-mid);
+      outline-offset: 1px;
+    }
     .file-ico {
       width: 40px; height: 44px; border-radius: 6px;
       display: grid; place-items: center;
       color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .02em;
+      flex-shrink: 0;
     }
     .file-ico.doc { background: linear-gradient(180deg,#5b9cff,#2f6fed); }
     .file-ico.ppt { background: linear-gradient(180deg,#ff9a5b,#e6862f); }
     .file-ico.pdf { background: linear-gradient(180deg,#ff7b7b,#e14b4b); }
     .file-ico.vod { background: linear-gradient(180deg,#9b7bff,#6b4de8); }
-    .res-row-title { font-size: 14px; font-weight: 650; color: var(--gz-ink); }
-    .res-row-meta { margin-top: 4px; font-size: 12px; color: var(--gz-ink-3); }
-    .res-row-ops { display: flex; gap: 14px; align-items: center; }
-    .res-row-ops button {
-      border: 0; background: transparent; color: var(--gz-blue);
-      font-size: 13px; display: inline-flex; align-items: center; gap: 4px; padding: 0;
+    .res-row-main { min-width: 0; }
+    .res-row-title {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--gz-ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .res-row-ops button.danger { color: var(--gz-bad); }
+    .res-row-meta { margin-top: 4px; font-size: 12px; color: var(--gz-ink-3); }
+    .res-row-ops {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .res-icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--gz-ink-3);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .res-icon-btn:hover {
+      background: var(--gz-surface-muted);
+      color: var(--gz-ink);
+    }
+    .res-icon-btn.is-danger:hover {
+      background: var(--gz-bad-soft);
+      color: var(--gz-bad);
+    }
+    .res-icon-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    .res-more {
+      position: relative;
+    }
+    .res-more-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 112px;
+      padding: 6px;
+      border: 1px solid var(--gz-line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(28, 40, 52, 0.14);
+      z-index: 20;
+    }
+    .res-more-menu[hidden] { display: none !important; }
+    .res-more-menu button {
+      display: block;
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--gz-ink);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .res-more-menu button:hover {
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+    }
+    .res-list-panel,
+    .res-stage.has-list {
+      width: 100%;
+      max-width: none;
+    }
+    .mine-center,
+    .mine-prep-stage,
+    .b-prep-full-host .mine-prep-stage {
+      width: 100%;
+      max-width: none;
+    }
 
     .add-submenu {
       position: absolute;
@@ -2047,14 +2151,24 @@
         resCount.textContent = "| 共" + list.length + "份" + state.resType;
         syncEmptyTitle();
         resList.innerHTML = list.map(function (r, idx) {
-          return '<div class="res-row" data-idx="' + idx + '">' +
+          return '<div class="res-row" data-idx="' + idx + '" role="button" tabindex="0" title="点击进入在线编辑">' +
             '<div class="file-ico ' + icoClass(r.type) + '">' + icoText(r.type) + '</div>' +
-            '<div><div class="res-row-title">' + escapeHtml(r.name) + '</div>' +
-            '<div class="res-row-meta">更新时间：' + escapeHtml(r.time) + '</div></div>' +
+            '<div class="res-row-main">' +
+              '<div class="res-row-title">' + escapeHtml(r.name) + '</div>' +
+              '<div class="res-row-meta">更新时间：' + escapeHtml(r.time) + '</div>' +
+            '</div>' +
             '<div class="res-row-ops">' +
-              '<button type="button" data-op="rename">重命名</button>' +
-              '<button type="button" data-op="edit">在线编辑</button>' +
-              '<button type="button" class="danger" data-op="del">删除</button>' +
+              '<button type="button" class="res-icon-btn is-danger" data-op="del" aria-label="删除" title="删除">' +
+                '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 4.5h6M6 7h12M9.5 7v10.5M14.5 7v10.5M8 7l.6 12.2A1.5 1.5 0 0 0 10.1 20.5h3.8a1.5 1.5 0 0 0 1.5-1.3L16 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+              '</button>' +
+              '<div class="res-more">' +
+                '<button type="button" class="res-icon-btn" data-op="more" aria-label="更多" aria-haspopup="menu" aria-expanded="false" title="更多">' +
+                  '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="6" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></svg>' +
+                '</button>' +
+                '<div class="res-more-menu" role="menu" hidden>' +
+                  '<button type="button" role="menuitem" data-op="rename">重命名</button>' +
+                '</div>' +
+              '</div>' +
             '</div></div>';
         }).join("");
       }
@@ -2927,16 +3041,57 @@
         closeDlg("dlgNewDoc");
       });
 
+      function closeResMoreMenus(except) {
+        resList.querySelectorAll(".res-more-menu").forEach(function (menu) {
+          if (except && menu === except) return;
+          menu.hidden = true;
+          var trigger = menu.parentNode && menu.parentNode.querySelector('[data-op="more"]');
+          if (trigger) trigger.setAttribute("aria-expanded", "false");
+        });
+      }
+
       resList.addEventListener("click", function (e) {
         var btn = e.target.closest("[data-op]");
-        if (!btn) return;
-        var row = btn.closest(".res-row");
+        var row = e.target.closest(".res-row");
+        if (!row) return;
         var idx = Number(row.getAttribute("data-idx"));
-        var op = btn.getAttribute("data-op");
         var list = currentResources();
-        if (op === "del") { list.splice(idx, 1); renderResources(); toast("已删除"); }
-        else if (op === "rename") toast("重命名（示意）");
-        else toast("在线编辑（示意）");
+
+        if (btn) {
+          e.preventDefault();
+          e.stopPropagation();
+          var op = btn.getAttribute("data-op");
+          if (op === "more") {
+            var menu = row.querySelector(".res-more-menu");
+            var open = menu && menu.hidden;
+            closeResMoreMenus(menu);
+            if (menu) {
+              menu.hidden = !open;
+              btn.setAttribute("aria-expanded", open ? "true" : "false");
+            }
+            return;
+          }
+          closeResMoreMenus();
+          if (op === "del") { list.splice(idx, 1); renderResources(); toast("已删除"); }
+          else if (op === "rename") toast("重命名（示意）");
+          return;
+        }
+
+        closeResMoreMenus();
+        toast("进入在线编辑（示意）：" + ((list[idx] && list[idx].name) || "文档"));
+      });
+
+      resList.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var row = e.target.closest(".res-row");
+        if (!row || e.target.closest("[data-op]")) return;
+        e.preventDefault();
+        row.click();
+      });
+
+      document.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest(".res-more")) return;
+        closeResMoreMenus();
       });
 
       document.querySelectorAll("[data-rail]").forEach(function (btn) {
