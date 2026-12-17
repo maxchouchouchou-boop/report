@@ -516,21 +516,8 @@
       font-variant-numeric: tabular-nums;
     }
     .pp-tree-leaf.is-on .pp-tree-hours { color: #5b86d6; }
-    .pp-st {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      height: 20px;
-      min-width: 34px;
-      padding: 0 6px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 650;
-      letter-spacing: 0.02em;
-      flex: 0 0 auto;
-    }
-    .pp-st-ok { background: var(--gz-ok-soft); color: var(--gz-ok); }
-    .pp-st-todo { background: var(--gz-warn-soft); color: var(--gz-warn); }
+    .pp-progress-yes { color: #1f7a4d; font-weight: 500; }
+    .pp-progress-no { color: #344054; }
     .pp-tree-empty {
       padding: 24px 12px;
       text-align: center;
@@ -1578,12 +1565,9 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "pp-tree-leaf" + (node.id === ppState.selectedId ? " is-on" : "");
-        var stLabel = node.status === "done" ? "已备" : "未备";
-        var stClass = node.status === "done" ? "pp-st-ok" : "pp-st-todo";
         btn.innerHTML =
           '<span class="pp-tree-leaf-name">' + ppEscape(node.name) + "</span>" +
-          '<span class="pp-tree-hours">' + (Number(node.hours) || 1) + "课时</span>" +
-          '<span class="pp-st ' + stClass + '">' + stLabel + "</span>";
+          '<span class="pp-tree-hours">' + (Number(node.hours) || 1) + "课时</span>";
         btn.addEventListener("click", function () {
           ppState.selectedId = node.id;
           ppState.page = 1;
@@ -1669,14 +1653,16 @@
         pageRows.forEach(function (t, i) {
           var tr = document.createElement("tr");
           tr.setAttribute("data-name", t.name);
-          var progressText = t.prepared ? "已备" : "未备";
+          var progressHtml = t.prepared
+            ? '<span class="pp-progress-yes">已备</span>'
+            : '<span class="pp-progress-no">未备</span>';
           var reprepHtml = t.reprep
             ? '<span class="pp-reprep-yes">有复备</span>'
             : '<span class="pp-reprep-no">无复备</span>';
           tr.innerHTML =
             "<td>" + (start + i + 1) + "</td>" +
             "<td>" + ppEscape(t.name) + "</td>" +
-            "<td>" + progressText + "</td>" +
+            "<td>" + progressHtml + "</td>" +
             "<td>" + t.resources + "</td>" +
             "<td>" + (t.lastDate || "—") + "</td>" +
             "<td>" + reprepHtml + "</td>" +
