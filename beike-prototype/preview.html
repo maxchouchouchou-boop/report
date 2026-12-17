@@ -1081,8 +1081,8 @@ body.mod {
   <div class="toast" id="toast" hidden></div>
 
   <div class="mine-scheme-float" id="mineSchemeFloat" data-host-owned="1" role="tablist" aria-label="方案 A / 方案 B" hidden>
-    <button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="a">方案 A</button>
-    <button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="b">方案 B</button>
+    <button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="a">方案 A</button>
+    <button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="b">方案 B</button>
   </div>
 
   <div class="gz-page-veil" id="pageVeil" aria-hidden="true"></div>
@@ -1216,13 +1216,16 @@ body.mod {
 
       frame.addEventListener("load", function () {
         paintFrameWhite();
-        if (state.view === "mine" && pendingMineScheme) {
+        if (state.view === "mine") {
+          var scheme = pendingMineScheme || "b";
+          pendingMineScheme = scheme;
+          syncMineSchemeTabs(scheme);
           try {
             var win = frame.contentWindow;
             if (win && typeof win.__mineSetScheme === "function") {
-              win.__mineSetScheme(pendingMineScheme);
+              win.__mineSetScheme(scheme);
             } else if (win && win.postMessage) {
-              win.postMessage({ type: "beike-set-scheme", scheme: pendingMineScheme }, "*");
+              win.postMessage({ type: "beike-set-scheme", scheme: scheme }, "*");
             }
           } catch (err) {}
         }
@@ -1428,7 +1431,8 @@ body.mod {
           setMineSchemeFloatVisible(view === "mine");
           if (view === "mine") {
             wireHostSchemeFloat();
-            syncMineSchemeTabs(pendingMineScheme || "a");
+            if (!pendingMineScheme) pendingMineScheme = "b";
+            syncMineSchemeTabs(pendingMineScheme);
           } else {
             pendingMineScheme = null;
           }

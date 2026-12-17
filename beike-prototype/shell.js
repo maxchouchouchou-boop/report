@@ -87,13 +87,16 @@
 
       frame.addEventListener("load", function () {
         paintFrameWhite();
-        if (state.view === "mine" && pendingMineScheme) {
+        if (state.view === "mine") {
+          var scheme = pendingMineScheme || "b";
+          pendingMineScheme = scheme;
+          syncMineSchemeTabs(scheme);
           try {
             var win = frame.contentWindow;
             if (win && typeof win.__mineSetScheme === "function") {
-              win.__mineSetScheme(pendingMineScheme);
+              win.__mineSetScheme(scheme);
             } else if (win && win.postMessage) {
-              win.postMessage({ type: "beike-set-scheme", scheme: pendingMineScheme }, "*");
+              win.postMessage({ type: "beike-set-scheme", scheme: scheme }, "*");
             }
           } catch (err) {}
         }
@@ -299,7 +302,8 @@
           setMineSchemeFloatVisible(view === "mine");
           if (view === "mine") {
             wireHostSchemeFloat();
-            syncMineSchemeTabs(pendingMineScheme || "a");
+            if (!pendingMineScheme) pendingMineScheme = "b";
+            syncMineSchemeTabs(pendingMineScheme);
           } else {
             pendingMineScheme = null;
           }

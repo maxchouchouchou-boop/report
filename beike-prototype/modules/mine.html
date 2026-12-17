@@ -1304,12 +1304,12 @@
 </head>
 <body class="mod">
   <div class="mine-scheme-float" id="mineSchemeFloat" role="tablist" aria-label="方案 A / 方案 B">
-    <button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="a" id="schemeTabA">方案 A</button>
-    <button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="b" id="schemeTabB">方案 B</button>
+    <button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="a" id="schemeTabA">方案 A</button>
+    <button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="b" id="schemeTabB">方案 B</button>
   </div>
 
-  <div class="mod-page mine-page" id="minePage" data-scheme="a">
-    <div class="mine-scheme-pane" data-scheme-pane="a" id="schemePaneA">
+  <div class="mod-page mine-page" id="minePage" data-scheme="b">
+    <div class="mine-scheme-pane" data-scheme-pane="a" id="schemePaneA" hidden>
     <div class="mine-work" id="mineWork">
       <!-- 左：筛选 + 方案目录树 + 进度 -->
       <aside class="mine-left" aria-label="备课方案">
@@ -1400,7 +1400,7 @@
     </div>
     </div>
 
-    <div class="mine-scheme-pane" data-scheme-pane="b" id="schemePaneB" hidden>
+    <div class="mine-scheme-pane" data-scheme-pane="b" id="schemePaneB">
       <div class="mine-b-home" aria-label="方案 B 备课进度表">
         <div class="mine-b-home-head">
           <div class="mine-b-home-meta">
@@ -2551,8 +2551,8 @@
         bar.setAttribute("role", "tablist");
         bar.setAttribute("aria-label", "方案 A / 方案 B");
         bar.innerHTML =
-          '<button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="a">方案 A</button>' +
-          '<button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="b">方案 B</button>';
+          '<button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="a">方案 A</button>' +
+          '<button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="b">方案 B</button>';
         /* 内联样式兜底，避免壳层未吃到模块 CSS 时按钮不可见/不可点 */
         bar.setAttribute("style",
           "position:fixed;top:12px;right:16px;z-index:320;display:inline-flex;align-items:center;gap:0;" +
@@ -3019,7 +3019,8 @@
       renderResources();
       closeAi();
       mountSchemeFloatToShell();
-      renderBHomeTable();
+      /* 进入我的备课默认优先方案 B */
+      setScheme("b");
     })();
   </script>
 </body>
