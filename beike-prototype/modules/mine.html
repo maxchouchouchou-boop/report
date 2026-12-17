@@ -2459,6 +2459,8 @@
 
         bar.addEventListener("pointerdown", function (e) {
           if (e.button !== 0) return;
+          /* 点在 A/B 按钮上不启动拖拽，避免吞掉切换点击 */
+          if (e.target && e.target.closest && e.target.closest(".mine-scheme-tab")) return;
           active = true;
           dragging = false;
           pid = e.pointerId;
@@ -2469,23 +2471,72 @@
           doc.addEventListener("pointerup", onUp, true);
           doc.addEventListener("pointercancel", onUp, true);
         });
+      }
 
-        bar.addEventListener("click", function (e) {
-          if (!bar.__suppressClick) return;
-          e.preventDefault();
-          e.stopPropagation();
-        }, true);
+      function syncSchemeTabUi(which) {
+        var isA = which !== "b";
+        var tabs = [];
+        try {
+          if (canUseParentOverlay()) {
+            tabs = window.parent.document.querySelectorAll("#mineSchemeFloat .mine-scheme-tab");
+          }
+        } catch (err) {}
+        if (!tabs || !tabs.length) tabs = document.querySelectorAll("#mineSchemeFloat .mine-scheme-tab");
+        Array.prototype.forEach.call(tabs, function (tab) {
+          var on = tab.getAttribute("data-scheme") === (isA ? "a" : "b");
+          tab.classList.toggle("is-on", on);
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+        });
       }
 
       function mountSchemeFloatToShell() {
-        var bar = document.getElementById("mineSchemeFloat") || (canUseParentOverlay() ? window.parent.document.getElementById("mineSchemeFloat") : null);
-        if (!bar) return;
-        if (canUseParentOverlay() && bar.ownerDocument === document) {
-          ensureOverlayStyles();
-          try { window.parent.document.body.appendChild(bar); } catch (err) {}
+        var local = document.getElementById("mineSchemeFloat");
+        if (!canUseParentOverlay()) {
+          if (local) {
+            enableSchemeFloatDrag(local);
+            wireSchemeTabs(local);
+          }
+          return;
         }
+        ensureOverlayStyles();
+        var pdoc = window.parent.document;
+        if (local) local.hidden = true;
+        var old = pdoc.getElementById("mineSchemeFloat");
+        if (old && old.parentNode) old.parentNode.removeChild(old);
+
+        var bar = pdoc.createElement("div");
+        bar.id = "mineSchemeFloat";
+        bar.className = "mine-scheme-float";
+        bar.setAttribute("role", "tablist");
+        bar.setAttribute("aria-label", "方案 A / 方案 B");
+        bar.innerHTML =
+          '<button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="a">方案 A</button>' +
+          '<button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="b">方案 B</button>';
+        /* 内联样式兜底，避免壳层未吃到模块 CSS 时按钮不可见/不可点 */
+        bar.setAttribute("style",
+          "position:fixed;top:12px;right:16px;z-index:320;display:inline-flex;align-items:center;gap:0;" +
+          "padding:3px;border:1px solid #dbe3ec;border-radius:10px;background:rgba(255,255,255,.96);" +
+          "box-shadow:0 6px 18px rgba(28,40,52,.14);cursor:grab;user-select:none;"
+        );
+        Array.prototype.forEach.call(bar.querySelectorAll(".mine-scheme-tab"), function (tab) {
+          tab.setAttribute("style",
+            "height:28px;padding:0 14px;border:0;border-radius:7px;background:transparent;" +
+            "color:#4d5b6b;font-size:12px;font-weight:500;cursor:pointer;"
+          );
+          if (tab.classList.contains("is-on")) {
+            tab.style.background = "#e8f1fd";
+            tab.style.color = "#1f6feb";
+            tab.style.fontWeight = "650";
+          }
+          tab.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            setScheme(tab.getAttribute("data-scheme"));
+          });
+        });
+        pdoc.body.appendChild(bar);
         enableSchemeFloatDrag(bar);
-        wireSchemeTabs(bar.ownerDocument || document);
+        try { window.parent.__mineSetScheme = setScheme; } catch (err) {}
       }
 
       function fillCollective() {
@@ -2612,29 +2663,37 @@
 
       /* events */
       function setScheme(which) {
-        var page = document.getElementById("minePage");
-        var paneA = document.getElementById("schemePaneA");
-        var paneB = document.getElementById("schemePaneB");
-        var isA = which !== "b";
-        if (!isA) closeProgressDrawer();
-        else closeBPrepFull();
-        page.setAttribute("data-scheme", isA ? "a" : "b");
-        paneA.hidden = !isA;
-        paneB.hidden = isA;
-        var tabs = document.querySelectorAll(".mine-scheme-tab");
         try {
-          if (canUseParentOverlay()) {
-            tabs = window.parent.document.querySelectorAll("#mineSchemeFloat .mine-scheme-tab");
-            if (!tabs.length) tabs = document.querySelectorAll(".mine-scheme-tab");
-          }
-        } catch (err) {}
-        Array.prototype.forEach.call(tabs, function (tab) {
-          var on = tab.getAttribute("data-scheme") === (isA ? "a" : "b");
-          tab.classList.toggle("is-on", on);
-          tab.setAttribute("aria-selected", on ? "true" : "false");
-        });
-        if (!isA) renderBHomeTable();
-        else restorePrepWorkbench();
+          var page = document.getElementById("minePage");
+          var paneA = document.getElementById("schemePaneA");
+          var paneB = document.getElementById("schemePaneB");
+          if (!page || !paneA || !paneB) return;
+          var isA = which !== "b";
+          if (!isA) closeProgressDrawer();
+          else closeBPrepFull();
+          page.setAttribute("data-scheme", isA ? "a" : "b");
+          paneA.hidden = !isA;
+          paneB.hidden = isA;
+          syncSchemeTabUi(isA ? "a" : "b");
+          /* 同步父页按钮内联高亮 */
+          try {
+            if (canUseParentOverlay()) {
+              Array.prototype.forEach.call(
+                window.parent.document.querySelectorAll("#mineSchemeFloat .mine-scheme-tab"),
+                function (tab) {
+                  var on = tab.getAttribute("data-scheme") === (isA ? "a" : "b");
+                  tab.style.background = on ? "#e8f1fd" : "transparent";
+                  tab.style.color = on ? "#1f6feb" : "#4d5b6b";
+                  tab.style.fontWeight = on ? "650" : "500";
+                }
+              );
+            }
+          } catch (err2) {}
+          if (!isA) renderBHomeTable();
+          else restorePrepWorkbench();
+        } catch (err) {
+          try { toast("切换方案失败：" + (err && err.message ? err.message : "未知错误")); } catch (e2) {}
+        }
       }
       function wireSchemeTabs(root) {
         var scope = root || document;
@@ -2642,21 +2701,18 @@
         if (scope && scope.querySelectorAll) {
           tabs = scope.id === "mineSchemeFloat"
             ? scope.querySelectorAll(".mine-scheme-tab")
-            : scope.querySelectorAll("#mineSchemeFloat .mine-scheme-tab, .mine-scheme-tab");
+            : scope.querySelectorAll("#mineSchemeFloat .mine-scheme-tab");
         }
         Array.prototype.forEach.call(tabs, function (tab) {
-          if (tab.__schemeWired) return;
-          tab.__schemeWired = true;
+          tab.__schemeWired = false;
           tab.addEventListener("click", function (e) {
-            var bar = tab.closest("#mineSchemeFloat");
-            if (bar && bar.__suppressClick) return;
             e.preventDefault();
             e.stopPropagation();
             setScheme(tab.getAttribute("data-scheme"));
           });
+          tab.__schemeWired = true;
         });
       }
-      wireSchemeTabs(document);
 
       document.querySelectorAll(".mine-filter-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
@@ -2909,9 +2965,6 @@
       renderResources();
       closeAi();
       mountSchemeFloatToShell();
-      try {
-        if (canUseParentOverlay()) wireSchemeTabs(window.parent.document);
-      } catch (err) {}
       renderBHomeTable();
     })();
   </script>
