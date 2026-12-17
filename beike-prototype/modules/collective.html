@@ -196,117 +196,69 @@
       font-weight: 600;
     }
 
+    /* 活动卡片：轻列表卡，无课时字段 */
     .col-card {
-      display: grid;
-      grid-template-columns: 4px 1fr;
+      display: block;
       width: 100%;
       padding: 0;
-      border: 1px solid #e6edf5;
-      border-radius: 12px;
-      background: #fff;
+      border: 1px solid #e8eef5;
+      border-radius: 10px;
+      background:
+        linear-gradient(180deg, #fbfcfe 0%, #ffffff 48px);
       text-align: left;
-      box-shadow: 0 1px 2px rgba(28, 40, 52, 0.04);
+      box-shadow: none;
       cursor: pointer;
       color: inherit;
       font: inherit;
       overflow: hidden;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
     .col-card:hover {
-      border-color: #b7d0f8;
-      box-shadow: 0 8px 24px rgba(31, 111, 235, 0.1);
-      transform: translateY(-1px);
-    }
-
-    .col-card-accent {
-      background: linear-gradient(180deg, #3b82f6 0%, #1f6feb 100%);
+      border-color: #c5d8f7;
+      background: #f7fbff;
     }
 
     .col-card-body {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 12px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
       min-width: 0;
-      padding: 16px 18px 16px 16px;
+      padding: 16px 18px 14px;
     }
 
-    .col-card-main { min-width: 0; }
-
-    .col-card-title-row {
+    .col-card-top {
       display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px 10px;
-      margin-bottom: 12px;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
     }
 
     .col-card-title {
       margin: 0;
-      font-size: 17px;
-      font-weight: 700;
-      color: var(--gz-ink);
-      letter-spacing: -0.02em;
-      line-height: 1.3;
-    }
-
-    .col-card-meta {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 18px;
-      color: var(--gz-ink-2);
-      font-size: 13px;
-      line-height: 1.45;
-    }
-
-    @media (max-width: 720px) {
-      .col-card-meta { grid-template-columns: 1fr; }
-    }
-
-    .col-card-meta span {
-      display: grid;
-      grid-template-columns: 42px minmax(0, 1fr);
-      gap: 6px;
-      align-items: start;
       min-width: 0;
-    }
-
-    .col-card-meta b {
-      font-weight: 500;
-      color: #98a2b3;
-    }
-
-    .col-card-meta em {
-      font-style: normal;
-      color: #344054;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .col-card-side {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 10px;
-      flex-shrink: 0;
-      padding-top: 2px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1c2834;
+      letter-spacing: -0.01em;
+      line-height: 1.4;
     }
 
     .col-badge {
       display: inline-flex;
       align-items: center;
-      height: 24px;
-      padding: 0 10px;
-      border-radius: 999px;
+      flex-shrink: 0;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 4px;
       font-size: 12px;
-      font-weight: 650;
+      font-weight: 600;
       white-space: nowrap;
     }
 
     .col-badge.is-doing {
-      color: #1f6feb;
-      background: #eaf2fe;
+      color: #185dcc;
+      background: #e8f1fd;
     }
 
     .col-badge.is-todo {
@@ -316,16 +268,81 @@
 
     .col-badge.is-done {
       color: #667085;
-      background: #f2f4f7;
+      background: #eef2f6;
+    }
+
+    .col-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: #4d5b6b;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .col-card-meta li {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      max-width: 100%;
+    }
+
+    .col-card-meta li + li::before {
+      content: "";
+      width: 1px;
+      height: 12px;
+      margin: 0 12px 0 10px;
+      background: #d8e0ea;
+      align-self: center;
+      flex-shrink: 0;
+    }
+
+    .col-card-meta .k {
+      color: #98a2b3;
+      flex-shrink: 0;
+    }
+
+    .col-card-meta .v {
+      color: #344054;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .col-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #eef2f6;
+    }
+
+    .col-card-people {
+      min-width: 0;
+      color: #667085;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .col-card-people strong {
+      font-weight: 500;
+      color: #98a2b3;
     }
 
     .col-card-role {
+      flex-shrink: 0;
       font-size: 12px;
-      color: #667085;
-      background: #f5f8fb;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-weight: 500;
+      color: #1f6feb;
+      font-weight: 600;
     }
 
     /* —— 发布弹窗 —— */
@@ -409,13 +426,13 @@
       align-items: start;
     }
 
+    /* 协备人标签与「请选择」同一行垂直居中对齐 */
     .form-row.is-assist > .form-label {
       padding-top: 0;
-      height: 34px;
+      height: 32px;
       display: inline-flex;
-      align-items: flex-end;
-      line-height: 1;
-      padding-bottom: 9px;
+      align-items: center;
+      line-height: 32px;
       box-sizing: border-box;
     }
 
@@ -643,9 +660,9 @@
     .assist-head {
       display: flex;
       flex-wrap: wrap;
-      align-items: flex-end;
+      align-items: center;
       gap: 8px 12px;
-      min-height: 34px;
+      min-height: 32px;
       margin-bottom: 10px;
     }
 
@@ -655,26 +672,39 @@
       background: transparent;
       color: var(--gz-blue);
       font-size: 13px;
-      line-height: 1;
+      line-height: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
       cursor: pointer;
     }
 
     .link-btn:hover { color: var(--gz-blue-hover); }
 
-    .link-btn.is-danger { color: #e34d59; }
+    .link-btn.is-danger {
+      color: #e34d59;
+      height: auto;
+      line-height: 1.4;
+    }
+
     .link-btn.is-danger:hover { color: #b42318; }
 
     .icon-btn {
       width: 28px;
       height: 28px;
+      min-width: 28px;
+      min-height: 28px;
       border: 0;
       border-radius: 6px;
       padding: 0;
-      display: inline-grid;
-      place-items: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       background: transparent;
       color: #98a2b3;
       cursor: pointer;
+      vertical-align: middle;
+      flex: 0 0 auto;
     }
 
     .icon-btn:hover {
@@ -685,14 +715,25 @@
     .icon-btn svg {
       width: 16px;
       height: 16px;
+      max-width: 16px;
+      max-height: 16px;
       display: block;
+      flex: 0 0 auto;
+    }
+
+    .data-table td.op-cell {
+      width: 56px;
+      text-align: center;
+      vertical-align: middle;
     }
 
     .assist-hint {
       color: var(--gz-ink-3);
       font-size: 12px;
-      line-height: 1;
-      padding-bottom: 1px;
+      line-height: 32px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
     }
 
     .assist-toolbar {
@@ -906,7 +947,7 @@
                     <th style="width:40px"><input class="chk" type="checkbox" id="chkAssistAll" aria-label="全选协备人" /></th>
                     <th style="width:64px">序号</th>
                     <th>教师</th>
-                    <th style="width:80px">操作</th>
+                    <th style="width:56px">操作</th>
                   </tr>
                 </thead>
                 <tbody id="assistBody"></tbody>
@@ -1073,20 +1114,20 @@
           var assistText = a.assist.length ? a.assist.join("、") : "—";
           return (
             '<button type="button" class="col-card" data-id="' + a.id + '">' +
-              '<span class="col-card-accent" aria-hidden="true"></span>' +
               '<div class="col-card-body">' +
-                '<div class="col-card-main">' +
-                  '<div class="col-card-title-row"><h3 class="col-card-title">' + escapeHtml(a.theme) + "</h3></div>" +
-                  '<div class="col-card-meta">' +
-                    "<span><b>备课组</b><em>" + escapeHtml(a.group) + "</em></span>" +
-                    "<span><b>主备</b><em>" + escapeHtml(a.lead) + "</em></span>" +
-                    "<span><b>时间</b><em>" + escapeHtml(a.start || "—") + " ~ " + escapeHtml(a.end || "—") + "</em></span>" +
-                    "<span><b>协备</b><em>" + escapeHtml(assistText) + "</em></span>" +
-                    (a.hours != null ? "<span><b>课时</b><em>" + escapeHtml(String(a.hours)) + "</em></span>" : "") +
-                  "</div>" +
-                "</div>" +
-                '<div class="col-card-side">' +
+                '<div class="col-card-top">' +
+                  '<h3 class="col-card-title">' + escapeHtml(a.theme) + "</h3>" +
                   '<span class="col-badge is-' + st.key + '">' + st.label + "</span>" +
+                "</div>" +
+                '<ul class="col-card-meta">' +
+                  '<li><span class="k">备课组</span><span class="v">' + escapeHtml(a.group) + "</span></li>" +
+                  '<li><span class="k">时间</span><span class="v">' + escapeHtml(a.start || "—") + " ~ " + escapeHtml(a.end || "—") + "</span></li>" +
+                "</ul>" +
+                '<div class="col-card-foot">' +
+                  '<div class="col-card-people">' +
+                    "<strong>主备</strong> " + escapeHtml(a.lead) +
+                    "　<strong>协备</strong> " + escapeHtml(assistText) +
+                  "</div>" +
                   '<span class="col-card-role">' + myRole + "</span>" +
                 "</div>" +
               "</div>" +
@@ -1403,9 +1444,12 @@
               '<td><input class="chk assist-chk" type="checkbox" /></td>' +
               "<td>" + (idx + 1) + "</td>" +
               "<td>" + escapeHtml(name) + "</td>" +
-              '<td><button type="button" class="icon-btn" data-del-assist="' + escapeHtml(name) + '" aria-label="删除' + escapeHtml(name) + '" title="删除">' +
-                '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
-                  '<path d="M9 4h6m-8 3h10m-1.5 0-.7 11.2a1.5 1.5 0 0 1-1.5 1.4H9.7a1.5 1.5 0 0 1-1.5-1.4L7.5 7M10.5 10.5v6m3-6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<td class="op-cell"><button type="button" class="icon-btn" data-del-assist="' + escapeHtml(name) + '" aria-label="删除' + escapeHtml(name) + '" title="删除">' +
+                '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true" focusable="false">' +
+                  '<path d="M3 4.5h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' +
+                  '<path d="M6 4.5V3.4c0-.5.4-.9.9-.9h2.2c.5 0 .9.4.9.9v1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' +
+                  '<path d="M4.4 4.5l.5 8.2c.05.6.55 1 1.15 1h3.9c.6 0 1.1-.4 1.15-1l.5-8.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+                  '<path d="M6.7 7v4.2M9.3 7v4.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>' +
                 "</svg>" +
               "</button></td>" +
             "</tr>"
