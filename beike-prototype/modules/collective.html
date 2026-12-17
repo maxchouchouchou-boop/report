@@ -23,49 +23,16 @@
       background: #fff;
     }
 
-    /* L1 页头：返回+标题 | 主操作（同备课管理 page-head） */
+    /* L1 主操作条：返回+标题由壳层 renderHeadChrome 提供，模块内只留右侧操作 */
     .col-page-head {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 16px;
-      min-height: 56px;
-      padding: 14px 24px 10px;
+      min-height: 48px;
+      padding: 10px 24px 6px;
       background: #fff;
-    }
-
-    .col-page-title {
-      margin: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--gz-ink);
-    }
-
-    .col-back {
-      display: inline-grid;
-      place-items: center;
-      width: 28px;
-      height: 28px;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      border-radius: 6px;
-      background: transparent;
-      color: #667085;
-    }
-
-    .col-back:hover { background: #f3f6fb; }
-
-    .col-back svg {
-      width: 18px;
-      height: 18px;
-      display: block;
     }
 
     .col-primary-actions {
@@ -231,16 +198,8 @@
 </head>
 <body class="mod">
   <div class="mod-page col-page">
-    <!-- L1：页面标题 + 主操作 -->
+    <!-- L1：主操作（壳层已提供 ← 集体备课） -->
     <header class="col-page-head">
-      <h1 class="col-page-title">
-        <button type="button" class="col-back" id="btnBack" aria-label="返回备课" title="返回备课">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-        </button>
-        集体备课
-      </h1>
       <div class="col-primary-actions">
         <button type="button" class="col-btn-plain" id="btnExport">批量导出</button>
         <button type="button" class="btn btn-primary" id="btnAdd">添加集备活动</button>
@@ -314,17 +273,6 @@
         toastTimer = setTimeout(function () { toastEl.hidden = true; }, 1800);
       }
 
-      function goHome() {
-        try {
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ type: "beike-nav", view: "home" }, "*");
-            return;
-          }
-        } catch (e) {}
-        location.href = "../preview.html";
-      }
-
-      document.getElementById("btnBack").addEventListener("click", goHome);
       document.getElementById("btnExport").addEventListener("click", function () {
         toast("批量导出（示意）");
       });
