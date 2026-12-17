@@ -476,6 +476,269 @@
       min-height: 0;
     }
 
+    .dlg.sm { width: min(480px, 100%); }
+    .dlg.md { width: min(720px, 100%); }
+    .dlg.lg { width: min(980px, 100%); }
+
+    .dlg-sub {
+      margin: 0 0 12px;
+      color: var(--gz-ink-2);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .dlg-sub.is-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dlg-sub.is-bar::before {
+      content: "";
+      width: 3px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--gz-blue);
+      flex-shrink: 0;
+    }
+
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-box {
+      flex: 1;
+      height: 34px;
+      padding: 0 34px 0 10px;
+      border: 1px solid var(--gz-line);
+      border-radius: 6px;
+      background: #fff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='11' cy='11' r='7' stroke='%239aa6b5' stroke-width='2'/%3E%3Cpath d='M20 20l-3.5-3.5' stroke='%239aa6b5' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    .file-cell { display: flex; align-items: center; gap: 8px; }
+    .mini-ico,
+    .file-ico {
+      width: 22px;
+      height: 26px;
+      border-radius: 3px;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 8px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .file-ico {
+      width: 40px;
+      height: 44px;
+      border-radius: 6px;
+      font-size: 11px;
+      letter-spacing: 0.02em;
+    }
+    .file-ico.doc,
+    .mini-ico.doc { background: linear-gradient(180deg, #5b9cff, #2f6fed); }
+    .file-ico.ppt,
+    .mini-ico.ppt { background: linear-gradient(180deg, #ff9a5b, #e6862f); }
+    .file-ico.pdf,
+    .mini-ico.pdf { background: linear-gradient(180deg, #ff7b7b, #e14b4b); }
+    .file-ico.vod,
+    .mini-ico.vod { background: linear-gradient(180deg, #9b7bff, #6b4de8); }
+
+    .pager {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+      color: var(--gz-ink-2);
+      font-size: 12px;
+    }
+    .pager button {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--gz-line);
+      border-radius: 6px;
+      background: #fff;
+    }
+    .pager .page-on {
+      min-width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--gz-blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 650;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      gap: 2px;
+      margin-left: auto;
+      vertical-align: middle;
+    }
+    .view-toggle button {
+      width: 28px;
+      height: 28px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--gz-ink-3);
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+    .view-toggle button.is-on {
+      color: var(--gz-blue);
+      background: var(--gz-blue-soft);
+    }
+    .view-toggle svg { width: 16px; height: 16px; }
+
+    .filter-block { margin-bottom: 10px; }
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .filter-label {
+      width: 64px;
+      flex: 0 0 64px;
+      font-size: 13px;
+      color: var(--gz-ink-2);
+      line-height: 28px;
+    }
+    .filter-tags { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+    .ftag {
+      height: 28px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 12px;
+    }
+    .ftag.is-on {
+      background: var(--gz-blue);
+      color: #fff;
+      font-weight: 650;
+    }
+    .mine-tabs {
+      display: flex;
+      gap: 18px;
+      border-bottom: 1px solid var(--gz-line);
+      margin: 0 0 12px;
+    }
+    .mine-tab {
+      height: 38px;
+      border: 0;
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 14px;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+    }
+    .mine-tab.is-on {
+      color: var(--gz-blue);
+      font-weight: 650;
+      border-bottom-color: var(--gz-blue);
+    }
+    .mine-res-item {
+      display: grid;
+      grid-template-columns: 18px 48px minmax(0, 1fr);
+      gap: 10px;
+      align-items: start;
+      padding: 12px 4px;
+      border-bottom: 1px solid var(--gz-line);
+    }
+    .mine-res-title { font-weight: 650; font-size: 14px; }
+    .mine-res-meta { margin-top: 4px; font-size: 12px; color: var(--gz-ink-3); }
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .meta-tags span {
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 4px;
+      background: #f0f3f8;
+      color: var(--gz-ink-2);
+      font-size: 11px;
+      line-height: 22px;
+    }
+
+    .finder {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      min-height: 360px;
+      border: 1px solid var(--gz-line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .finder-side {
+      background: #f5f7fa;
+      padding: 10px;
+      border-right: 1px solid var(--gz-line);
+    }
+    .finder-side button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      height: 30px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 13px;
+    }
+    .finder-side button.is-on {
+      background: #dce9ff;
+      color: var(--gz-blue);
+      font-weight: 650;
+    }
+    .finder-main { padding: 8px 0; overflow: auto; max-height: 380px; }
+    .finder-group {
+      padding: 6px 12px;
+      font-size: 12px;
+      color: var(--gz-ink-3);
+      font-weight: 650;
+    }
+    .finder-file {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 12px;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      font-size: 13px;
+    }
+    .finder-file:hover,
+    .finder-file.is-on { background: #eaf2fe; }
+
+    .char-wrap { position: relative; }
+    .char-wrap input {
+      width: 100%;
+      height: 40px;
+      padding: 0 48px 0 10px;
+      border: 1px solid var(--gz-line);
+      border-radius: 8px;
+    }
+    .char-count {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      color: var(--gz-ink-3);
+    }
+
     .dlg-h {
       flex: 0 0 auto;
       display: flex;
@@ -1199,17 +1462,31 @@
 
     .detail-draft-menu {
       position: absolute;
-      top: calc(100% + 6px);
+      top: calc(100% + 10px);
       left: 50%;
       transform: translateX(-50%);
       z-index: 5;
-      min-width: 160px;
+      min-width: 168px;
       padding: 6px;
       border: 1px solid #e5eaf2;
-      border-radius: 8px;
+      border-radius: 10px;
       background: #fff;
       box-shadow: 0 10px 28px rgba(28, 40, 52, 0.14);
-      text-align: left;
+      text-align: center;
+    }
+
+    .detail-draft-menu::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 12px;
+      height: 12px;
+      margin-left: -6px;
+      background: #fff;
+      border-left: 1px solid #e5eaf2;
+      border-top: 1px solid #e5eaf2;
+      transform: rotate(45deg);
     }
 
     .detail-draft-menu[hidden] { display: none; }
@@ -1217,18 +1494,58 @@
     .detail-draft-item {
       display: block;
       width: 100%;
-      height: 34px;
-      padding: 0 10px;
+      height: 36px;
+      padding: 0 12px;
       border: 0;
-      border-radius: 6px;
+      border-radius: 7px;
       background: transparent;
       color: #344054;
+      font-size: 13px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .detail-draft-item:hover {
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+    }
+
+    .detail-draft-menu .has-sub { position: relative; }
+
+    .detail-draft-submenu {
+      position: absolute;
+      top: 0;
+      left: calc(100% + 4px);
+      z-index: 6;
+      min-width: 132px;
+      padding: 6px;
+      background: #fff;
+      border: 1px solid #e5eaf2;
+      border-radius: 8px;
+      box-shadow: 0 12px 32px rgba(28, 40, 52, 0.14);
+      text-align: left;
+    }
+
+    .detail-draft-submenu[hidden] { display: none; }
+
+    .detail-draft-submenu button {
+      display: block;
+      width: 100%;
+      height: 34px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--gz-ink-2);
       font-size: 13px;
       text-align: left;
       cursor: pointer;
     }
 
-    .detail-draft-item:hover { background: #f5f8fc; }
+    .detail-draft-submenu button:hover {
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+    }
 
     .detail-rail {
       flex: 0 0 72px;
@@ -1497,8 +1814,17 @@
                   </svg>
                 </button>
                 <div class="detail-draft-menu" id="detailDraftMenu" role="menu" hidden>
+                  <button type="button" class="detail-draft-item" role="menuitem" data-draft-act="mine">选择我的资源</button>
+                  <button type="button" class="detail-draft-item" role="menuitem" data-draft-act="cite">引用个备资源</button>
+                  <div class="has-sub">
+                    <button type="button" class="detail-draft-item" role="menuitem" data-draft-act="newdoc">新建在线文档</button>
+                    <div class="detail-draft-submenu" id="detailDraftSubmenu" hidden>
+                      <button type="button" data-doc="WORD">新建WORD</button>
+                      <button type="button" data-doc="PPT">新建PPT</button>
+                      <button type="button" data-doc="EXCEL">新建EXCEL</button>
+                    </div>
+                  </div>
                   <button type="button" class="detail-draft-item" role="menuitem" data-draft-act="upload">上传本地文件</button>
-                  <button type="button" class="detail-draft-item" role="menuitem" data-draft-act="create">在线新建资源</button>
                 </div>
               </div>
             </div>
@@ -1524,6 +1850,129 @@
             扫码说课
           </button>
         </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- 选择我的资源（对齐我的备课） -->
+  <div class="dlg-mask" id="dlgMineRes" aria-hidden="true">
+    <div class="dlg lg" role="dialog" aria-modal="true" aria-labelledby="dlgMineResTitle">
+      <div class="dlg-h">
+        <span id="dlgMineResTitle">选择我的资源</span>
+        <button type="button" class="xbtn" data-close="dlgMineRes" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <div class="mine-tabs" role="tablist">
+          <button type="button" class="mine-tab is-on">我的资源</button>
+          <button type="button" class="mine-tab">部门文件</button>
+          <button type="button" class="mine-tab">个人文件夹</button>
+        </div>
+        <div class="filter-block">
+          <div class="filter-row"><div class="filter-label">来源</div><div class="filter-tags" data-filter-row="来源"><button type="button" class="ftag is-on">全部</button><button type="button" class="ftag">学科网资源</button><button type="button" class="ftag">校本资源</button></div></div>
+          <div class="filter-row"><div class="filter-label">类型</div><div class="filter-tags" data-filter-row="类型"><button type="button" class="ftag is-on">全部</button><button type="button" class="ftag">备课综合</button><button type="button" class="ftag">教案</button><button type="button" class="ftag">课件</button><button type="button" class="ftag">习题</button><button type="button" class="ftag">测试</button><button type="button" class="ftag">微课视频</button><button type="button" class="ftag">素材</button><button type="button" class="ftag">学习任务</button><button type="button" class="ftag">其他</button><button type="button" class="ftag">学案</button><button type="button" class="ftag">作业</button><button type="button" class="ftag">试卷</button><button type="button" class="ftag">题集</button><button type="button" class="ftag">备课包</button></div></div>
+          <div class="filter-row"><div class="filter-label">收藏时间</div><div class="filter-tags" data-filter-row="收藏时间"><button type="button" class="ftag is-on">全部</button><button type="button" class="ftag">本周</button><button type="button" class="ftag">上周</button><button type="button" class="ftag">本月</button><button type="button" class="ftag">上月</button><button type="button" class="ftag">本学期</button><button type="button" class="ftag">自定义</button></div></div>
+        </div>
+        <div class="search-row" style="justify-content:space-between">
+          <span class="dlg-sub is-bar" style="margin:0">共收藏30个资源</span>
+          <input class="search-box" style="max-width:280px" type="search" placeholder="请输入关键字/资源名称" />
+        </div>
+        <div id="mineResList"></div>
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn" data-close="dlgMineRes">取消</button>
+        <button type="button" class="btn btn-primary" id="btnMineResOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 引用个备资源 -->
+  <div class="dlg-mask" id="dlgCiteMine" aria-hidden="true">
+    <div class="dlg lg" role="dialog" aria-modal="true" aria-labelledby="dlgCiteMineTitle">
+      <div class="dlg-h">
+        <span id="dlgCiteMineTitle">引用个备资源</span>
+        <button type="button" class="xbtn" data-close="dlgCiteMine" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <p class="dlg-sub is-bar" id="citeMineSub">我提交的同主题个备资源：共2份</p>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:36px"><input type="checkbox" class="chk" id="citeMineCheckAll" /></th>
+              <th>所有文件</th>
+              <th style="width:180px">
+                <span style="display:inline-flex;align-items:center;gap:8px;width:100%">
+                  更新时间
+                  <span class="view-toggle" aria-label="视图切换">
+                    <button type="button" class="is-on" title="列表"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                    <button type="button" title="宫格"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg></button>
+                  </span>
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="citeMineBody"></tbody>
+        </table>
+        <div class="pager">
+          <span>共 2 条</span>
+          <button type="button">‹</button>
+          <span class="page-on">1</span>
+          <button type="button">›</button>
+          <span>前往</span>
+          <input style="width:40px;height:28px;text-align:center;border:1px solid var(--gz-line);border-radius:6px" value="1" />
+          <span>页</span>
+        </div>
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn" data-close="dlgCiteMine">取消</button>
+        <button type="button" class="btn btn-primary" id="btnCiteMineOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 上传本地文件（对齐我的备课） -->
+  <div class="dlg-mask" id="dlgUpload" aria-hidden="true">
+    <div class="dlg md" role="dialog" aria-modal="true" aria-labelledby="dlgUploadTitle">
+      <div class="dlg-h">
+        <span id="dlgUploadTitle">上传本地文件</span>
+        <button type="button" class="xbtn" data-close="dlgUpload" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <div class="finder">
+          <div class="finder-side">
+            <button type="button">最近使用</button>
+            <button type="button">桌面</button>
+            <button type="button">文稿</button>
+            <button type="button" class="is-on">下载</button>
+          </div>
+          <div class="finder-main" id="finderFiles"></div>
+        </div>
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn" data-close="dlgUpload">取消</button>
+        <button type="button" class="btn btn-primary" id="btnUploadOpen">打开</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新建在线文档（对齐我的备课） -->
+  <div class="dlg-mask" id="dlgNewDoc" aria-hidden="true">
+    <div class="dlg sm" role="dialog" aria-modal="true" aria-labelledby="dlgNewDocTitle">
+      <div class="dlg-h">
+        <span id="dlgNewDocTitle">新建</span>
+        <button type="button" class="xbtn" data-close="dlgNewDoc" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <div style="display:flex;align-items:center;gap:12px">
+          <label style="white-space:nowrap;font-size:13px;color:var(--gz-ink-2)">请输入标题</label>
+          <div class="char-wrap" style="flex:1">
+            <input type="text" id="newDocTitle" maxlength="50" placeholder="请输入标题" />
+            <span class="char-count" id="newDocCount">0/50</span>
+          </div>
+        </div>
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn" data-close="dlgNewDoc">取消</button>
+        <button type="button" class="btn btn-primary" id="btnNewDocOk">确定</button>
       </div>
     </div>
   </div>
@@ -1554,6 +2003,42 @@
       var assistMembers = [];
       var activeDetailId = null;
       var activeDetailTab = "教案";
+      var newDocType = "WORD";
+      var finderPick = "";
+      var finderType = "doc";
+
+      /* 对齐我的备课 · 选择我的资源 / 上传本地文件 */
+      var MINE_RES = [
+        { name: "第八单元自测练习卷.docx", type: "doc", time: "2026-12-01", source: "校本资源", tags: ["上学期", "初一语文备课组", "第17周", "苏教版"] },
+        { name: "《春》精读课件.pptx", type: "ppt", time: "2026-11-28", source: "学科网资源", tags: ["七年级", "第一单元"] },
+        { name: "邓稼先微课导入.mp4", type: "vod", time: "2026-11-12", source: "校本资源", tags: ["微课视频"] },
+        { name: "第一单元教学设计合集.docx", type: "doc", time: "2026-10-20", source: "校本资源", tags: ["备课综合"] }
+      ];
+      var FINDER_FILES = [
+        "《学案》_小学语文_shopping (1).docx",
+        "《学案》_小学语文_shopping.pdf",
+        "2025-2026学年质量评估报告.xlsx",
+        "邓稼先教案终稿.docx",
+        "第一单元课件.pptx"
+      ];
+      /* 引用个备资源：同主题示意数据（对齐标注图） */
+      var CITE_MINE = [
+        { name: "AI生成视频2.mp4", type: "vod", time: "2025-07-16 16:46" },
+        { name: "【投注选课】学生操作指南.docx", type: "doc", time: "2026-02-27 14:23" }
+      ];
+
+      function icoClass(t) {
+        if (t === "ppt") return "ppt";
+        if (t === "pdf") return "pdf";
+        if (t === "vod") return "vod";
+        return "doc";
+      }
+      function icoText(t) {
+        if (t === "ppt") return "PPT";
+        if (t === "pdf") return "PDF";
+        if (t === "vod") return "VOD";
+        return "DOC";
+      }
 
       /* 数据源对齐备课管理 · 备课方案（多层级目录树） */
       var MGMT_SCHEMES = {
@@ -1894,9 +2379,89 @@
 
       function closeDetailDraftMenu() {
         var menu = findEl("detailDraftMenu");
+        var sub = findEl("detailDraftSubmenu");
         var btn = findEl("btnDetailDraft");
         if (menu) menu.hidden = true;
+        if (sub) sub.hidden = true;
         if (btn) btn.setAttribute("aria-expanded", "false");
+      }
+
+      function addDetailResource(file) {
+        var item = currentDetailItem();
+        if (!item || !file) return;
+        var res = ensureResources(item);
+        var tab = activeDetailTab || "教案";
+        res[tab].push({
+          id: Date.now() + Math.random(),
+          name: file.name,
+          type: file.type || "doc",
+          via: file.via || "add"
+        });
+        syncDetailDone(item);
+      }
+
+      function fillMineRes() {
+        var host = findEl("mineResList") || document.getElementById("mineResList");
+        if (!host) return;
+        host.innerHTML = MINE_RES.map(function (r) {
+          return '<div class="mine-res-item"><input type="checkbox" class="chk" /><div class="file-ico ' + icoClass(r.type) + '">' + icoText(r.type) + '</div><div><div class="mine-res-title">' + escapeHtml(r.name) + '</div><div class="mine-res-meta">收藏时间: ' + escapeHtml(r.time) + '　来源: ' + escapeHtml(r.source) + '</div><div class="meta-tags">' + r.tags.map(function (t) { return "<span>" + escapeHtml(t) + "</span>"; }).join("") + "</div></div></div>";
+        }).join("");
+      }
+
+      function fillCiteMine() {
+        var body = findEl("citeMineBody") || document.getElementById("citeMineBody");
+        var sub = findEl("citeMineSub") || document.getElementById("citeMineSub");
+        if (sub) sub.textContent = "我提交的同主题个备资源：共" + CITE_MINE.length + "份";
+        if (!body) return;
+        body.innerHTML = CITE_MINE.map(function (row) {
+          return '<tr data-type="' + row.type + '"><td><input type="checkbox" class="chk" /></td><td><div class="file-cell"><span class="mini-ico ' + icoClass(row.type) + '">' + icoText(row.type) + '</span><span class="fname">' + escapeHtml(row.name) + '</span></div></td><td>' + escapeHtml(row.time) + "</td></tr>";
+        }).join("");
+      }
+
+      function fillFinder() {
+        var host = findEl("finderFiles") || document.getElementById("finderFiles");
+        if (!host) return;
+        var html = '<div class="finder-group">过去7天</div>';
+        FINDER_FILES.forEach(function (name) {
+          var t = /\.pdf$/i.test(name) ? "pdf" : /\.ppt/i.test(name) ? "ppt" : "doc";
+          html += '<button type="button" class="finder-file" data-file="' + escapeHtml(name) + '" data-type="' + t + '"><span class="mini-ico ' + icoClass(t) + '">' + icoText(t) + "</span>" + escapeHtml(name) + "</button>";
+        });
+        host.innerHTML = html;
+      }
+
+      function openResDlg(id) {
+        var el = document.getElementById(id) || findEl(id);
+        if (!el || el.classList.contains("is-open")) return;
+        if (!overlayHome) {
+          var pub = document.getElementById("dlgPublish");
+          overlayHome = (pub && pub.parentNode) || el.parentNode;
+        }
+        if (id === "dlgMineRes") fillMineRes();
+        if (id === "dlgCiteMine") fillCiteMine();
+        if (id === "dlgUpload") {
+          finderPick = "";
+          finderType = "doc";
+          fillFinder();
+        }
+        if (id === "dlgNewDoc") {
+          var title = findEl("newDocTitle") || document.getElementById("newDocTitle");
+          var count = findEl("newDocCount") || document.getElementById("newDocCount");
+          var head = findEl("dlgNewDocTitle") || document.getElementById("dlgNewDocTitle");
+          if (title) title.value = "";
+          if (count) count.textContent = "0/50";
+          if (head) head.textContent = "新建";
+        }
+        mountOverlays([el]);
+        el.classList.add("is-open");
+        el.setAttribute("aria-hidden", "false");
+      }
+
+      function closeResDlg(id) {
+        var el = findEl(id) || document.getElementById(id);
+        if (!el || !el.classList.contains("is-open")) return;
+        el.classList.remove("is-open");
+        el.setAttribute("aria-hidden", "true");
+        releaseOverlays([el]);
       }
 
       function currentDetailItem() {
@@ -1938,13 +2503,14 @@
       function ensureOverlayStyles() {
         if (!canUseParentOverlay()) return;
         var pdoc = window.parent.document;
-        var styleId = "beike-collective-overlay-style-v2";
+        var styleId = "beike-collective-overlay-style-v3";
         var hostCss =
           "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;width:100%;height:100%;pointer-events:none;}" +
-          "#beikeOverlayHost .dlg-mask{pointer-events:auto;z-index:50 !important;background:transparent;}" +
+          "#beikeOverlayHost .dlg-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
           "#beikeOverlayHost .dlg-mask.is-open{display:grid !important;}" +
           "#beikeOverlayHost .detail-mask{pointer-events:auto;position:absolute;inset:0;z-index:2;width:100%;height:100%;display:none;flex-direction:column;background:#f3f6fa;}" +
           "#beikeOverlayHost .detail-mask.is-open{display:flex !important;}" +
+          "#beikeOverlayHost .detail-draft-menu,#beikeOverlayHost .detail-draft-submenu{z-index:40 !important;}" +
           "#beikeOverlayHost .toast{pointer-events:none;position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:320;}" +
           "#beikeOverlayHost .toast[hidden]{display:none !important;}";
         var style = pdoc.getElementById(styleId);
@@ -1952,9 +2518,11 @@
           overlayStyleReady = true;
           return;
         }
-        /* 清掉旧版未含详情强制样式的 style，避免 display:none 卡住 */
-        var legacy = pdoc.getElementById("beike-collective-overlay-style");
-        if (legacy && legacy.parentNode) legacy.parentNode.removeChild(legacy);
+        /* 清掉旧版 style，避免 display/蒙层规则卡住 */
+        ["beike-collective-overlay-style", "beike-collective-overlay-style-v2"].forEach(function (lid) {
+          var legacy = pdoc.getElementById(lid);
+          if (legacy && legacy.parentNode) legacy.parentNode.removeChild(legacy);
+        });
         var css = "";
         Array.prototype.forEach.call(document.querySelectorAll("style"), function (node) {
           css += node.textContent + "\n";
@@ -2578,19 +3146,23 @@
           if (draftAct) {
             e.stopPropagation();
             var act = draftAct.getAttribute("data-draft-act");
-            closeDetailDraftMenu();
-            var item = currentDetailItem();
-            if (item) {
-              var res = ensureResources(item);
-              var tab = activeDetailTab || "教案";
-              res[tab].push({
-                id: Date.now(),
-                name: act === "upload" ? "本地文件（示意）" : "在线新建资源（示意）",
-                via: act
-              });
-              syncDetailDone(item);
+            if (act === "newdoc") {
+              var sub = findEl("detailDraftSubmenu");
+              if (sub) sub.hidden = !sub.hidden;
+              return;
             }
-            toast(act === "upload" ? "已添加本地文件（示意）" : "已在线新建资源（示意）");
+            closeDetailDraftMenu();
+            if (act === "mine") openResDlg("dlgMineRes");
+            else if (act === "cite") openResDlg("dlgCiteMine");
+            else if (act === "upload") openResDlg("dlgUpload");
+            return;
+          }
+          var docBtn = t.closest && t.closest("[data-doc]");
+          if (docBtn) {
+            e.stopPropagation();
+            newDocType = docBtn.getAttribute("data-doc") || "WORD";
+            closeDetailDraftMenu();
+            openResDlg("dlgNewDoc");
             return;
           }
           if (!(t.closest && t.closest("#detailDraftWrap"))) {
@@ -2599,8 +3171,167 @@
         });
       }
 
+      function bindResDlgEvents() {
+        if (document.documentElement.__colResDlgBound) return;
+        document.documentElement.__colResDlgBound = true;
+
+        function onCloseClick(e) {
+          var btn = e.target.closest && e.target.closest("[data-close]");
+          if (!btn) return;
+          var id = btn.getAttribute("data-close");
+          if (id === "dlgPublish") return;
+          if (id) closeResDlg(id);
+        }
+
+        function onMaskClick(e) {
+          var mask = e.target;
+          if (!mask || !mask.classList || !mask.classList.contains("dlg-mask")) return;
+          if (mask.id === "dlgPublish") return;
+          if (mask.id) closeResDlg(mask.id);
+        }
+
+        document.addEventListener("click", onCloseClick);
+        document.addEventListener("click", onMaskClick);
+        try {
+          if (canUseParentOverlay()) {
+            window.parent.document.addEventListener("click", onCloseClick);
+            window.parent.document.addEventListener("click", onMaskClick);
+          }
+        } catch (err) {}
+
+        function wireOk(id, handler) {
+          var btn = document.getElementById(id);
+          if (!btn || btn.__colWired) return;
+          btn.__colWired = true;
+          btn.addEventListener("click", handler);
+        }
+
+        wireOk("btnMineResOk", function () {
+          var picks = [];
+          var host = findEl("mineResList") || document.getElementById("mineResList");
+          if (host) {
+            host.querySelectorAll(".mine-res-item").forEach(function (item) {
+              var chk = item.querySelector("input[type=checkbox]");
+              if (chk && chk.checked) {
+                var name = (item.querySelector(".mine-res-title") || {}).textContent || "我的资源";
+                var ico = item.querySelector(".file-ico");
+                var t = ico && ico.classList.contains("ppt") ? "ppt" : ico && ico.classList.contains("vod") ? "vod" : "doc";
+                picks.push({ name: name.trim(), type: t, via: "mine" });
+              }
+            });
+          }
+          if (!picks.length) picks.push({ name: "收藏·《春》精读课件.pptx", type: "ppt", via: "mine" });
+          picks.forEach(addDetailResource);
+          toast("已添加 " + picks.length + " 个资源至" + (activeDetailTab || "教案"));
+          closeResDlg("dlgMineRes");
+        });
+
+        wireOk("btnCiteMineOk", function () {
+          var picks = [];
+          var body = findEl("citeMineBody") || document.getElementById("citeMineBody");
+          if (body) {
+            body.querySelectorAll("tr").forEach(function (tr) {
+              var chk = tr.querySelector("input[type=checkbox]");
+              if (chk && chk.checked) {
+                var nameEl = tr.querySelector(".fname");
+                picks.push({
+                  name: ((nameEl && nameEl.textContent) || "个备资源").trim(),
+                  type: tr.getAttribute("data-type") || "doc",
+                  via: "cite"
+                });
+              }
+            });
+          }
+          if (!picks.length) {
+            toast("请先勾选要引用的个备资源");
+            return;
+          }
+          picks.forEach(addDetailResource);
+          toast("已引用 " + picks.length + " 个个备资源");
+          closeResDlg("dlgCiteMine");
+        });
+
+        wireOk("btnUploadOpen", function () {
+          if (!finderPick) { toast("请先选择文件"); return; }
+          addDetailResource({ name: finderPick, type: finderType || "doc", via: "upload" });
+          toast("已上传本地文件（示意）");
+          closeResDlg("dlgUpload");
+        });
+
+        wireOk("btnNewDocOk", function () {
+          var titleEl = findEl("newDocTitle") || document.getElementById("newDocTitle");
+          var title = (titleEl && titleEl.value.trim()) || ("未命名" + newDocType);
+          var ext = newDocType === "PPT" ? "pptx" : newDocType === "EXCEL" ? "xlsx" : "docx";
+          var type = newDocType === "PPT" ? "ppt" : "doc";
+          addDetailResource({ name: title + "." + ext, type: type, via: "newdoc" });
+          toast("已新建在线文档（示意）");
+          closeResDlg("dlgNewDoc");
+        });
+
+        var finderHost = document.getElementById("finderFiles");
+        if (finderHost && !finderHost.__colWired) {
+          finderHost.__colWired = true;
+          finderHost.addEventListener("click", function (e) {
+            var btn = e.target.closest(".finder-file");
+            if (!btn) return;
+            var root = findEl("dlgUpload") || document.getElementById("dlgUpload");
+            (root || document).querySelectorAll(".finder-file").forEach(function (b) { b.classList.remove("is-on"); });
+            btn.classList.add("is-on");
+            finderPick = btn.getAttribute("data-file") || "";
+            finderType = btn.getAttribute("data-type") || "doc";
+          });
+        }
+
+        var citeAll = document.getElementById("citeMineCheckAll");
+        if (citeAll && !citeAll.__colWired) {
+          citeAll.__colWired = true;
+          citeAll.addEventListener("change", function () {
+            var on = citeAll.checked;
+            var body = findEl("citeMineBody") || document.getElementById("citeMineBody");
+            if (!body) return;
+            body.querySelectorAll("input[type=checkbox]").forEach(function (c) { c.checked = on; });
+          });
+        }
+
+        var newTitle = document.getElementById("newDocTitle");
+        if (newTitle && !newTitle.__colWired) {
+          newTitle.__colWired = true;
+          newTitle.addEventListener("input", function () {
+            var el = findEl("newDocTitle") || newTitle;
+            var count = findEl("newDocCount") || document.getElementById("newDocCount");
+            var v = String(el.value || "").slice(0, 50);
+            el.value = v;
+            if (count) count.textContent = v.length + "/50";
+          });
+        }
+
+        document.querySelectorAll(".filter-tags").forEach(function (row) {
+          if (row.__colWired) return;
+          row.__colWired = true;
+          row.addEventListener("click", function (e) {
+            var tag = e.target.closest(".ftag");
+            if (!tag) return;
+            row.querySelectorAll(".ftag").forEach(function (t) { t.classList.toggle("is-on", t === tag); });
+          });
+        });
+
+        document.querySelectorAll("#dlgMineRes .mine-tab").forEach(function (tab) {
+          if (tab.__colWired) return;
+          tab.__colWired = true;
+          tab.addEventListener("click", function () {
+            var root = findEl("dlgMineRes") || document.getElementById("dlgMineRes");
+            if (!root) return;
+            root.querySelectorAll(".mine-tab").forEach(function (t) { t.classList.toggle("is-on", t === tab); });
+          });
+        });
+      }
+
       bindDlgEvents(document.getElementById("dlgPublish"));
       bindDetailEvents(document.getElementById("dlgDetail"));
+      bindResDlgEvents();
+      fillMineRes();
+      fillCiteMine();
+      fillFinder();
 
       document.getElementById("btnAdd").addEventListener("click", function () {
         openDlg();
