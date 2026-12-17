@@ -639,7 +639,7 @@
 
   <script>
     (function () {
-      var CDN_DOCS = "https://cdn.jsdelivr.net/gh/maxchouchouchou-boop/report@5e47a4b4704448175de370f5c30615f0b6cb1e4d/beike-prototype/module-docs.js";
+      var CDN_DOCS = "https://cdn.jsdelivr.net/gh/maxchouchouchou-boop/report@d4ed4654bdf815fd309b49d23958764e76532cd5/beike-prototype/module-docs.js";
 
       function ensureModuleDocs(done) {
         if (window.MODULE_DOCS && window.MODULE_DOCS.mine) {
@@ -824,8 +824,12 @@
       }
 
       function renderHeadChrome() {
-        if (state.view === "mine") {
-          pageTitle.innerHTML = BACK_ARROW + "我的备课";
+        var chromeLabel = "";
+        if (state.view === "mine") chromeLabel = "我的备课";
+        else if (state.view === "resources") chromeLabel = "备课资源";
+        else if (state.view === "collective") chromeLabel = "集体备课";
+        if (chromeLabel) {
+          pageTitle.innerHTML = BACK_ARROW + chromeLabel;
           pageTitle.setAttribute("title", "返回备课");
           beikeTabs.hidden = true;
         } else {

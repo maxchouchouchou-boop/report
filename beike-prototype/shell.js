@@ -157,8 +157,12 @@
       }
 
       function renderHeadChrome() {
-        if (state.view === "mine") {
-          pageTitle.innerHTML = BACK_ARROW + "我的备课";
+        var chromeLabel = "";
+        if (state.view === "mine") chromeLabel = "我的备课";
+        else if (state.view === "resources") chromeLabel = "备课资源";
+        else if (state.view === "collective") chromeLabel = "集体备课";
+        if (chromeLabel) {
+          pageTitle.innerHTML = BACK_ARROW + chromeLabel;
           pageTitle.setAttribute("title", "返回备课");
           beikeTabs.hidden = true;
         } else {
