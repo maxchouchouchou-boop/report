@@ -396,6 +396,11 @@
       font-size: 13px;
     }
 
+    .form-control.is-sm {
+      width: 200px;
+      max-width: 100%;
+    }
+
     select.form-control {
       padding-right: 28px;
       appearance: none;
@@ -410,6 +415,122 @@
     .form-control:focus {
       outline: 2px solid var(--gz-blue-mid);
       border-color: var(--gz-blue);
+    }
+
+    /* 自定义级联下拉（对齐首页 composer / 备课管理多层级方案树） */
+    .dd {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 460px;
+      min-width: 0;
+    }
+
+    .dd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      height: 34px;
+      padding: 0 12px;
+      border: 1px solid #e4e9f1;
+      border-radius: 8px;
+      background: #f5f7fa;
+      color: #344054;
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .dd-trigger:hover { border-color: #c9d4e4; background: #f0f3f8; }
+
+    .dd.is-open .dd-trigger {
+      border-color: #a8c0ff;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(55, 107, 255, 0.12);
+    }
+
+    .dd-trigger .dd-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dd-trigger .dd-text.is-ph { color: #98a2b3; }
+
+    .dd-trigger .dd-chev {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      color: #98a2b3;
+      transition: transform 0.15s ease;
+    }
+
+    .dd.is-open .dd-chev { transform: rotate(180deg); }
+
+    .dd-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 40;
+      background: #fff;
+      border: 1px solid #e5eaf2;
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(28, 40, 52, 0.14);
+      overflow: hidden;
+    }
+
+    .dd-panel.is-cascader {
+      display: flex;
+      min-height: 220px;
+      max-height: 280px;
+    }
+
+    .dd-col {
+      width: 168px;
+      overflow-y: auto;
+      border-right: 1px solid #eef1f6;
+      padding: 6px;
+    }
+
+    .dd-col:last-child { border-right: 0; }
+
+    .dd-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #344054;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .dd-item:hover { background: #f5f8fc; }
+
+    .dd-item.is-on {
+      background: #eaf2fe;
+      color: #2f6fed;
+      font-weight: 600;
+    }
+
+    .dd-item .arrow {
+      color: #98a2b3;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    .dd-empty {
+      padding: 16px 12px;
+      color: #98a2b3;
+      font-size: 12px;
+      white-space: nowrap;
     }
 
     .theme-radios {
@@ -451,12 +572,11 @@
       gap: 10px 14px;
     }
 
-    .theme-scheme-row .form-control { flex: 1 1 260px; max-width: 420px; }
-
     .theme-hours {
       color: var(--gz-ink-2);
       font-size: 13px;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .date-range {
@@ -630,7 +750,7 @@
         <div class="form-row">
           <div class="form-label"><span class="req">*</span>选择备课组</div>
           <div class="form-field">
-            <select class="form-control" id="fldGroup" aria-label="选择备课组">
+            <select class="form-control is-sm" id="fldGroup" aria-label="选择备课组">
               <option value="">请选择</option>
               <option>语文备课组</option>
               <option>数学备课组</option>
@@ -655,9 +775,15 @@
 
             <div class="theme-panel is-on" id="panelScheme" data-panel="scheme">
               <div class="theme-scheme-row">
-                <select class="form-control" id="fldSchemeTheme" aria-label="备课方案主题">
-                  <option value="">请选择备课方案主题</option>
-                </select>
+                <div class="dd" id="schemeDd">
+                  <button type="button" class="dd-trigger" id="schemeTrigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="dd-text is-ph" id="schemeLabel">请选择备课方案主题</span>
+                    <svg class="dd-chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                      <path d="M2.5 4.5L6 8l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <div class="dd-panel is-cascader" id="schemePanel" hidden></div>
+                </div>
                 <span class="theme-hours" id="fldHours">课时: -</span>
               </div>
             </div>
@@ -732,19 +858,73 @@
       var nextId = 1;
       var assistMembers = [];
 
-      var SCHEMES = {
+      /* 数据源对齐备课管理 · 备课方案（多层级目录树） */
+      var MGMT_SCHEMES = {
         "语文备课组": [
-          { id: "yu-1", name: "第一单元 · 春", hours: 2 },
-          { id: "yu-2", name: "第二单元 · 亲情", hours: 3 },
-          { id: "yu-3", name: "第三单元 · 古诗词诵读", hours: 2 }
+          {
+            id: "sch-yu-1",
+            name: "七年级语文上册单元备课方案",
+            tree: [
+              {
+                id: "u1", name: "第一单元", children: [
+                  { id: "u1-1", name: "1 草原", hours: 2, children: [] },
+                  { id: "u1-2", name: "2 丁香结", hours: 1, children: [] },
+                  {
+                    id: "u1-3", name: "3 古诗词三首", children: [
+                      { id: "u1-3-1", name: "宿建德江", hours: 1, children: [] },
+                      { id: "u1-3-2", name: "六月二十七日望湖楼醉书", hours: 1, children: [] },
+                      { id: "u1-3-3", name: "西江月·夜行黄沙道中", hours: 1, children: [] }
+                    ]
+                  },
+                  { id: "u1-4", name: "习作 变形记", hours: 2, children: [] }
+                ]
+              },
+              {
+                id: "u2", name: "第二单元", children: [
+                  { id: "u2-1", name: "4 花之歌", hours: 1, children: [] },
+                  { id: "u2-2", name: "5 青山不老", hours: 2, children: [] }
+                ]
+              }
+            ]
+          }
         ],
         "数学备课组": [
-          { id: "shu-1", name: "有理数及其运算", hours: 4 },
-          { id: "shu-2", name: "一元一次方程", hours: 3 }
+          {
+            id: "sch-shu-1",
+            name: "小学数学人教版四年级备课方案",
+            tree: [
+              {
+                id: "m1", name: "第一单元 大数的认识", children: [
+                  { id: "m1-1", name: "亿以内数的认识", hours: 2, children: [] },
+                  { id: "m1-2", name: "数的产生", hours: 1, children: [] }
+                ]
+              },
+              {
+                id: "m2", name: "第二单元 公顷和平方千米", children: [
+                  { id: "m2-1", name: "面积单位换算", hours: 2, children: [] }
+                ]
+              }
+            ]
+          }
         ],
         "英语备课组": [
-          { id: "en-1", name: "Unit 1 My school life", hours: 2 },
-          { id: "en-2", name: "Unit 2 Hobbies", hours: 2 }
+          {
+            id: "sch-en-1",
+            name: "高一英语主题读写备课方案",
+            tree: [
+              {
+                id: "e1", name: "Unit 1 School life", children: [
+                  { id: "e1-1", name: "Reading", hours: 2, children: [] },
+                  { id: "e1-2", name: "Writing", hours: 1, children: [] }
+                ]
+              },
+              {
+                id: "e2", name: "Unit 2 Growing pains", children: [
+                  { id: "e2-1", name: "Listening & Speaking", hours: 2, children: [] }
+                ]
+              }
+            ]
+          }
         ]
       };
 
@@ -753,6 +933,9 @@
         "数学备课组": ["李明", "王芳"],
         "英语备课组": ["陈晨", "赵雪"]
       };
+
+      var schemePath = []; /* [schemeId, ...nodeIds] */
+      var schemeLeaf = null; /* { id, name, hours, pathLabel } */
 
       function toast(msg) {
         toastEl.textContent = msg;
@@ -952,17 +1135,192 @@
         if (custom) custom.classList.toggle("is-on", mode === "custom");
       }
 
-      function fillSchemeOptions(group) {
-        var sel = findEl("fldSchemeTheme") || document.getElementById("fldSchemeTheme");
+      function currentGroup() {
+        var el = findEl("fldGroup") || document.getElementById("fldGroup");
+        return el ? el.value : "";
+      }
+
+      function schemesForGroup(group) {
+        return MGMT_SCHEMES[group] || [];
+      }
+
+      function findScheme(group, schemeId) {
+        var list = schemesForGroup(group);
+        for (var i = 0; i < list.length; i++) if (list[i].id === schemeId) return list[i];
+        return null;
+      }
+
+      function isLeafNode(n) {
+        return !n || !n.children || !n.children.length;
+      }
+
+      function findTreeNode(nodes, id) {
+        for (var i = 0; i < (nodes || []).length; i++) {
+          if (nodes[i].id === id) return nodes[i];
+          var hit = findTreeNode(nodes[i].children || [], id);
+          if (hit) return hit;
+        }
+        return null;
+      }
+
+      function closeSchemeDd() {
+        var dd = findEl("schemeDd") || document.getElementById("schemeDd");
+        var panel = findEl("schemePanel") || document.getElementById("schemePanel");
+        var trigger = findEl("schemeTrigger") || document.getElementById("schemeTrigger");
+        if (dd) dd.classList.remove("is-open");
+        if (panel) panel.hidden = true;
+        if (trigger) trigger.setAttribute("aria-expanded", "false");
+      }
+
+      function syncSchemeLabel() {
+        var label = findEl("schemeLabel") || document.getElementById("schemeLabel");
         var hours = findEl("fldHours") || document.getElementById("fldHours");
-        if (!sel) return;
-        var list = SCHEMES[group] || [];
-        sel.innerHTML = '<option value="">请选择备课方案主题</option>' +
-          list.map(function (t) {
-            return '<option value="' + escapeHtml(t.id) + '" data-hours="' + t.hours + '">' +
-              escapeHtml(t.name) + "</option>";
-          }).join("");
-        if (hours) hours.textContent = "课时: -";
+        if (!label) return;
+        if (schemeLeaf) {
+          label.textContent = schemeLeaf.pathLabel;
+          label.classList.remove("is-ph");
+          if (hours) hours.textContent = "课时: " + (schemeLeaf.hours != null ? schemeLeaf.hours : "-");
+        } else {
+          label.textContent = "请选择备课方案主题";
+          label.classList.add("is-ph");
+          if (hours) hours.textContent = "课时: -";
+        }
+      }
+
+      function resetSchemePick() {
+        schemePath = [];
+        schemeLeaf = null;
+        syncSchemeLabel();
+        closeSchemeDd();
+      }
+
+      function mapTreeItems(nodes) {
+        return (nodes || []).map(function (n) {
+          return { id: n.id, name: n.name, leaf: isLeafNode(n), hours: n.hours };
+        });
+      }
+
+      function cascaderColumns(group) {
+        var cols = [];
+        var schemes = schemesForGroup(group);
+        cols.push({
+          items: schemes.map(function (s) {
+            return { id: s.id, name: s.name, leaf: !(s.tree && s.tree.length) };
+          })
+        });
+        if (!schemePath.length) return cols;
+        var scheme = findScheme(group, schemePath[0]);
+        if (!scheme) return cols;
+        cols.push({ items: mapTreeItems(scheme.tree) });
+        for (var i = 1; i < schemePath.length; i++) {
+          var cur = findTreeNode(scheme.tree, schemePath[i]);
+          if (!cur || isLeafNode(cur)) break;
+          cols.push({ items: mapTreeItems(cur.children) });
+        }
+        return cols;
+      }
+
+      function buildPathLabel(group) {
+        if (!schemePath.length) return "";
+        var scheme = findScheme(group, schemePath[0]);
+        if (!scheme) return "";
+        var parts = [scheme.name];
+        for (var i = 1; i < schemePath.length; i++) {
+          var n = findTreeNode(scheme.tree, schemePath[i]);
+          if (n) parts.push(n.name);
+        }
+        return parts.join(" / ");
+      }
+
+      function renderSchemeCascader() {
+        var panel = findEl("schemePanel") || document.getElementById("schemePanel");
+        if (!panel) return;
+        var group = currentGroup();
+        panel.innerHTML = "";
+        if (!group) {
+          panel.innerHTML = '<div class="dd-empty">请先选择备课组</div>';
+          return;
+        }
+        var schemes = schemesForGroup(group);
+        if (!schemes.length) {
+          panel.innerHTML = '<div class="dd-empty">该备课组暂无备课方案</div>';
+          return;
+        }
+        var cols = cascaderColumns(group);
+        cols.forEach(function (col, colIdx) {
+          var wrap = document.createElement("div");
+          wrap.className = "dd-col";
+          if (!col.items.length) {
+            wrap.innerHTML = '<div class="dd-empty">暂无下级</div>';
+            panel.appendChild(wrap);
+            return;
+          }
+          col.items.forEach(function (item) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            var on = schemePath[colIdx] === item.id;
+            btn.className = "dd-item" + (on ? " is-on" : "");
+            btn.innerHTML = "<span>" + escapeHtml(item.name) + "</span>" +
+              (item.leaf ? "" : '<span class="arrow">›</span>');
+            btn.setAttribute("data-cascader-col", String(colIdx));
+            btn.setAttribute("data-cascader-id", item.id);
+            btn.setAttribute("data-cascader-leaf", item.leaf ? "1" : "0");
+            if (item.hours != null) btn.setAttribute("data-hours", String(item.hours));
+            wrap.appendChild(btn);
+          });
+          panel.appendChild(wrap);
+        });
+      }
+
+      function openSchemeDd() {
+        var dd = findEl("schemeDd") || document.getElementById("schemeDd");
+        var panel = findEl("schemePanel") || document.getElementById("schemePanel");
+        var trigger = findEl("schemeTrigger") || document.getElementById("schemeTrigger");
+        if (!dd || !panel) return;
+        dd.classList.add("is-open");
+        panel.hidden = false;
+        if (trigger) trigger.setAttribute("aria-expanded", "true");
+        renderSchemeCascader();
+      }
+
+      function pickCascaderItem(colIdx, id, isLeaf, hours) {
+        var group = currentGroup();
+        schemePath = schemePath.slice(0, colIdx);
+        schemePath.push(id);
+        if (isLeaf && colIdx > 0) {
+          var node = null;
+          var scheme = findScheme(group, schemePath[0]);
+          if (scheme) node = findTreeNode(scheme.tree, id);
+          schemeLeaf = {
+            id: id,
+            name: node ? node.name : id,
+            hours: node && node.hours != null ? node.hours : (hours != null ? Number(hours) : 1),
+            pathLabel: buildPathLabel(group),
+            schemeId: schemePath[0],
+            schemeName: scheme ? scheme.name : ""
+          };
+          syncSchemeLabel();
+          closeSchemeDd();
+          return;
+        }
+        if (isLeaf && colIdx === 0) {
+          /* scheme with empty tree — treat scheme name as theme */
+          var s = findScheme(group, id);
+          schemeLeaf = {
+            id: id,
+            name: s ? s.name : id,
+            hours: 1,
+            pathLabel: s ? s.name : id,
+            schemeId: id,
+            schemeName: s ? s.name : ""
+          };
+          syncSchemeLabel();
+          closeSchemeDd();
+          return;
+        }
+        schemeLeaf = null;
+        syncSchemeLabel();
+        renderSchemeCascader();
       }
 
       function renderAssistTable() {
@@ -1005,7 +1363,7 @@
         Array.prototype.forEach.call(root.querySelectorAll('input[name="themeMode"]'), function (r) {
           r.checked = r.value === "scheme";
         });
-        fillSchemeOptions("");
+        resetSchemePick();
         assistMembers = [];
         renderAssistTable();
         syncThemePanels();
@@ -1020,12 +1378,9 @@
         var theme = "";
         var hours = null;
         if (mode === "scheme") {
-          var sel = findEl("fldSchemeTheme") || document.getElementById("fldSchemeTheme");
-          if (sel && sel.value) {
-            var opt = sel.options[sel.selectedIndex];
-            theme = opt.textContent;
-            hours = opt.getAttribute("data-hours");
-            hours = hours != null && hours !== "" ? Number(hours) : null;
+          if (schemeLeaf) {
+            theme = schemeLeaf.name;
+            hours = schemeLeaf.hours;
           }
         } else {
           var custom = findEl("fldCustomTheme") || document.getElementById("fldCustomTheme");
@@ -1045,7 +1400,7 @@
 
       function validate(form) {
         if (!form.group) return "请选择备课组";
-        if (!form.theme) return form.mode === "scheme" ? "请选择备课方案主题" : "请输入主题名称";
+        if (!form.theme) return form.mode === "scheme" ? "请选择到备课方案末级主题" : "请输入主题名称";
         if (!form.start || !form.end) return "请选择活动时间";
         if (form.start > form.end) return "结束日期不能早于开始日期";
         if (!form.assist.length) return "请至少添加一位协备人";
@@ -1083,6 +1438,27 @@
 
         root.addEventListener("click", function (e) {
           var t = e.target;
+          if (t.closest && t.closest("#schemeDd")) {
+            e.stopPropagation();
+            var trigger = t.closest("#schemeTrigger");
+            var item = t.closest("[data-cascader-id]");
+            if (trigger) {
+              var dd = findEl("schemeDd");
+              if (dd && dd.classList.contains("is-open")) closeSchemeDd();
+              else openSchemeDd();
+              return;
+            }
+            if (item) {
+              pickCascaderItem(
+                Number(item.getAttribute("data-cascader-col") || "0"),
+                item.getAttribute("data-cascader-id"),
+                item.getAttribute("data-cascader-leaf") === "1",
+                item.getAttribute("data-hours")
+              );
+              return;
+            }
+            return;
+          }
           if (t.id === "btnDlgClose" || t.id === "btnDlgCancel" || t.closest("#btnDlgClose")) {
             closeDlg();
             return;
@@ -1146,15 +1522,8 @@
             return;
           }
           if (t.id === "fldGroup") {
-            fillSchemeOptions(t.value);
+            resetSchemePick();
             setAssistFromGroup(t.value);
-            return;
-          }
-          if (t.id === "fldSchemeTheme") {
-            var hours = findEl("fldHours");
-            var opt = t.options[t.selectedIndex];
-            var h = opt && opt.getAttribute("data-hours");
-            if (hours) hours.textContent = "课时: " + (h != null && h !== "" ? h : "-");
             return;
           }
           if (t.id === "chkAssistAll") {
@@ -1166,10 +1535,14 @@
           }
         });
 
-        /* click mask backdrop to close */
+        /* 点蒙层空白关闭弹窗；点弹窗内非级联区关闭级联面板 */
         if (root.id === "dlgPublish") {
-          root.addEventListener("click", function (e) {
-            if (e.target === root) closeDlg();
+          root.addEventListener("mousedown", function (e) {
+            if (e.target === root) {
+              closeDlg();
+              return;
+            }
+            if (!(e.target.closest && e.target.closest("#schemeDd"))) closeSchemeDd();
           });
         }
       }
@@ -1180,6 +1553,13 @@
         openDlg();
         bindDlgEvents(findEl("dlgPublish"));
       });
+
+      document.addEventListener("click", function () { closeSchemeDd(); });
+      try {
+        if (canUseParentOverlay()) {
+          window.parent.document.addEventListener("click", function () { closeSchemeDd(); });
+        }
+      } catch (err) {}
 
       renderList();
     })();
