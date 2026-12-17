@@ -37,6 +37,14 @@
       background: rgba(255, 255, 255, 0.96);
       box-shadow: 0 6px 18px rgba(28, 40, 52, 0.14);
       pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .mine-scheme-float.is-dragging {
+      cursor: grabbing;
+      box-shadow: 0 10px 28px rgba(28, 40, 52, 0.22);
     }
 
     .mine-scheme-tab {
@@ -178,15 +186,41 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       padding: 0 16px;
       border-bottom: 1px solid var(--gz-line);
       background: #fff;
     }
 
+    .b-prep-full-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      color: var(--gz-ink);
+    }
+
+    .b-prep-full-back:hover {
+      color: var(--gz-blue);
+    }
+
+    .b-prep-full-back svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
     .b-prep-full-title {
       font-size: 14px;
       font-weight: 650;
-      color: var(--gz-ink);
+      color: inherit;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .b-prep-full-host {
@@ -1378,9 +1412,9 @@
   <!-- 方案 B：进入备课全屏弹层（挂到壳层，盖住一二级导航） -->
   <div class="b-prep-full" id="bPrepFull" aria-hidden="true">
     <div class="b-prep-full-bar">
-      <span class="b-prep-full-title" id="bPrepFullTitle">进入备课</span>
-      <button type="button" class="xbtn" id="bPrepFullClose" aria-label="关闭">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <button type="button" class="b-prep-full-back" id="bPrepFullClose" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="b-prep-full-title" id="bPrepFullTitle">课时</span>
       </button>
     </div>
     <div class="b-prep-full-host" id="bPrepFullHost"></div>
@@ -1951,8 +1985,8 @@
         btn.addEventListener("click", function (e) {
           e.stopPropagation();
           var open = menu.hidden;
-          document.querySelectorAll(".add-menu").forEach(function (m) { m.hidden = true; });
-          document.querySelectorAll(".add-submenu").forEach(function (m) { m.hidden = true; });
+          queryAllDeep(".add-menu").forEach(function (m) { m.hidden = true; });
+          queryAllDeep(".add-submenu").forEach(function (m) { m.hidden = true; });
           menu.hidden = !open;
           btn.setAttribute("aria-expanded", open ? "true" : "false");
         });
@@ -2064,7 +2098,22 @@
         return btn;
       }
 
+      function isBPrepOpen() {
+        var full = findEl("bPrepFull");
+        return !!(full && full.classList.contains("is-open"));
+      }
+
       function openAi() {
+        /* 方案 B 全屏盖住壳层 AI，改为本页 aiMask 挂到 overlay host */
+        if (isBPrepOpen()) {
+          var el = findEl("aiMask") || aiMask;
+          if (!el || el.classList.contains("is-open")) return;
+          if (!overlayHome) overlayHome = aiMask.parentNode;
+          mountOverlays([el]);
+          el.classList.add("is-open");
+          el.setAttribute("aria-hidden", "false");
+          return;
+        }
         if (window.parent && window.parent !== window) {
           try { window.parent.postMessage({ type: "beike-ai-open" }, "*"); return; } catch (err) {}
         }
@@ -2072,8 +2121,15 @@
         aiMask.setAttribute("aria-hidden", "false");
       }
       function closeAi() {
-        aiMask.classList.remove("is-open");
-        aiMask.setAttribute("aria-hidden", "true");
+        var el = findEl("aiMask") || aiMask;
+        if (!el) return;
+        var wasOpen = el.classList.contains("is-open");
+        el.classList.remove("is-open");
+        el.setAttribute("aria-hidden", "true");
+        if (wasOpen && el.parentNode && el.parentNode.id === "beikeOverlayHost") {
+          releaseOverlays([el]);
+        }
+        try { window.parent.postMessage({ type: "beike-ai-close" }, "*"); } catch (err) {}
       }
 
       var overlayHome = null;
@@ -2089,34 +2145,43 @@
       }
 
       function ensureOverlayStyles() {
-        if (!canUseParentOverlay() || overlayStyleReady) return;
+        if (!canUseParentOverlay()) return;
         var pdoc = window.parent.document;
-        if (pdoc.getElementById("beike-mine-overlay-style")) {
-          overlayStyleReady = true;
-          return;
+        if (!overlayStyleReady && !pdoc.getElementById("beike-mine-overlay-style")) {
+          var css = "";
+          Array.prototype.forEach.call(document.querySelectorAll("style"), function (node) {
+            css += node.textContent + "\n";
+          });
+          Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"]'), function (link) {
+            try {
+              if (link.sheet) {
+                Array.prototype.forEach.call(link.sheet.cssRules || [], function (rule) {
+                  css += rule.cssText + "\n";
+                });
+              }
+            } catch (err) {}
+          });
+          var style = pdoc.createElement("style");
+          style.id = "beike-mine-overlay-style";
+          style.textContent = css +
+            "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}";
+          pdoc.head.appendChild(style);
         }
-        var css = "";
-        Array.prototype.forEach.call(document.querySelectorAll("style"), function (node) {
-          css += node.textContent + "\n";
-        });
-        Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"]'), function (link) {
-          try {
-            if (link.sheet) {
-              Array.prototype.forEach.call(link.sheet.cssRules || [], function (rule) {
-                css += rule.cssText + "\n";
-              });
-            }
-          } catch (err) {}
-        });
-        var style = pdoc.createElement("style");
-        style.id = "beike-mine-overlay-style";
-        style.textContent = css +
-          "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}" +
-          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask,#beikeOverlayHost .drawer,#beikeOverlayHost .b-prep-full{pointer-events:auto;}" +
-          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask{background:transparent;}" +
-          "#mineSchemeFloat{position:fixed;top:12px;right:16px;z-index:320;}";
-        pdoc.head.appendChild(style);
         overlayStyleReady = true;
+        /* 每次刷新层叠：弹窗必须高于方案 B 全屏，否则点击「无反应」 */
+        var stack = pdoc.getElementById("beike-mine-overlay-stack");
+        if (!stack) {
+          stack = pdoc.createElement("style");
+          stack.id = "beike-mine-overlay-stack";
+          pdoc.head.appendChild(stack);
+        }
+        stack.textContent =
+          "#beikeOverlayHost .b-prep-full{pointer-events:auto;z-index:1;}" +
+          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask{pointer-events:auto;z-index:20;background:rgba(28,40,52,.42);}" +
+          "#beikeOverlayHost .drawer{pointer-events:auto;z-index:21;}" +
+          "#beikeOverlayHost .ai-mask{pointer-events:auto;z-index:25;}" +
+          "#mineSchemeFloat{position:fixed;z-index:320;cursor:grab;touch-action:none;user-select:none;}" +
+          "#mineSchemeFloat.is-dragging{cursor:grabbing;}";
       }
 
       function getOverlayHost() {
@@ -2137,6 +2202,19 @@
         if (el) return el;
         if (canUseParentOverlay()) return window.parent.document.getElementById(id);
         return null;
+      }
+
+      function queryAllDeep(sel) {
+        var out = [];
+        Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { out.push(el); });
+        try {
+          if (canUseParentOverlay()) {
+            Array.prototype.forEach.call(window.parent.document.querySelectorAll(sel), function (el) {
+              if (out.indexOf(el) < 0) out.push(el);
+            });
+          }
+        } catch (err) {}
+        return out;
       }
 
       function mountOverlays(nodes) {
@@ -2279,7 +2357,7 @@
         var title = findEl("bPrepFullTitle") || document.getElementById("bPrepFullTitle");
         if (!full || !host || !stage) return;
         if (full.classList.contains("is-open")) return;
-        if (title) title.textContent = leaf ? ("进入备课 · " + leaf.name) : "进入备课";
+        if (title) title.textContent = leaf ? leaf.name : "课时";
         if (!overlayHome) overlayHome = full.parentNode;
         mountOverlays([full]);
         host = findEl("bPrepFullHost") || host;
@@ -2300,13 +2378,71 @@
         releaseOverlays([full]);
       }
 
+      function enableSchemeFloatDrag(bar) {
+        if (!bar || bar.__dragWired) return;
+        bar.__dragWired = true;
+        var pid = null;
+        var startX = 0;
+        var startY = 0;
+        var origL = 0;
+        var origT = 0;
+        var moved = false;
+        bar.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0) return;
+          moved = false;
+          pid = e.pointerId;
+          try { bar.setPointerCapture(pid); } catch (err) {}
+          var rect = bar.getBoundingClientRect();
+          startX = e.clientX;
+          startY = e.clientY;
+          origL = rect.left;
+          origT = rect.top;
+          bar.style.left = origL + "px";
+          bar.style.top = origT + "px";
+          bar.style.right = "auto";
+        });
+        bar.addEventListener("pointermove", function (e) {
+          if (pid == null || e.pointerId !== pid) return;
+          var dx = e.clientX - startX;
+          var dy = e.clientY - startY;
+          if (!moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)) {
+            moved = true;
+            bar.classList.add("is-dragging");
+          }
+          if (!moved) return;
+          var doc = bar.ownerDocument;
+          var maxX = Math.max(0, doc.documentElement.clientWidth - bar.offsetWidth);
+          var maxY = Math.max(0, doc.documentElement.clientHeight - bar.offsetHeight);
+          bar.style.left = Math.min(maxX, Math.max(0, origL + dx)) + "px";
+          bar.style.top = Math.min(maxY, Math.max(0, origT + dy)) + "px";
+        });
+        function endDrag(e) {
+          if (pid == null || (e && e.pointerId !== pid)) return;
+          try { bar.releasePointerCapture(pid); } catch (err) {}
+          pid = null;
+          bar.classList.remove("is-dragging");
+          if (moved) {
+            bar.__suppressClick = true;
+            setTimeout(function () { bar.__suppressClick = false; }, 0);
+          }
+        }
+        bar.addEventListener("pointerup", endDrag);
+        bar.addEventListener("pointercancel", endDrag);
+        bar.addEventListener("click", function (e) {
+          if (!bar.__suppressClick) return;
+          e.preventDefault();
+          e.stopPropagation();
+        }, true);
+      }
+
       function mountSchemeFloatToShell() {
         var bar = document.getElementById("mineSchemeFloat");
-        if (!bar || !canUseParentOverlay()) return;
-        ensureOverlayStyles();
-        try {
-          window.parent.document.body.appendChild(bar);
-        } catch (err) {}
+        if (!bar) return;
+        if (canUseParentOverlay()) {
+          ensureOverlayStyles();
+          try { window.parent.document.body.appendChild(bar); } catch (err) {}
+        }
+        enableSchemeFloatDrag(bar);
       }
 
       function fillCollective() {
@@ -2414,10 +2550,14 @@
         });
       });
 
-      document.addEventListener("click", function () {
-        document.querySelectorAll(".add-menu").forEach(function (m) { m.hidden = true; });
-        document.querySelectorAll(".add-submenu").forEach(function (m) { m.hidden = true; });
-      });
+      function closeAddMenus() {
+        queryAllDeep(".add-menu").forEach(function (m) { m.hidden = true; });
+        queryAllDeep(".add-submenu").forEach(function (m) { m.hidden = true; });
+      }
+      document.addEventListener("click", closeAddMenus);
+      try {
+        if (canUseParentOverlay()) window.parent.document.addEventListener("click", closeAddMenus);
+      } catch (err) {}
 
       document.getElementById("btnProgress").addEventListener("click", openProgressDrawer);
       document.getElementById("progressMask").addEventListener("click", closeProgressDrawer);
