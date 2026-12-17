@@ -998,6 +998,151 @@
     .chk-row .tw { width: 14px; color: #98a2b3; flex-shrink: 0; text-align: center; cursor: pointer; user-select: none; }
     .chk-row .tw.is-leaf { visibility: hidden; }
 
+    /* —— 资源类型管理 —— */
+    .rt-hint {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f5f8fb;
+      border: 1px solid #e8edf5;
+      color: #667085;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .rt-formats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .rt-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 4px;
+      background: #eef2f7;
+      color: #4d5b6b;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .rt-switch {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border: none;
+      border-radius: 999px;
+      background: #d0d5dd;
+      padding: 0;
+      vertical-align: middle;
+      transition: background .15s ease;
+    }
+    .rt-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(28,40,52,.18);
+      transition: transform .15s ease;
+    }
+    .rt-switch.is-on { background: var(--ref-blue); }
+    .rt-switch.is-on::after { transform: translateX(18px); }
+    .rt-switch:focus-visible {
+      outline: 2px solid #9db7ff;
+      outline-offset: 2px;
+    }
+    .rt-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .rt-field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #344054;
+    }
+    .rt-field .rt-sub {
+      font-weight: 400;
+      color: #98a2b3;
+      margin-left: 6px;
+    }
+    .rt-field input[type="text"],
+    .rt-field input[type="number"] {
+      width: 100%;
+      height: 32px;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      padding: 0 10px;
+      background: #fff;
+    }
+    .rt-field input:focus {
+      outline: none;
+      border-color: #9db7ff;
+      box-shadow: 0 0 0 3px rgba(47,107,255,.12);
+    }
+    .rt-field input[readonly] {
+      background: #f5f8fb;
+      color: #667085;
+    }
+    .rt-format-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px 12px;
+      padding: 10px 12px;
+      border: 1px solid #e8edf5;
+      border-radius: 8px;
+      background: #fbfcfe;
+    }
+    .rt-format-grid label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      color: #344054;
+      cursor: pointer;
+    }
+    .rt-format-grid input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--ref-blue);
+    }
+    .rt-enable-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid #e8edf5;
+      border-radius: 8px;
+      background: #fff;
+    }
+    .rt-enable-row span {
+      font-size: 13px;
+      color: #344054;
+      font-weight: 600;
+    }
+    .rt-builtin {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 6px;
+      margin-left: 6px;
+      border-radius: 4px;
+      background: #e8f0ff;
+      color: var(--ref-blue);
+      font-size: 11px;
+      font-weight: 650;
+      vertical-align: middle;
+    }
+    .rt-off-name { color: #98a2b3; }
+
     .toast {
       position: fixed;
       right: 20px;
@@ -1269,47 +1414,26 @@
       </section>
 
       <section class="panel" data-panel="resource" role="tabpanel" hidden>
+        <p class="rt-hint">系统内置资源类型，不支持额外新增或删除。可为每种类型自定义名称、文件格式、上传数量限制，以及是否启用。</p>
         <div class="toolbar">
           <div class="search-wrap">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
-            <input class="search" type="search" data-filter="resource" placeholder="请输入资源类型名称" />
+            <input class="search" type="search" id="rtSearch" data-filter="resource" placeholder="请输入资源类型名称" />
           </div>
-          <button type="button" class="btn-primary" data-action="add-resource">+ 新增资源类型</button>
         </div>
         <div class="table-card">
           <table data-table="resource">
             <thead>
               <tr>
-                <th>类型名称</th>
-                <th>复用层级</th>
-                <th>说明</th>
-                <th>创建人</th>
-                <th>操作</th>
+                <th style="width:64px">序号</th>
+                <th style="width:160px">类型名称</th>
+                <th>文件格式</th>
+                <th style="width:120px">上传数量限制</th>
+                <th style="width:88px">启用</th>
+                <th style="width:88px">操作</th>
               </tr>
             </thead>
-            <tbody>
-              <tr data-name="单元教案模板">
-                <td>单元教案模板</td>
-                <td><span class="tag tag-blue">通用</span></td>
-                <td>全校可用的单元整体教学设计模板</td>
-                <td>系统</td>
-                <td class="ops"><button type="button" data-op="edit">编辑</button><button type="button" data-op="disable">停用</button></td>
-              </tr>
-              <tr data-name="校本课例包">
-                <td>校本课例包</td>
-                <td><span class="tag tag-ok">校本</span></td>
-                <td>本校沉淀的示范课例与配套学案</td>
-                <td>教研室</td>
-                <td class="ops"><button type="button" data-op="edit">编辑</button><button type="button" data-op="disable">停用</button></td>
-              </tr>
-              <tr data-name="个人素材库">
-                <td>个人素材库</td>
-                <td><span class="tag">个人</span></td>
-                <td>教师私有课件、素材与草稿</td>
-                <td>系统</td>
-                <td class="ops"><button type="button" data-op="edit">编辑</button><button type="button" data-op="disable">停用</button></td>
-              </tr>
-            </tbody>
+            <tbody id="rtBody"></tbody>
           </table>
           <div class="empty" data-empty="resource" hidden>暂无数据</div>
         </div>
@@ -1391,6 +1515,46 @@
     </div>
   </div>
 
+  <!-- 编辑资源类型 -->
+  <div class="modal-mask" id="rtModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rtModalTitle" style="width:min(520px,100%)">
+      <div class="modal-h">
+        <span id="rtModalTitle">编辑资源类型</span>
+        <button type="button" class="icon-btn" id="rtModalClose" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-b">
+        <div class="rt-form">
+          <div class="rt-field">
+            <label for="rtNameInput">类型名称</label>
+            <input type="text" id="rtNameInput" maxlength="20" placeholder="请输入自定义名称" />
+          </div>
+          <div class="rt-field">
+            <label>系统内置标识 <span class="rt-sub">不可修改 / 不可删除</span></label>
+            <input type="text" id="rtKeyInput" readonly />
+          </div>
+          <div class="rt-field">
+            <label>文件格式 <span class="rt-sub">可多选</span></label>
+            <div class="rt-format-grid" id="rtFormatGrid"></div>
+          </div>
+          <div class="rt-field">
+            <label for="rtLimitInput">上传文件数量限制</label>
+            <input type="number" id="rtLimitInput" min="1" max="99" step="1" />
+          </div>
+          <div class="rt-enable-row">
+            <span>是否启用</span>
+            <button type="button" class="rt-switch" id="rtEnabledSwitch" aria-pressed="true" title="启用状态"></button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-f">
+        <button type="button" class="btn" id="rtModalCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="rtModalSave">保存</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" hidden></div>
 
 
@@ -1421,6 +1585,7 @@
           else p.setAttribute("hidden", "");
         });
         if (key === "personal") renderPersonalProgress();
+        if (key === "resource") renderResourceTypes();
       }
       tabs.forEach(function (t) {
         t.addEventListener("click", function () { switchTab(t.getAttribute("data-tab")); });
@@ -1472,6 +1637,147 @@
           filterTable(input.getAttribute("data-filter"), input.value);
         });
       });
+
+      /* —— 资源类型管理：系统内置，不可新增/删除 —— */
+      var RT_ALL_FORMATS = [
+        "doc", "docx", "ppt", "pptx", "pdf", "xls", "xlsx",
+        "jpg", "png", "gif", "mp3", "mp4", "mov", "zip"
+      ];
+      var resourceTypes = [
+        { id: "lesson", key: "教案", name: "教案", formats: ["doc", "docx", "pdf"], limit: 5, enabled: true },
+        { id: "slides", key: "课件", name: "课件", formats: ["ppt", "pptx", "pdf"], limit: 5, enabled: true },
+        { id: "exercise", key: "习题", name: "习题", formats: ["doc", "docx", "pdf", "jpg", "png"], limit: 10, enabled: true },
+        { id: "quiz", key: "测试", name: "测试", formats: ["doc", "docx", "pdf", "xls", "xlsx"], limit: 5, enabled: true },
+        { id: "micro", key: "微课视频", name: "微课视频", formats: ["mp4", "mov"], limit: 3, enabled: true },
+        { id: "material", key: "素材", name: "素材", formats: ["jpg", "png", "gif", "mp3", "zip"], limit: 20, enabled: true },
+        { id: "other", key: "其他", name: "其他", formats: ["doc", "docx", "ppt", "pptx", "pdf", "jpg", "png", "mp4", "zip"], limit: 10, enabled: true }
+      ];
+      var rtEditId = null;
+      var rtModal = document.getElementById("rtModal");
+      var rtBody = document.getElementById("rtBody");
+      var rtNameInput = document.getElementById("rtNameInput");
+      var rtKeyInput = document.getElementById("rtKeyInput");
+      var rtLimitInput = document.getElementById("rtLimitInput");
+      var rtEnabledSwitch = document.getElementById("rtEnabledSwitch");
+      var rtFormatGrid = document.getElementById("rtFormatGrid");
+      var rtEmpty = document.querySelector('[data-empty="resource"]');
+
+      function rtFind(id) {
+        return resourceTypes.find(function (x) { return x.id === id; }) || null;
+      }
+
+      function renderResourceTypes() {
+        if (!rtBody) return;
+        var q = ((document.getElementById("rtSearch") || {}).value || "").trim().toLowerCase();
+        rtBody.innerHTML = "";
+        var visible = 0;
+        resourceTypes.forEach(function (item) {
+          var hit = !q || item.name.toLowerCase().indexOf(q) !== -1 || item.key.toLowerCase().indexOf(q) !== -1;
+          if (!hit) return;
+          visible++;
+          var tr = document.createElement("tr");
+          tr.setAttribute("data-name", item.name + " " + item.key);
+          var nameClass = item.enabled ? "" : " class=\"rt-off-name\"";
+          var chips = (item.formats || []).map(function (f) {
+            return '<span class="rt-chip">.' + f + "</span>";
+          }).join("");
+          tr.innerHTML =
+            "<td>" + visible + "</td>" +
+            "<td" + nameClass + ">" + ppEscape(item.name) +
+              (item.name !== item.key ? '<span class="rt-builtin">' + ppEscape(item.key) + "</span>" : "") +
+            "</td>" +
+            '<td><div class="rt-formats">' + (chips || "—") + "</div></td>" +
+            "<td>" + item.limit + " 个</td>" +
+            '<td><button type="button" class="rt-switch' + (item.enabled ? " is-on" : "") +
+              '" data-rt-toggle="' + item.id + '" aria-pressed="' + (item.enabled ? "true" : "false") +
+              '" title="' + (item.enabled ? "已启用" : "已停用") + '"></button></td>' +
+            '<td class="ops"><button type="button" data-rt-edit="' + item.id + '">编辑</button></td>';
+          rtBody.appendChild(tr);
+        });
+        if (rtEmpty) rtEmpty.hidden = visible > 0;
+      }
+
+      function rtBuildFormatGrid(selected) {
+        if (!rtFormatGrid) return;
+        var set = {};
+        (selected || []).forEach(function (f) { set[f] = true; });
+        rtFormatGrid.innerHTML = RT_ALL_FORMATS.map(function (f) {
+          return '<label><input type="checkbox" value="' + f + '"' + (set[f] ? " checked" : "") + " /> ." + f + "</label>";
+        }).join("");
+      }
+
+      function openRtModal(id) {
+        var item = rtFind(id);
+        if (!item || !rtModal) return;
+        rtEditId = id;
+        if (rtNameInput) rtNameInput.value = item.name;
+        if (rtKeyInput) rtKeyInput.value = item.key;
+        if (rtLimitInput) rtLimitInput.value = String(item.limit);
+        if (rtEnabledSwitch) {
+          rtEnabledSwitch.classList.toggle("is-on", !!item.enabled);
+          rtEnabledSwitch.setAttribute("aria-pressed", item.enabled ? "true" : "false");
+        }
+        rtBuildFormatGrid(item.formats);
+        rtModal.hidden = false;
+      }
+
+      function closeRtModal() {
+        if (rtModal) rtModal.hidden = true;
+        rtEditId = null;
+      }
+
+      function saveRtModal() {
+        var item = rtFind(rtEditId);
+        if (!item) return;
+        var name = (rtNameInput && rtNameInput.value || "").trim();
+        if (!name) {
+          toast("请填写类型名称");
+          if (rtNameInput) rtNameInput.focus();
+          return;
+        }
+        var limit = parseInt(rtLimitInput && rtLimitInput.value, 10);
+        if (isNaN(limit) || limit < 1 || limit > 99) {
+          toast("上传数量限制请填写 1–99");
+          if (rtLimitInput) rtLimitInput.focus();
+          return;
+        }
+        var formats = [];
+        if (rtFormatGrid) {
+          [].slice.call(rtFormatGrid.querySelectorAll('input[type="checkbox"]:checked')).forEach(function (el) {
+            formats.push(el.value);
+          });
+        }
+        if (!formats.length) {
+          toast("请至少选择一种文件格式");
+          return;
+        }
+        item.name = name;
+        item.limit = limit;
+        item.formats = formats;
+        item.enabled = !!(rtEnabledSwitch && rtEnabledSwitch.classList.contains("is-on"));
+        closeRtModal();
+        renderResourceTypes();
+        toast("资源类型已保存");
+      }
+
+      if (rtEnabledSwitch) {
+        rtEnabledSwitch.addEventListener("click", function () {
+          var on = !rtEnabledSwitch.classList.contains("is-on");
+          rtEnabledSwitch.classList.toggle("is-on", on);
+          rtEnabledSwitch.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+      }
+      var rtModalClose = document.getElementById("rtModalClose");
+      var rtModalCancel = document.getElementById("rtModalCancel");
+      var rtModalSave = document.getElementById("rtModalSave");
+      if (rtModalClose) rtModalClose.addEventListener("click", closeRtModal);
+      if (rtModalCancel) rtModalCancel.addEventListener("click", closeRtModal);
+      if (rtModalSave) rtModalSave.addEventListener("click", saveRtModal);
+      if (rtModal) {
+        rtModal.addEventListener("click", function (e) {
+          if (e.target === rtModal) closeRtModal();
+        });
+      }
 
       /* —— 个备进度跟进：左树对齐「我的备课·方案A」，右表为组内教师进度 —— */
       var SCHEME_A = [
@@ -2398,12 +2704,27 @@
           return;
         }
 
+        var rtToggle = e.target.closest("[data-rt-toggle]");
+        if (rtToggle) {
+          var toggleItem = rtFind(rtToggle.getAttribute("data-rt-toggle"));
+          if (toggleItem) {
+            toggleItem.enabled = !toggleItem.enabled;
+            renderResourceTypes();
+            toast(toggleItem.enabled ? ("已启用「" + toggleItem.name + "」") : ("已停用「" + toggleItem.name + "」"));
+          }
+          return;
+        }
+        var rtEdit = e.target.closest("[data-rt-edit]");
+        if (rtEdit) {
+          openRtModal(rtEdit.getAttribute("data-rt-edit"));
+          return;
+        }
+
         var a = e.target.closest("[data-action]");
         if (a && a.getAttribute("data-action") !== "add-scheme") {
           var map = {
             "export-personal": "已触发导出进度",
-            "add-collective": "打开新建集备活动",
-            "add-resource": "打开新增资源类型"
+            "add-collective": "打开新建集备活动"
           };
           toast(map[a.getAttribute("data-action")] || "已操作");
           return;
