@@ -2180,7 +2180,7 @@
           var style = pdoc.createElement("style");
           style.id = "beike-mine-overlay-style";
           style.textContent = css +
-            "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}";
+            "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;width:100%;height:100%;pointer-events:none;}";
           pdoc.head.appendChild(style);
         }
         overlayStyleReady = true;
@@ -2192,8 +2192,12 @@
           pdoc.head.appendChild(stack);
         }
         stack.textContent =
-          "#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}" +
-          "#beikeOverlayHost .b-prep-full{pointer-events:auto;position:relative;z-index:1;}" +
+          "#beikeOverlayHost{position:fixed;inset:0;z-index:240;width:100%;height:100%;pointer-events:none;}" +
+          /* 必须 absolute/fixed + inset 铺满宿主；relative 会按内容收缩，露出下方进度表 */
+          "#beikeOverlayHost .b-prep-full{pointer-events:auto;position:absolute;inset:0;z-index:1;width:100%;height:100%;display:none;flex-direction:column;background:#fff;}" +
+          "#beikeOverlayHost .b-prep-full.is-open{display:flex;}" +
+          "#beikeOverlayHost .b-prep-full-host{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}" +
+          "#beikeOverlayHost .b-prep-full-host .mine-prep-stage{flex:1 1 auto;min-height:0;height:100%;}" +
           "#beikeOverlayHost .dlg-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
           "#beikeOverlayHost .dlg-mask.is-open{display:grid !important;}" +
           "#beikeOverlayHost .drawer-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
@@ -2202,7 +2206,7 @@
           "#beikeOverlayHost .ai-mask{pointer-events:auto;z-index:60 !important;}" +
           "#beikeOverlayHost .ai-mask.is-open{display:flex !important;}" +
           "#beikeOverlayHost .add-menu,#beikeOverlayHost .add-submenu{z-index:40 !important;}" +
-          "#mineSchemeFloat{position:fixed;z-index:320;cursor:grab;touch-action:none;user-select:none;}" +
+          "#mineSchemeFloat{position:fixed;z-index:320;cursor:grab;touch-action:manipulation;user-select:none;}" +
           "#mineSchemeFloat.is-dragging{cursor:grabbing;}";
       }
 
