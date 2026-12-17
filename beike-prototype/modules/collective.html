@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../shared/tokens.css" />
   <link rel="stylesheet" href="../shared/module.css" />
   <style>
-    /* 集体备课 · 对齐备课管理 / 我的备课的层级（嵌在壳层 iframe 内） */
+    /* 集体备课 · 嵌在壳层 iframe 内；弹窗经 beikeOverlayHost 盖住一二级导航 */
     html, body.mod {
       height: 100%;
       overflow: hidden;
@@ -113,7 +113,7 @@
       display: block;
     }
 
-    /* L2：共 x 个活动在前 + 角色筛选；无底部分隔线 */
+    /* L2：共 x 个活动在前 + 角色筛选 */
     .col-list-toolbar {
       flex: 0 0 auto;
       display: flex;
@@ -162,44 +162,408 @@
       font-weight: 600;
     }
 
-    /* L4 内容列表 */
+    /* L3 活动列表 */
     .col-list {
       flex: 1;
       min-height: 0;
       overflow: auto;
-      padding: 16px 24px 28px;
+      padding: 4px 24px 28px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       background: #fff;
     }
 
+    .col-empty {
+      flex: 1;
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      color: var(--gz-ink-3);
+      font-size: 14px;
+      text-align: center;
+      border: 1px dashed var(--gz-line);
+      border-radius: var(--gz-radius);
+      background: #fafcfe;
+      padding: 40px 24px;
+    }
+
+    .col-empty strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--gz-ink-2);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
     .col-card {
-      display: flex;
-      align-items: center;
-      min-height: 88px;
-      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px 20px;
+      width: 100%;
+      padding: 16px 18px;
       border: 1px solid var(--gz-line);
       border-radius: var(--gz-radius);
-      background: var(--gz-surface-muted);
-      color: var(--gz-ink-2);
-      font-size: 14px;
-      font-weight: 500;
+      background: #fff;
       text-align: left;
-      width: 100%;
       box-shadow: none;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
     }
 
     .col-card:hover {
       border-color: var(--gz-blue-mid);
-      background: #f3f8ff;
+      background: #f7fbff;
+    }
+
+    .col-card-main { min-width: 0; }
+
+    .col-card-title-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .col-card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      color: var(--gz-ink);
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+    }
+
+    .col-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+      color: var(--gz-ink-2);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .col-card-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .col-card-meta b {
+      font-weight: 500;
+      color: var(--gz-ink-3);
+    }
+
+    .col-card-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .col-badge {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .col-badge.is-doing {
+      color: var(--gz-blue);
+      background: var(--gz-blue-soft);
+    }
+
+    .col-badge.is-todo {
+      color: var(--gz-warn);
+      background: var(--gz-warn-soft);
+    }
+
+    .col-badge.is-done {
+      color: var(--gz-ink-3);
+      background: #eef2f6;
+    }
+
+    .col-card-role {
+      font-size: 12px;
+      color: var(--gz-ink-3);
+    }
+
+    /* —— 发布弹窗 —— */
+    .dlg-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(28, 40, 52, 0.36);
+      display: none;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .dlg-mask.is-open { display: grid; }
+
+    .dlg {
+      width: min(760px, 100%);
+      max-height: min(860px, calc(100vh - 48px));
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid var(--gz-line);
+      box-shadow: 0 18px 48px rgba(28, 40, 52, 0.2);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .dlg-h {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--gz-line);
+      font-size: 16px;
+      font-weight: 700;
       color: var(--gz-ink);
     }
+
+    .dlg-b {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 18px 20px 8px;
+    }
+
+    .dlg-f {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 16px 16px;
+      border-top: 1px solid var(--gz-line);
+    }
+
+    .xbtn {
+      width: 30px;
+      height: 30px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--gz-ink-3);
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .xbtn:hover { background: var(--gz-surface-muted); color: var(--gz-ink); }
+    .xbtn svg { width: 16px; height: 16px; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 108px minmax(0, 1fr);
+      gap: 10px 12px;
+      align-items: start;
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      padding-top: 7px;
+      font-size: 13px;
+      color: var(--gz-ink);
+      line-height: 1.4;
+    }
+
+    .form-label .req {
+      color: #e34d59;
+      margin-right: 2px;
+    }
+
+    .form-field { min-width: 0; }
+
+    .form-control {
+      width: 100%;
+      height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--gz-line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--gz-ink);
+      font-size: 13px;
+    }
+
+    select.form-control {
+      padding-right: 28px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: linear-gradient(45deg, transparent 50%, #7a8796 50%),
+        linear-gradient(135deg, #7a8796 50%, transparent 50%);
+      background-position: calc(100% - 14px) calc(50% - 1px), calc(100% - 9px) calc(50% - 1px);
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    .form-control:focus {
+      outline: 2px solid var(--gz-blue-mid);
+      border-color: var(--gz-blue);
+    }
+
+    .theme-radios {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px 24px;
+      min-height: 34px;
+    }
+
+    .theme-radio {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--gz-ink);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .theme-radio input {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--gz-blue);
+    }
+
+    .theme-panel {
+      margin-top: 10px;
+      display: none;
+    }
+
+    .theme-panel.is-on { display: block; }
+
+    .theme-scheme-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+    }
+
+    .theme-scheme-row .form-control { flex: 1 1 260px; max-width: 420px; }
+
+    .theme-hours {
+      color: var(--gz-ink-2);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .date-range {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .date-range .form-control { width: 160px; flex: 0 0 auto; }
+
+    .date-sep { color: var(--gz-ink-3); }
+
+    .lead-name {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      font-size: 13px;
+      color: var(--gz-ink);
+      font-weight: 500;
+    }
+
+    .assist-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-bottom: 10px;
+    }
+
+    .link-btn {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--gz-blue);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .link-btn:hover { color: var(--gz-blue-hover); }
+
+    .link-btn.is-danger { color: #e34d59; }
+    .link-btn.is-danger:hover { color: #b42318; }
+
+    .assist-hint {
+      color: var(--gz-ink-3);
+      font-size: 12px;
+    }
+
+    .assist-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 6px;
+    }
+
+    .assist-table-wrap {
+      border: 1px solid var(--gz-line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--gz-line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td { border-bottom: 0; }
+
+    .data-table th {
+      background: #f2f5fa;
+      color: var(--gz-ink-2);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .data-table tbody tr:hover { background: #f8fbff; }
+
+    .chk {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--gz-blue);
+    }
+
+    .btn-ghost {
+      height: 32px;
+      padding: 0 16px;
+      border: 1px solid var(--gz-line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--gz-ink-2);
+      font-size: 13px;
+    }
+
+    .btn-ghost:hover { background: #f7f9fc; }
   </style>
 </head>
 <body class="mod">
   <div class="mod-page col-page">
-    <!-- L1：左筛选 + 右主操作（壳层已提供 ← 集体备课） -->
     <header class="col-page-head">
       <div class="col-filter-bar" role="search" aria-label="集备条件筛选">
         <label class="tiny" for="selTerm" hidden>学年学期</label>
@@ -211,7 +575,7 @@
 
         <label class="tiny" for="selGroup" hidden>备课组</label>
         <select class="col-select" id="selGroup" aria-label="备课组">
-          <option selected>全部备课组</option>
+          <option selected value="">全部备课组</option>
           <option>语文备课组</option>
           <option>数学备课组</option>
           <option>英语备课组</option>
@@ -230,9 +594,8 @@
       </div>
     </header>
 
-    <!-- L2：数量在前 + 角色筛选（无底线） -->
     <div class="col-list-toolbar">
-      <span class="col-count" id="colCount">共 4 个活动</span>
+      <span class="col-count" id="colCount">共 0 个活动</span>
       <div class="col-roles" role="radiogroup" aria-label="参与角色">
         <label class="col-role is-on">
           <input type="radio" name="colRole" value="all" checked />
@@ -249,12 +612,110 @@
       </div>
     </div>
 
-    <!-- L3：活动列表 -->
-    <div class="col-list" id="colList" aria-label="集备活动列表">
-      <button type="button" class="col-card" data-card="1">集备卡片1</button>
-      <button type="button" class="col-card" data-card="2">集备卡片2</button>
-      <button type="button" class="col-card" data-card="3">集备卡片3</button>
-      <button type="button" class="col-card" data-card="4">集备卡片4</button>
+    <div class="col-list" id="colList" aria-label="集备活动列表"></div>
+  </div>
+
+  <!-- 发布集备活动：挂到壳层 host 时蒙层盖住一二级导航 -->
+  <div class="dlg-mask" id="dlgPublish" aria-hidden="true">
+    <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgPublishTitle">
+      <div class="dlg-h">
+        <span id="dlgPublishTitle">发布集备活动</span>
+        <button type="button" class="xbtn" id="btnDlgClose" aria-label="关闭" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="dlg-b">
+        <div class="form-row">
+          <div class="form-label"><span class="req">*</span>选择备课组</div>
+          <div class="form-field">
+            <select class="form-control" id="fldGroup" aria-label="选择备课组">
+              <option value="">请选择</option>
+              <option>语文备课组</option>
+              <option>数学备课组</option>
+              <option>英语备课组</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label"><span class="req">*</span>活动主题</div>
+          <div class="form-field">
+            <div class="theme-radios" role="radiogroup" aria-label="活动主题来源">
+              <label class="theme-radio">
+                <input type="radio" name="themeMode" value="scheme" checked />
+                从备课方案选主题
+              </label>
+              <label class="theme-radio">
+                <input type="radio" name="themeMode" value="custom" />
+                自定义主题
+              </label>
+            </div>
+
+            <div class="theme-panel is-on" id="panelScheme" data-panel="scheme">
+              <div class="theme-scheme-row">
+                <select class="form-control" id="fldSchemeTheme" aria-label="备课方案主题">
+                  <option value="">请选择备课方案主题</option>
+                </select>
+                <span class="theme-hours" id="fldHours">课时: -</span>
+              </div>
+            </div>
+
+            <div class="theme-panel" id="panelCustom" data-panel="custom">
+              <input class="form-control" id="fldCustomTheme" type="text" placeholder="请输入主题名称" maxlength="60" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label"><span class="req">*</span>活动时间</div>
+          <div class="form-field">
+            <div class="date-range">
+              <input class="form-control" id="fldStart" type="date" aria-label="开始日期" />
+              <span class="date-sep">~</span>
+              <input class="form-control" id="fldEnd" type="date" aria-label="结束日期" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label"><span class="req">*</span>主备人</div>
+          <div class="form-field">
+            <span class="lead-name" id="fldLead">周宏宇</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label"><span class="req">*</span>协备人</div>
+          <div class="form-field">
+            <div class="assist-head">
+              <button type="button" class="link-btn" id="btnPickAssist">请选择</button>
+              <span class="assist-hint">组成员必参加，可继续添加组外人员一起集备</span>
+            </div>
+            <div class="assist-toolbar">
+              <button type="button" class="link-btn is-danger" id="btnBatchDelAssist">批量删除</button>
+            </div>
+            <div class="assist-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width:40px"><input class="chk" type="checkbox" id="chkAssistAll" aria-label="全选协备人" /></th>
+                    <th style="width:64px">序号</th>
+                    <th>教师</th>
+                    <th style="width:80px">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="assistBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn-ghost" id="btnDlgCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="btnDlgOk">确定</button>
+      </div>
     </div>
   </div>
 
@@ -262,8 +723,36 @@
 
   <script>
     (function () {
+      var ME = "周宏宇";
       var toastEl = document.getElementById("toast");
       var toastTimer = null;
+      var listEl = document.getElementById("colList");
+      var countEl = document.getElementById("colCount");
+      var activities = [];
+      var nextId = 1;
+      var assistMembers = [];
+
+      var SCHEMES = {
+        "语文备课组": [
+          { id: "yu-1", name: "第一单元 · 春", hours: 2 },
+          { id: "yu-2", name: "第二单元 · 亲情", hours: 3 },
+          { id: "yu-3", name: "第三单元 · 古诗词诵读", hours: 2 }
+        ],
+        "数学备课组": [
+          { id: "shu-1", name: "有理数及其运算", hours: 4 },
+          { id: "shu-2", name: "一元一次方程", hours: 3 }
+        ],
+        "英语备课组": [
+          { id: "en-1", name: "Unit 1 My school life", hours: 2 },
+          { id: "en-2", name: "Unit 2 Hobbies", hours: 2 }
+        ]
+      };
+
+      var GROUP_MEMBERS = {
+        "语文备课组": ["杜菲", "管云龙"],
+        "数学备课组": ["李明", "王芳"],
+        "英语备课组": ["陈晨", "赵雪"]
+      };
 
       function toast(msg) {
         toastEl.textContent = msg;
@@ -272,30 +761,427 @@
         toastTimer = setTimeout(function () { toastEl.hidden = true; }, 1800);
       }
 
+      function escapeHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function statusOf(item) {
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        var s = item.start ? new Date(item.start + "T00:00:00") : null;
+        var e = item.end ? new Date(item.end + "T00:00:00") : null;
+        if (s && today < s) return { key: "todo", label: "未开始" };
+        if (e && today > e) return { key: "done", label: "已结束" };
+        return { key: "doing", label: "进行中" };
+      }
+
+      function roleFilter() {
+        var el = document.querySelector('input[name="colRole"]:checked');
+        return el ? el.value : "all";
+      }
+
+      function filteredActivities() {
+        var role = roleFilter();
+        var group = document.getElementById("selGroup").value;
+        return activities.filter(function (a) {
+          if (group && a.group !== group) return false;
+          if (role === "lead") return a.lead === ME;
+          if (role === "assist") return a.assist.indexOf(ME) >= 0;
+          return true;
+        });
+      }
+
+      function renderList() {
+        var rows = filteredActivities();
+        countEl.textContent = "共 " + rows.length + " 个活动";
+        if (!rows.length) {
+          listEl.innerHTML =
+            '<div class="col-empty">' +
+            "<strong>暂无集备活动</strong>" +
+            "点击右上角「添加集备活动」发布后，将在此展示" +
+            "</div>";
+          return;
+        }
+        listEl.innerHTML = rows.map(function (a) {
+          var st = statusOf(a);
+          var myRole = a.lead === ME ? "我主备" : (a.assist.indexOf(ME) >= 0 ? "我协备" : "参与");
+          var assistText = a.assist.length ? a.assist.join("、") : "—";
+          return (
+            '<button type="button" class="col-card" data-id="' + a.id + '">' +
+              '<div class="col-card-main">' +
+                '<div class="col-card-title-row"><h3 class="col-card-title">' + escapeHtml(a.theme) + "</h3></div>" +
+                '<div class="col-card-meta">' +
+                  "<span><b>备课组</b>" + escapeHtml(a.group) + "</span>" +
+                  "<span><b>主备</b>" + escapeHtml(a.lead) + "</span>" +
+                  "<span><b>时间</b>" + escapeHtml(a.start || "—") + " ~ " + escapeHtml(a.end || "—") + "</span>" +
+                  "<span><b>协备</b>" + escapeHtml(assistText) + "</span>" +
+                  (a.hours != null ? "<span><b>课时</b>" + escapeHtml(String(a.hours)) + "</span>" : "") +
+                "</div>" +
+              "</div>" +
+              '<div class="col-card-side">' +
+                '<span class="col-badge is-' + st.key + '">' + st.label + "</span>" +
+                '<span class="col-card-role">' + myRole + "</span>" +
+              "</div>" +
+            "</button>"
+          );
+        }).join("");
+      }
+
+      /* —— 壳层全页蒙层（盖住工作台/画像 + 备课/任务） —— */
+      var overlayHome = null;
+      var overlayStyleReady = false;
+      var openOverlayCount = 0;
+
+      function canUseParentOverlay() {
+        try {
+          return !!(window.parent && window.parent !== window && window.parent.document && window.parent.document.body);
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function ensureOverlayStyles() {
+        if (!canUseParentOverlay() || overlayStyleReady) return;
+        var pdoc = window.parent.document;
+        if (pdoc.getElementById("beike-collective-overlay-style")) {
+          overlayStyleReady = true;
+          return;
+        }
+        var css = "";
+        Array.prototype.forEach.call(document.querySelectorAll("style"), function (node) {
+          css += node.textContent + "\n";
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"]'), function (link) {
+          try {
+            if (link.sheet) {
+              Array.prototype.forEach.call(link.sheet.cssRules || [], function (rule) {
+                css += rule.cssText + "\n";
+              });
+            }
+          } catch (err) {}
+        });
+        var style = pdoc.createElement("style");
+        style.id = "beike-collective-overlay-style";
+        style.textContent = css +
+          "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}" +
+          "#beikeOverlayHost .dlg-mask{pointer-events:auto;background:transparent;}";
+        pdoc.head.appendChild(style);
+        overlayStyleReady = true;
+      }
+
+      function getOverlayHost() {
+        if (!canUseParentOverlay()) return null;
+        ensureOverlayStyles();
+        var pdoc = window.parent.document;
+        var host = pdoc.getElementById("beikeOverlayHost");
+        if (!host) {
+          host = pdoc.createElement("div");
+          host.id = "beikeOverlayHost";
+          pdoc.body.appendChild(host);
+        }
+        return host;
+      }
+
+      function findEl(id) {
+        var el = document.getElementById(id);
+        if (el) return el;
+        if (canUseParentOverlay()) return window.parent.document.getElementById(id);
+        return null;
+      }
+
+      function mountOverlays(nodes) {
+        var host = getOverlayHost();
+        if (!host) return;
+        nodes.forEach(function (el) {
+          if (el && el.parentNode !== host) host.appendChild(el);
+        });
+        try { window.parent.postMessage({ type: "beike-veil-open" }, "*"); } catch (err) {}
+        openOverlayCount += 1;
+      }
+
+      function releaseOverlays(nodes) {
+        nodes.forEach(function (el) {
+          if (!el) return;
+          if (overlayHome && el.parentNode !== overlayHome) overlayHome.appendChild(el);
+        });
+        openOverlayCount = Math.max(0, openOverlayCount - 1);
+        if (openOverlayCount === 0) {
+          try { window.parent.postMessage({ type: "beike-veil-close" }, "*"); } catch (err) {}
+        }
+      }
+
+      function openDlg() {
+        var el = findEl("dlgPublish");
+        if (!el || el.classList.contains("is-open")) return;
+        if (!overlayHome) overlayHome = el.parentNode;
+        resetForm();
+        mountOverlays([el]);
+        el.classList.add("is-open");
+        el.setAttribute("aria-hidden", "false");
+      }
+
+      function closeDlg() {
+        var el = findEl("dlgPublish");
+        if (!el || !el.classList.contains("is-open")) return;
+        el.classList.remove("is-open");
+        el.setAttribute("aria-hidden", "true");
+        releaseOverlays([el]);
+      }
+
+      function dlgRoot() {
+        return findEl("dlgPublish") || document.getElementById("dlgPublish");
+      }
+
+      function themeMode() {
+        var root = dlgRoot();
+        var el = root && root.querySelector('input[name="themeMode"]:checked');
+        return el ? el.value : "scheme";
+      }
+
+      function syncThemePanels() {
+        var mode = themeMode();
+        var root = dlgRoot();
+        if (!root) return;
+        var scheme = root.querySelector("#panelScheme");
+        var custom = root.querySelector("#panelCustom");
+        if (scheme) scheme.classList.toggle("is-on", mode === "scheme");
+        if (custom) custom.classList.toggle("is-on", mode === "custom");
+      }
+
+      function fillSchemeOptions(group) {
+        var sel = findEl("fldSchemeTheme") || document.getElementById("fldSchemeTheme");
+        var hours = findEl("fldHours") || document.getElementById("fldHours");
+        if (!sel) return;
+        var list = SCHEMES[group] || [];
+        sel.innerHTML = '<option value="">请选择备课方案主题</option>' +
+          list.map(function (t) {
+            return '<option value="' + escapeHtml(t.id) + '" data-hours="' + t.hours + '">' +
+              escapeHtml(t.name) + "</option>";
+          }).join("");
+        if (hours) hours.textContent = "课时: -";
+      }
+
+      function renderAssistTable() {
+        var body = findEl("assistBody") || document.getElementById("assistBody");
+        var chkAll = findEl("chkAssistAll") || document.getElementById("chkAssistAll");
+        if (!body) return;
+        if (!assistMembers.length) {
+          body.innerHTML = '<tr><td colspan="4" style="color:#7a8796;text-align:center">暂无协备人，请先选择备课组或点击「请选择」</td></tr>';
+          if (chkAll) chkAll.checked = false;
+          return;
+        }
+        body.innerHTML = assistMembers.map(function (name, idx) {
+          return (
+            "<tr data-name=\"" + escapeHtml(name) + "\">" +
+              '<td><input class="chk assist-chk" type="checkbox" /></td>' +
+              "<td>" + (idx + 1) + "</td>" +
+              "<td>" + escapeHtml(name) + "</td>" +
+              '<td><button type="button" class="link-btn is-danger" data-del-assist="' + escapeHtml(name) + '">删除</button></td>' +
+            "</tr>"
+          );
+        }).join("");
+        if (chkAll) chkAll.checked = false;
+      }
+
+      function setAssistFromGroup(group) {
+        assistMembers = (GROUP_MEMBERS[group] || []).slice();
+        renderAssistTable();
+      }
+
+      function resetForm() {
+        var root = dlgRoot() || document;
+        var group = root.querySelector("#fldGroup");
+        var custom = root.querySelector("#fldCustomTheme");
+        var start = root.querySelector("#fldStart");
+        var end = root.querySelector("#fldEnd");
+        if (group) group.value = "";
+        if (custom) custom.value = "";
+        if (start) start.value = "";
+        if (end) end.value = "";
+        Array.prototype.forEach.call(root.querySelectorAll('input[name="themeMode"]'), function (r) {
+          r.checked = r.value === "scheme";
+        });
+        fillSchemeOptions("");
+        assistMembers = [];
+        renderAssistTable();
+        syncThemePanels();
+      }
+
+      function readForm() {
+        var groupEl = findEl("fldGroup") || document.getElementById("fldGroup");
+        var startEl = findEl("fldStart") || document.getElementById("fldStart");
+        var endEl = findEl("fldEnd") || document.getElementById("fldEnd");
+        var group = groupEl ? groupEl.value : "";
+        var mode = themeMode();
+        var theme = "";
+        var hours = null;
+        if (mode === "scheme") {
+          var sel = findEl("fldSchemeTheme") || document.getElementById("fldSchemeTheme");
+          if (sel && sel.value) {
+            var opt = sel.options[sel.selectedIndex];
+            theme = opt.textContent;
+            hours = opt.getAttribute("data-hours");
+            hours = hours != null && hours !== "" ? Number(hours) : null;
+          }
+        } else {
+          var custom = findEl("fldCustomTheme") || document.getElementById("fldCustomTheme");
+          theme = custom ? String(custom.value || "").trim() : "";
+        }
+        return {
+          group: group,
+          mode: mode,
+          theme: theme,
+          hours: hours,
+          start: startEl ? startEl.value : "",
+          end: endEl ? endEl.value : "",
+          lead: ME,
+          assist: assistMembers.slice()
+        };
+      }
+
+      function validate(form) {
+        if (!form.group) return "请选择备课组";
+        if (!form.theme) return form.mode === "scheme" ? "请选择备课方案主题" : "请输入主题名称";
+        if (!form.start || !form.end) return "请选择活动时间";
+        if (form.start > form.end) return "结束日期不能早于开始日期";
+        if (!form.assist.length) return "请至少添加一位协备人";
+        return "";
+      }
+
+      /* events — use document + parent delegation because dlg may move to parent */
       document.getElementById("btnExport").addEventListener("click", function () {
-        toast("批量导出（示意）");
-      });
-      document.getElementById("btnAdd").addEventListener("click", function () {
-        toast("添加集备活动（示意）");
+        toast(activities.length ? "批量导出（示意）" : "暂无可导出活动");
       });
       document.getElementById("btnMoreFilter").addEventListener("click", function () {
         toast("更多筛选（示意）");
       });
+      document.getElementById("selGroup").addEventListener("change", renderList);
 
       document.querySelectorAll('input[name="colRole"]').forEach(function (input) {
         input.addEventListener("change", function () {
           document.querySelectorAll(".col-role").forEach(function (label) {
             label.classList.toggle("is-on", label.querySelector("input").checked);
           });
-          toast("已切换筛选（示意）");
+          renderList();
         });
       });
 
-      document.getElementById("colList").addEventListener("click", function (e) {
-        var card = e.target.closest("[data-card]");
+      listEl.addEventListener("click", function (e) {
+        var card = e.target.closest(".col-card[data-id]");
         if (!card) return;
-        toast("打开" + card.textContent.trim() + "（示意）");
+        var item = activities.filter(function (a) { return String(a.id) === card.getAttribute("data-id"); })[0];
+        if (item) toast("打开「" + item.theme + "」（示意）");
       });
+
+      function bindDlgEvents(root) {
+        if (!root || root.__colBound) return;
+        root.__colBound = true;
+
+        root.addEventListener("click", function (e) {
+          var t = e.target;
+          if (t.id === "btnDlgClose" || t.id === "btnDlgCancel" || t.closest("#btnDlgClose")) {
+            closeDlg();
+            return;
+          }
+          if (t.id === "btnDlgOk") {
+            var form = readForm();
+            var err = validate(form);
+            if (err) { toast(err); return; }
+            activities.unshift({
+              id: nextId++,
+              group: form.group,
+              theme: form.theme,
+              hours: form.hours,
+              start: form.start,
+              end: form.end,
+              lead: form.lead,
+              assist: form.assist
+            });
+            closeDlg();
+            renderList();
+            toast("已发布集备活动");
+            return;
+          }
+          if (t.id === "btnPickAssist") {
+            var g = (findEl("fldGroup") || {}).value;
+            if (!g) { toast("请先选择备课组"); return; }
+            var pool = (GROUP_MEMBERS[g] || []).concat(["外请教师甲", "外请教师乙"]);
+            var pick = pool.filter(function (n) { return assistMembers.indexOf(n) < 0; })[0];
+            if (!pick) { toast("暂无可添加人员（示意）"); return; }
+            assistMembers.push(pick);
+            renderAssistTable();
+            return;
+          }
+          if (t.id === "btnBatchDelAssist") {
+            var body = findEl("assistBody");
+            if (!body) return;
+            var kept = [];
+            Array.prototype.forEach.call(body.querySelectorAll("tr[data-name]"), function (tr) {
+              var chk = tr.querySelector(".assist-chk");
+              if (!(chk && chk.checked)) kept.push(tr.getAttribute("data-name"));
+            });
+            if (kept.length === assistMembers.length) {
+              toast("请先勾选要删除的协备人");
+              return;
+            }
+            assistMembers = kept;
+            renderAssistTable();
+            return;
+          }
+          var del = t.getAttribute && t.getAttribute("data-del-assist");
+          if (del) {
+            assistMembers = assistMembers.filter(function (n) { return n !== del; });
+            renderAssistTable();
+          }
+        });
+
+        root.addEventListener("change", function (e) {
+          var t = e.target;
+          if (t.name === "themeMode") {
+            syncThemePanels();
+            return;
+          }
+          if (t.id === "fldGroup") {
+            fillSchemeOptions(t.value);
+            setAssistFromGroup(t.value);
+            return;
+          }
+          if (t.id === "fldSchemeTheme") {
+            var hours = findEl("fldHours");
+            var opt = t.options[t.selectedIndex];
+            var h = opt && opt.getAttribute("data-hours");
+            if (hours) hours.textContent = "课时: " + (h != null && h !== "" ? h : "-");
+            return;
+          }
+          if (t.id === "chkAssistAll") {
+            var body = findEl("assistBody");
+            if (!body) return;
+            Array.prototype.forEach.call(body.querySelectorAll(".assist-chk"), function (c) {
+              c.checked = t.checked;
+            });
+          }
+        });
+
+        /* click mask backdrop to close */
+        if (root.id === "dlgPublish") {
+          root.addEventListener("click", function (e) {
+            if (e.target === root) closeDlg();
+          });
+        }
+      }
+
+      bindDlgEvents(document.getElementById("dlgPublish"));
+
+      document.getElementById("btnAdd").addEventListener("click", function () {
+        openDlg();
+        bindDlgEvents(findEl("dlgPublish"));
+      });
+
+      renderList();
     })();
   </script>
 </body>
