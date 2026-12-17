@@ -403,6 +403,52 @@ a { color: var(--gz-blue); text-decoration: none; }
       background: #fff;
     }
 
+    /* 壳层方案 A/B：不依赖 iframe 挂载，始终可点 */
+    .mine-scheme-float {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 320;
+      display: none;
+      align-items: center;
+      gap: 0;
+      padding: 3px;
+      border: 1px solid #dbe3ec;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 6px 18px rgba(28, 40, 52, 0.14);
+      pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      touch-action: manipulation;
+    }
+    .mine-scheme-float.is-visible { display: inline-flex; }
+    .mine-scheme-float.is-dragging {
+      cursor: grabbing;
+      box-shadow: 0 10px 28px rgba(28, 40, 52, 0.22);
+    }
+    .mine-scheme-float .mine-scheme-tab {
+      height: 28px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #4d5b6b;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mine-scheme-float .mine-scheme-tab:hover {
+      color: #1c2834;
+      background: #f5f8fb;
+    }
+    .mine-scheme-float .mine-scheme-tab.is-on {
+      background: #e8f1fd;
+      color: #1f6feb;
+      font-weight: 650;
+    }
+
     /* 弹窗/抽屉蒙层：盖住顶栏 + 一二级侧栏 */
     .gz-page-veil {
       position: fixed;

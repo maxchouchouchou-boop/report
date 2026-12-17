@@ -2180,7 +2180,7 @@
           var style = pdoc.createElement("style");
           style.id = "beike-mine-overlay-style";
           style.textContent = css +
-            "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}";
+            "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;width:100%;height:100%;pointer-events:none;}";
           pdoc.head.appendChild(style);
         }
         overlayStyleReady = true;
@@ -2192,8 +2192,12 @@
           pdoc.head.appendChild(stack);
         }
         stack.textContent =
-          "#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}" +
-          "#beikeOverlayHost .b-prep-full{pointer-events:auto;position:relative;z-index:1;}" +
+          "#beikeOverlayHost{position:fixed;inset:0;z-index:240;width:100%;height:100%;pointer-events:none;}" +
+          /* 必须 absolute/fixed + inset 铺满宿主；relative 会按内容收缩，露出下方进度表 */
+          "#beikeOverlayHost .b-prep-full{pointer-events:auto;position:absolute;inset:0;z-index:1;width:100%;height:100%;display:none;flex-direction:column;background:#fff;}" +
+          "#beikeOverlayHost .b-prep-full.is-open{display:flex;}" +
+          "#beikeOverlayHost .b-prep-full-host{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}" +
+          "#beikeOverlayHost .b-prep-full-host .mine-prep-stage{flex:1 1 auto;min-height:0;height:100%;}" +
           "#beikeOverlayHost .dlg-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
           "#beikeOverlayHost .dlg-mask.is-open{display:grid !important;}" +
           "#beikeOverlayHost .drawer-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
@@ -2202,7 +2206,7 @@
           "#beikeOverlayHost .ai-mask{pointer-events:auto;z-index:60 !important;}" +
           "#beikeOverlayHost .ai-mask.is-open{display:flex !important;}" +
           "#beikeOverlayHost .add-menu,#beikeOverlayHost .add-submenu{z-index:40 !important;}" +
-          "#mineSchemeFloat{position:fixed;z-index:320;cursor:grab;touch-action:none;user-select:none;}" +
+          "#mineSchemeFloat{position:fixed;z-index:320;cursor:grab;touch-action:manipulation;user-select:none;}" +
           "#mineSchemeFloat.is-dragging{cursor:grabbing;}";
       }
 
@@ -2491,8 +2495,10 @@
 
       function mountSchemeFloatToShell() {
         var local = document.getElementById("mineSchemeFloat");
+        try { window.__mineSetScheme = setScheme; } catch (err0) {}
         if (!canUseParentOverlay()) {
           if (local) {
+            local.hidden = false;
             enableSchemeFloatDrag(local);
             wireSchemeTabs(local);
           }
@@ -2501,12 +2507,23 @@
         ensureOverlayStyles();
         var pdoc = window.parent.document;
         if (local) local.hidden = true;
-        var old = pdoc.getElementById("mineSchemeFloat");
-        if (old && old.parentNode) old.parentNode.removeChild(old);
+        try { window.parent.__mineSetScheme = setScheme; } catch (err) {}
+
+        /* 壳层已内置悬浮钮：只对接，不再重建，避免把壳层监听拆掉 */
+        var hostBar = pdoc.getElementById("mineSchemeFloat");
+        if (hostBar && hostBar.getAttribute("data-host-owned") === "1") {
+          hostBar.hidden = false;
+          hostBar.classList.add("is-visible");
+          hostBar.setAttribute("aria-hidden", "false");
+          syncSchemeTabUi(document.getElementById("minePage") && document.getElementById("minePage").getAttribute("data-scheme") === "b" ? "b" : "a");
+          return;
+        }
+
+        if (hostBar && hostBar.parentNode) hostBar.parentNode.removeChild(hostBar);
 
         var bar = pdoc.createElement("div");
         bar.id = "mineSchemeFloat";
-        bar.className = "mine-scheme-float";
+        bar.className = "mine-scheme-float is-visible";
         bar.setAttribute("role", "tablist");
         bar.setAttribute("aria-label", "方案 A / 方案 B");
         bar.innerHTML =
@@ -2536,7 +2553,6 @@
         });
         pdoc.body.appendChild(bar);
         enableSchemeFloatDrag(bar);
-        try { window.parent.__mineSetScheme = setScheme; } catch (err) {}
       }
 
       function fillCollective() {
@@ -2675,22 +2691,29 @@
           paneA.hidden = !isA;
           paneB.hidden = isA;
           syncSchemeTabUi(isA ? "a" : "b");
-          /* 同步父页按钮内联高亮 */
+          /* 同步父页按钮高亮（含壳层 data-host-owned） */
           try {
             if (canUseParentOverlay()) {
               Array.prototype.forEach.call(
                 window.parent.document.querySelectorAll("#mineSchemeFloat .mine-scheme-tab"),
                 function (tab) {
                   var on = tab.getAttribute("data-scheme") === (isA ? "a" : "b");
-                  tab.style.background = on ? "#e8f1fd" : "transparent";
-                  tab.style.color = on ? "#1f6feb" : "#4d5b6b";
-                  tab.style.fontWeight = on ? "650" : "500";
+                  tab.classList.toggle("is-on", on);
+                  tab.setAttribute("aria-selected", on ? "true" : "false");
+                  if (tab.style && tab.getAttribute("style")) {
+                    tab.style.background = on ? "#e8f1fd" : "transparent";
+                    tab.style.color = on ? "#1f6feb" : "#4d5b6b";
+                    tab.style.fontWeight = on ? "650" : "500";
+                  }
                 }
               );
             }
           } catch (err2) {}
           if (!isA) renderBHomeTable();
           else restorePrepWorkbench();
+          try {
+            window.parent.postMessage({ type: "beike-scheme-changed", scheme: isA ? "a" : "b" }, "*");
+          } catch (err3) {}
         } catch (err) {
           try { toast("切换方案失败：" + (err && err.message ? err.message : "未知错误")); } catch (e2) {}
         }
@@ -2954,6 +2977,12 @@
           panelLesson.hidden = mode !== "lesson";
           panelUnit.hidden = mode !== "unit";
         });
+      });
+
+      window.addEventListener("message", function (e) {
+        var data = e && e.data;
+        if (!data || data.type !== "beike-set-scheme") return;
+        setScheme(data.scheme === "b" ? "b" : "a");
       });
 
       mountAddActions();
