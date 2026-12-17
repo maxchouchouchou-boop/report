@@ -812,7 +812,7 @@
     .xbtn:hover { background: var(--gz-surface-muted); color: var(--gz-ink); }
     .xbtn svg { width: 16px; height: 16px; }
 
-    .dlg-sub { margin: 0 0 12px; color: var(--gz-blue); font-size: 13px; font-weight: 600; }
+    .dlg-sub { margin: 0 0 12px; color: var(--gz-ink-2); font-size: 13px; font-weight: 500; }
     .search-row {
       display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
     }
@@ -871,8 +871,24 @@
       flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
       padding: 14px 16px; border-bottom: 1px solid var(--gz-line); font-weight: 700; font-size: 16px;
     }
+    .drawer-title {
+      display: inline-flex; align-items: baseline; gap: 10px;
+    }
+    .drawer-pct {
+      font-size: 14px; font-weight: 650; color: var(--gz-blue);
+    }
     .drawer-tools { display: flex; align-items: center; gap: 8px; }
+    .drawer-tools .btn {
+      height: 30px; padding: 0 12px; font-size: 13px; font-weight: 600;
+    }
     .drawer-b { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px 20px; }
+    .progress-branch td {
+      background: #f7f9fc; color: var(--gz-ink-2); font-weight: 650; font-size: 12px;
+    }
+    .progress-leaf-name { display: inline-block; }
+    .progress-indent-1 { padding-left: 18px !important; }
+    .progress-indent-2 { padding-left: 32px !important; }
+    .progress-indent-3 { padding-left: 46px !important; }
 
     /* 选择我的资源 filters */
     .filter-block { margin-bottom: 10px; }
@@ -1147,7 +1163,7 @@
   <div class="drawer-mask" id="progressMask"></div>
   <aside class="drawer" id="progressDrawer" aria-label="备课进度明细">
     <div class="drawer-h">
-      <span>备课进度</span>
+      <span class="drawer-title">备课进度<span class="drawer-pct" id="drawerPct">0%</span></span>
       <div class="drawer-tools">
         <button type="button" class="btn btn-primary" id="btnBatchExportProgress">批量导出</button>
         <button type="button" class="xbtn" id="progressClose" aria-label="关闭">
@@ -1343,23 +1359,34 @@
             <label><span class="req">*</span>课型</label><select><option>请选择</option><option>新授课</option><option>复习课</option><option>讲评课</option></select>
           </div>
           <div class="sec-title">课堂信息</div>
-          <div style="margin-bottom:10px">
-            <div><button type="button" class="btn-ghost">⬆ 上传附件</button><span class="upload-hint">（支持word、ppt、pdf、图片等格式；另word、ppt等格式支持评课教师在线教案批注）</span></div>
-            <div class="attach-list">
-              <div><span class="mini-ico file-ico doc" style="width:20px;height:24px;font-size:8px">DOC</span>《邓稼先》教案.docx <span class="ok-dot">✓</span></div>
-              <div><span class="mini-ico file-ico ppt" style="width:20px;height:24px;font-size:8px">PPT</span>《邓稼先》课件.pptx <span class="ok-dot">✓</span></div>
+          <div class="form-grid" style="align-items:start;margin-bottom:12px">
+            <label>课堂资源</label>
+            <div>
+              <div><button type="button" class="btn-ghost">⬆ 上传附件</button><span class="upload-hint">（支持word、ppt、pdf、图片等格式；另word、ppt等格式支持评课教师在线教案批注）</span></div>
+              <div class="attach-list">
+                <div><span class="mini-ico file-ico doc" style="width:20px;height:24px;font-size:8px">DOC</span>七年级语文下册第一单元《邓稼先》教案新人教部… <span class="ok-dot">✓</span></div>
+                <div><span class="mini-ico file-ico doc" style="width:20px;height:24px;font-size:8px">DOC</span>七年级语文下册第一单元《邓稼先》教案.doc <span class="ok-dot">✓</span></div>
+                <div><span class="mini-ico file-ico doc" style="width:20px;height:24px;font-size:8px">DOC</span>邓稼先练习题.doc <span class="ok-dot">✓</span></div>
+                <div><span class="mini-ico file-ico ppt" style="width:20px;height:24px;font-size:8px">PPT</span>七年级语文下册1.邓稼先-杨振宁.ppt <span class="ok-dot">✓</span></div>
+              </div>
+            </div>
+            <label>课堂视频</label>
+            <div><button type="button" class="btn-ghost">⬆ 上传附件</button></div>
+          </div>
+          <div class="sec-title">评课教师</div>
+          <div class="form-grid" style="align-items:start">
+            <label>邀请</label>
+            <div>
+              <div class="invite-links">
+                <button type="button">教研组长</button>
+                <button type="button">备课组长</button>
+                <button type="button">备课组所有教师</button>
+                <button type="button">全校教师中邀请</button>
+                <span style="margin-left:auto;color:var(--gz-ink-3);font-size:13px">已选0人</span>
+              </div>
+              <div class="invite-box"></div>
             </div>
           </div>
-          <div><button type="button" class="btn-ghost">⬆ 上传附件</button><span class="upload-hint">课堂视频</span></div>
-          <div class="sec-title">评课教师</div>
-          <div class="invite-links">
-            <button type="button">教研组长</button>
-            <button type="button">备课组长</button>
-            <button type="button">备课组所有教师</button>
-            <button type="button">全校教师中邀请</button>
-            <span style="margin-left:auto;color:var(--gz-ink-3);font-size:13px">已选0人</span>
-          </div>
-          <div class="invite-box"></div>
         </div>
         <div id="inviteRecords" hidden>
           <table class="data-table">
@@ -1400,7 +1427,7 @@
       <div class="dlg-b">
         <div class="export-meta">
           <span class="tag-done">已完成</span>
-          <span>1 邓稼先/杨振宁 | 第1课时 | 备课日期：2022-09-01 ～ 2022-09-02 | 第一单元/阅读/1 邓稼先/杨振宁</span>
+          <span>1 邓稼先/杨振宁 | 2课时 | 第一单元/阅读/1 邓稼先/杨振宁</span>
         </div>
         <table class="data-table">
           <thead>
@@ -1559,8 +1586,11 @@
         var leaves = walkLeaves(SCHEME, []);
         var done = leaves.filter(function (l) { return l.status === "done"; }).length;
         var pct = leaves.length ? Math.round((done / leaves.length) * 100) : 0;
-        progressPct.textContent = pct + "%";
+        var text = pct + "%";
+        progressPct.textContent = text;
         progressBar.style.width = pct + "%";
+        var drawerPct = (typeof findEl === "function" ? findEl("drawerPct") : null) || document.getElementById("drawerPct");
+        if (drawerPct) drawerPct.textContent = text;
       }
 
       function syncEmptyTitle() {
@@ -1710,34 +1740,157 @@
         aiMask.setAttribute("aria-hidden", "true");
       }
 
-      function openDlg(id) {
+      var overlayHome = null;
+      var overlayStyleReady = false;
+      var openOverlayCount = 0;
+
+      function canUseParentOverlay() {
+        try {
+          return !!(window.parent && window.parent !== window && window.parent.document && window.parent.document.body);
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function ensureOverlayStyles() {
+        if (!canUseParentOverlay() || overlayStyleReady) return;
+        var pdoc = window.parent.document;
+        if (pdoc.getElementById("beike-mine-overlay-style")) {
+          overlayStyleReady = true;
+          return;
+        }
+        var css = "";
+        Array.prototype.forEach.call(document.querySelectorAll("style"), function (node) {
+          css += node.textContent + "\n";
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"]'), function (link) {
+          try {
+            if (link.sheet) {
+              Array.prototype.forEach.call(link.sheet.cssRules || [], function (rule) {
+                css += rule.cssText + "\n";
+              });
+            }
+          } catch (err) {}
+        });
+        var style = pdoc.createElement("style");
+        style.id = "beike-mine-overlay-style";
+        style.textContent = css +
+          "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}" +
+          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask,#beikeOverlayHost .drawer{pointer-events:auto;}" +
+          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask{background:transparent;}";
+        pdoc.head.appendChild(style);
+        overlayStyleReady = true;
+      }
+
+      function getOverlayHost() {
+        if (!canUseParentOverlay()) return null;
+        ensureOverlayStyles();
+        var pdoc = window.parent.document;
+        var host = pdoc.getElementById("beikeOverlayHost");
+        if (!host) {
+          host = pdoc.createElement("div");
+          host.id = "beikeOverlayHost";
+          pdoc.body.appendChild(host);
+        }
+        return host;
+      }
+
+      function findEl(id) {
         var el = document.getElementById(id);
+        if (el) return el;
+        if (canUseParentOverlay()) return window.parent.document.getElementById(id);
+        return null;
+      }
+
+      function mountOverlays(nodes) {
+        var host = getOverlayHost();
+        if (!host) return;
+        nodes.forEach(function (el) {
+          if (el && el.parentNode !== host) host.appendChild(el);
+        });
+        try { window.parent.postMessage({ type: "beike-veil-open" }, "*"); } catch (err) {}
+        openOverlayCount += 1;
+      }
+
+      function releaseOverlays(nodes) {
+        nodes.forEach(function (el) {
+          if (!el) return;
+          if (overlayHome && el.parentNode !== overlayHome) overlayHome.appendChild(el);
+        });
+        openOverlayCount = Math.max(0, openOverlayCount - 1);
+        if (openOverlayCount === 0) {
+          try { window.parent.postMessage({ type: "beike-veil-close" }, "*"); } catch (err) {}
+        }
+      }
+
+      function openDlg(id) {
+        var el = findEl(id);
+        if (!el) return;
+        if (el.classList.contains("is-open")) return;
+        if (!overlayHome) overlayHome = el.parentNode;
+        mountOverlays([el]);
         el.classList.add("is-open");
         el.setAttribute("aria-hidden", "false");
       }
       function closeDlg(id) {
-        var el = document.getElementById(id);
+        var el = findEl(id);
+        if (!el || !el.classList.contains("is-open")) return;
         el.classList.remove("is-open");
         el.setAttribute("aria-hidden", "true");
+        releaseOverlays([el]);
       }
 
       function openProgressDrawer() {
+        var mask = findEl("progressMask");
+        var drawer = findEl("progressDrawer");
+        if (!drawer) return;
+        if (drawer.classList.contains("is-open")) return;
         renderProgressTable();
-        document.getElementById("progressMask").classList.add("is-open");
-        document.getElementById("progressDrawer").classList.add("is-open");
+        syncProgress();
+        if (!overlayHome && mask) overlayHome = mask.parentNode;
+        mountOverlays([mask, drawer]);
+        if (mask) mask.classList.add("is-open");
+        drawer.classList.add("is-open");
       }
       function closeProgressDrawer() {
-        document.getElementById("progressMask").classList.remove("is-open");
-        document.getElementById("progressDrawer").classList.remove("is-open");
+        var mask = findEl("progressMask");
+        var drawer = findEl("progressDrawer");
+        if (!drawer || !drawer.classList.contains("is-open")) return;
+        if (mask) mask.classList.remove("is-open");
+        drawer.classList.remove("is-open");
+        releaseOverlays([mask, drawer]);
       }
 
       function renderProgressTable() {
-        var leaves = walkLeaves(SCHEME, []);
-        var tb = document.getElementById("progressTbody");
-        tb.innerHTML = leaves.map(function (leaf) {
-          var st = leaf.status === "done" ? '<span class="st st-ok">已备</span>' : '<span class="st st-todo">未备</span>';
-          return '<tr><td><input type="checkbox" class="chk progress-row-chk" /></td><td>' + escapeHtml(leaf.name) + '</td><td>' + (Number(leaf.hours) || 1) + '</td><td>' + st + '</td><td><button type="button" class="btn-ghost" data-export-leaf="' + leaf.id + '">导出</button></td></tr>';
-        }).join("");
+        var tb = findEl("progressTbody") || document.getElementById("progressTbody");
+        var rows = [];
+        function walk(nodes, depth) {
+          (nodes || []).forEach(function (node) {
+            if (isLeaf(node)) {
+              var st = node.status === "done" ? '<span class="st st-ok">已备</span>' : '<span class="st st-todo">未备</span>';
+              var indent = "progress-indent-" + Math.min(depth, 3);
+              rows.push(
+                '<tr class="progress-leaf">' +
+                  '<td><input type="checkbox" class="chk progress-row-chk" /></td>' +
+                  '<td class="' + indent + '"><span class="progress-leaf-name">' + escapeHtml(node.name) + "</span></td>" +
+                  "<td>" + (Number(node.hours) || 1) + "</td>" +
+                  "<td>" + st + "</td>" +
+                  '<td><button type="button" class="btn-ghost" data-export-leaf="' + node.id + '">导出</button></td>' +
+                "</tr>"
+              );
+              return;
+            }
+            rows.push(
+              '<tr class="progress-branch">' +
+                '<td></td>' +
+                '<td colspan="4" class="progress-indent-' + Math.min(depth, 3) + '">' + escapeHtml(node.name) + "</td>" +
+              "</tr>"
+            );
+            walk(node.children || [], depth + 1);
+          });
+        }
+        walk(SCHEME, 0);
+        tb.innerHTML = rows.join("");
       }
 
       function fillCollective() {
@@ -1947,12 +2100,26 @@
 
       document.getElementById("aiClose").addEventListener("click", closeAi);
       aiMask.addEventListener("click", function (e) { if (e.target === aiMask) closeAi(); });
-      document.addEventListener("keydown", function (e) {
-        if (e.key !== "Escape") return;
+      function closeAllOverlays() {
         closeAi();
         closeProgressDrawer();
-        document.querySelectorAll(".dlg-mask.is-open").forEach(function (m) { closeDlg(m.id); });
+        ["dlgCollective", "dlgMineRes", "dlgUpload", "dlgNewDoc", "dlgReflect", "dlgInvite", "dlgExport"].forEach(function (id) {
+          var el = findEl(id);
+          if (el && el.classList.contains("is-open")) closeDlg(id);
+        });
+      }
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape") return;
+        closeAllOverlays();
       });
+      if (canUseParentOverlay()) {
+        try {
+          window.parent.document.addEventListener("keydown", function (e) {
+            if (e.key !== "Escape") return;
+            closeAllOverlays();
+          });
+        } catch (err) {}
+      }
       document.querySelectorAll(".mode-tab").forEach(function (btn) {
         btn.addEventListener("click", function () {
           var mode = btn.getAttribute("data-mode");

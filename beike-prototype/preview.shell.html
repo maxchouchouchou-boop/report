@@ -346,6 +346,16 @@
       background: #fff;
     }
 
+    /* 弹窗/抽屉蒙层：盖住顶栏 + 一二级侧栏 */
+    .gz-page-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      display: none;
+      background: rgba(28, 40, 52, 0.36);
+    }
+    .gz-page-veil.is-open { display: block; }
+
     /* AI 备课：整页全屏（盖住顶栏 + 侧栏） */
     .gz-ai-full {
       position: fixed;
@@ -561,6 +571,8 @@
     <button type="button" data-more="帮助中心">帮助中心</button>
   </div>
   <div class="toast" id="toast" hidden></div>
+
+  <div class="gz-page-veil" id="pageVeil" aria-hidden="true"></div>
 
   <div class="gz-ai-full" id="aiFullMask" aria-hidden="true">
     <div class="gz-ai-full-head">
@@ -867,11 +879,27 @@
         if (e.key === "Escape" && aiFullMask.classList.contains("is-open")) closeAiFull();
       });
 
+      var pageVeil = document.getElementById("pageVeil");
+      var veilCount = 0;
+      function openPageVeil() {
+        veilCount += 1;
+        pageVeil.classList.add("is-open");
+        pageVeil.setAttribute("aria-hidden", "false");
+      }
+      function closePageVeil() {
+        veilCount = Math.max(0, veilCount - 1);
+        if (veilCount > 0) return;
+        pageVeil.classList.remove("is-open");
+        pageVeil.setAttribute("aria-hidden", "true");
+      }
+
       window.addEventListener("message", function (e) {
         var data = e.data || {};
         if (!data || !data.type) return;
         if (data.type === "beike-ai-open") openAiFull();
         if (data.type === "beike-ai-close") closeAiFull();
+        if (data.type === "beike-veil-open") openPageVeil();
+        if (data.type === "beike-veil-close") closePageVeil();
         if (data.type === "beike-nav" && data.view) showView(data.view);
       });
 
