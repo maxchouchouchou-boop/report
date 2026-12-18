@@ -39,10 +39,8 @@
       var SECONDARY = {
         "教学": [
           { id: "beike", label: "备课" },
-          { id: "task-1", label: "任务" },
-          { id: "task-2", label: "任务" },
-          { id: "eval-1", label: "学业评价" },
-          { id: "eval-2", label: "学业评价" },
+          { id: "task", label: "任务" },
+          { id: "eval", label: "学业评价" },
           { id: "report", label: "报告单" }
         ]
       };
