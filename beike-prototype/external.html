@@ -6,13 +6,14 @@
   <title>备课合并预览 · 果之产研教育教学智能平台</title>
   <script>
     (function () {
-      var base = "https://cdn.jsdelivr.net/gh/maxchouchouchou-boop/report@d4ed4654bdf815fd309b49d23958764e76532cd5/beike-prototype";
+      var base = "https://cdn.jsdelivr.net/gh/maxchouchouchou-boop/report@5e47a4b4704448175de370f5c30615f0b6cb1e4d/beike-prototype";
       if (location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost") {
         base = ".";
       }
+      var bust = "v=" + Date.now();
       var css = document.createElement("link");
       css.rel = "stylesheet";
-      css.href = base + "/preview.styles.css";
+      css.href = base + "/preview.styles.css?" + bust;
       document.head.appendChild(css);
       function load(src, next) {
         var s = document.createElement("script");
@@ -22,8 +23,8 @@
         document.body.appendChild(s);
       }
       window.addEventListener("DOMContentLoaded", function () {
-        load(base + "/module-docs.js", function () {
-          load(base + "/shell.js", function () {});
+        load(base + "/module-docs.js?" + bust, function () {
+          load(base + "/shell.js?" + bust, function () {});
         });
       });
     })();
