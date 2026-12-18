@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>备课合并预览 · 果之产研教育教学智能平台</title>
+  <link rel="stylesheet" href="shared/tokens.css" />
+  <link rel="stylesheet" href="shared/module.css" />
+  <style>
+    html, body { height: 100%; overflow: hidden; }
+
+    body.shell {
+      display: flex;
+      flex-direction: column;
+      background: #f4f7fb;
+    }
+
+    .gz-top {
+      flex: 0 0 52px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px 0 16px;
+      background: #f7f9fc;
+      border-bottom: 1px solid #e6edf5;
+      z-index: 8;
+    }
+
+    .gz-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-weight: 650;
+      color: #1f2a37;
+      white-space: nowrap;
+      font-size: 14px;
+    }
+
+    .gz-brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 54%, #fff6d8 0 28%, transparent 29%),
+        radial-gradient(circle at 35% 30%, #ffd56a, #f5a623 58%, #ef8f12);
+      box-shadow: inset 0 0 0 1px rgba(180, 100, 10, 0.15);
+      flex-shrink: 0;
+    }
+
+    .gz-brand span {
+      font-size: 13px;
+      color: #3d4b5c;
+      font-weight: 500;
+    }
+
+    .gz-top-search {
+      margin-left: auto;
+      width: 268px;
+      flex: 0 0 268px;
+      height: 34px;
+      padding: 0 12px 0 32px;
+      border: 1px solid #e3eaf2;
+      border-radius: 16px;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='11' cy='11' r='7' stroke='%239aa6b5' stroke-width='2'/%3E%3Cpath d='M20 20l-3.5-3.5' stroke='%239aa6b5' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 10px center no-repeat;
+      color: #8a96a5;
+      font-size: 13px;
+    }
+
+    .gz-top-search::placeholder { color: #b0bac6; }
+
+    .gz-top-search:focus {
+      outline: none;
+      border-color: #9db7ea;
+    }
+
+    .gz-top-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #5c6b7c;
+      font-size: 13px;
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+
+    .gz-icon-btn {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #6b7888;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .gz-icon-btn:hover { color: #1f2a37; }
+
+    .gz-bell-dot {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #f04438;
+      box-shadow: 0 0 0 1.5px #f7f9fc;
+    }
+
+    .gz-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #2b3644;
+      font-size: 13px;
+    }
+
+    .gz-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #d5dbe3;
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .gz-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+    }
+
+    .gz-primary {
+      flex: 0 0 148px;
+      background: #eef3f9;
+      border-right: 1px solid #e4ebf3;
+      overflow: hidden;
+      padding: 8px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .gz-p-item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      height: 38px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #4b5968;
+      font-size: 13px;
+      line-height: 1;
+      width: 100%;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .gz-p-item:hover {
+      background: rgba(47, 111, 237, 0.06);
+      color: #1f2a37;
+    }
+
+    .gz-p-item.is-on {
+      background: #e4eefc;
+      color: #2f6fed;
+      font-weight: 650;
+    }
+
+    .gz-p-ico {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 16px;
+      display: grid;
+      place-items: center;
+      color: inherit;
+    }
+
+    .gz-p-ico svg { width: 15px; height: 15px; display: block; }
+
+    .gz-p-more { margin-top: auto; }
+
+    .gz-secondary {
+      flex: 0 0 132px;
+      background: #fff;
+      border-right: 1px solid #e8eef5;
+      overflow-y: auto;
+      padding: 14px 8px 12px;
+    }
+
+    .gz-sec-title {
+      margin: 0 10px 10px;
+      font-size: 12px;
+      color: #9aa6b4;
+      font-weight: 500;
+    }
+
+    .gz-s-item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: #4d5b6a;
+      font-size: 13px;
+      text-align: left;
+      margin-bottom: 2px;
+    }
+
+    .gz-s-item:hover { background: #f5f8fc; }
+
+    .gz-s-item.is-on {
+      background: #eaf2fe;
+      color: #2f6fed;
+      font-weight: 650;
+    }
+
+    .gz-s-ico {
+      width: 15px;
+      height: 15px;
+      flex: 0 0 15px;
+      display: grid;
+      place-items: center;
+    }
+
+    .gz-s-ico svg { width: 14px; height: 14px; display: block; }
+
+    .gz-main {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    .gz-main-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 58px;
+      padding: 12px 20px 10px 22px;
+      background: #fff;
+      border-bottom: 1px solid #e8eef5;
+    }
+
+    .gz-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0;
+      color: #1c2834;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .gz-title .gz-back-arrow {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      color: #1c2834;
+    }
+
+    .gz-title .gz-back-arrow svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .gz-mod-btns {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .gz-mod-btn {
+      height: 32px;
+      padding: 0 16px;
+      border: 1px solid #d5dee8;
+      border-radius: 6px;
+      background: #fff;
+      color: #4a5564;
+      font-size: 13px;
+      white-space: nowrap;
+      line-height: 30px;
+    }
+
+    .gz-mod-btn:hover { border-color: #b9c7d8; }
+
+    .gz-mod-btn.is-solid {
+      background: #2f6fed;
+      border-color: #2f6fed;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .gz-mod-btn.is-solid:hover {
+      background: #2563e0;
+      border-color: #2563e0;
+    }
+
+    .gz-frame-wrap {
+      flex: 1;
+      min-height: 0;
+      background: #fff;
+      position: relative;
+    }
+
+    .gz-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #fff;
+    }
+
+    .gz-blank {
+      height: 100%;
+      background: #fff;
+    }
+
+    .gz-placeholder {
+      height: 100%;
+      background: #fff;
+    }
+
+    /* 壳层方案 A/B：不依赖 iframe 挂载，始终可点 */
+    .mine-scheme-float {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 320;
+      display: none;
+      align-items: center;
+      gap: 0;
+      padding: 3px;
+      border: 1px solid #dbe3ec;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 6px 18px rgba(28, 40, 52, 0.14);
+      pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .mine-scheme-float.is-visible { display: inline-flex; }
+    .mine-scheme-float.is-dragging {
+      cursor: grabbing;
+      box-shadow: 0 10px 28px rgba(28, 40, 52, 0.22);
+    }
+    .mine-scheme-float .mine-scheme-tab {
+      height: 28px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #4d5b6b;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mine-scheme-float .mine-scheme-tab:hover {
+      color: #1c2834;
+      background: #f5f8fb;
+    }
+    .mine-scheme-float .mine-scheme-tab.is-on {
+      background: #e8f1fd;
+      color: #1f6feb;
+      font-weight: 650;
+    }
+
+    /* 弹窗/抽屉蒙层：盖住顶栏 + 一二级侧栏 */
+    .gz-page-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 220;
+      display: none;
+      background: rgba(28, 40, 52, 0.48);
+    }
+    .gz-page-veil.is-open { display: block; }
+
+    /* AI 备课：整页全屏（盖住顶栏 + 侧栏） */
+    .gz-ai-full {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      background: #f7f9fc;
+    }
+
+    .gz-ai-full.is-open { display: flex; }
+
+    .gz-ai-full-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 52px;
+      padding: 0 16px;
+      background: #fff;
+      border-bottom: 1px solid #e8eef5;
+    }
+
+    .gz-ai-full-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #1c2834;
+    }
+
+    .gz-ai-full-close {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #7a8796;
+      display: grid;
+      place-items: center;
+    }
+
+    .gz-ai-full-close:hover {
+      background: #f5f8fb;
+      color: #1c2834;
+    }
+
+    .gz-ai-full-close svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .gz-ai-full-frame {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      border: 0;
+      background: #fff;
+      display: block;
+    }
+
+    .toast[hidden] { display: none !important; }
+
+    .gz-more-panel {
+      position: fixed;
+      left: 156px;
+      bottom: 14px;
+      z-index: 12;
+      min-width: 148px;
+      padding: 8px;
+      background: #fff;
+      border: 1px solid #e3eaf2;
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(28, 40, 52, 0.12);
+    }
+
+    .gz-more-panel button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      height: 32px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+    }
+
+    .gz-more-panel button:hover { background: #f5f8fc; }
+
+    @media (max-width: 1100px) {
+      .gz-brand span { display: none; }
+      .gz-top-search { width: 180px; flex-basis: 180px; }
+    }
+  </style>
+</head>
+<body class="shell">
+  <header class="gz-top">
+    <div class="gz-brand">
+      <div class="gz-brand-mark" aria-hidden="true"></div>
+      果之
+      <span>| 果之产研教育教学智能平台</span>
+    </div>
+    <input class="gz-top-search" id="searchBox" type="search" placeholder="搜索课表、功能..." />
+    <div class="gz-top-right">
+      <button type="button" class="gz-icon-btn" id="btnBell" aria-label="通知" title="通知">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+          <path d="M6 9a6 6 0 1 1 12 0c0 7 3 7 3 7H3s3 0 3-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M10 19a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+        <span class="gz-bell-dot" aria-hidden="true"></span>
+      </button>
+      <button type="button" class="gz-icon-btn" id="btnDownload" aria-label="下载" title="下载">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" aria-hidden="true">
+          <path d="M12 4v11" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M7.5 11.5 12 16l4.5-4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 20h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button type="button" class="gz-user" id="btnUser" title="宏宇">
+        <span class="gz-avatar" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
+            <circle cx="12" cy="9" r="3.2" fill="#fff"/>
+            <path d="M6.2 18.2c1.2-2.4 3.2-3.6 5.8-3.6s4.6 1.2 5.8 3.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span>宏宇</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="gz-body">
+    <nav class="gz-primary" aria-label="一级导航">
+      <button type="button" class="gz-p-item" data-primary="工作台">
+        <span class="gz-p-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1v-9.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+        工作台
+      </button>
+      <button type="button" class="gz-p-item" data-primary="画像">
+        <span class="gz-p-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 17c1-2 2.6-3 4.5-3s3.5 1 4.5 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        画像
+      </button>
+      <button type="button" class="gz-p-item" data-primary="课程">
+        <span class="gz-p-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M5 6.5h14v12H5z" stroke="currentColor" stroke-width="1.7"/><path d="M8 4.5h8M8 10h8M8 13.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        课程
+      </button>
+      <button type="button" class="gz-p-item is-on" data-primary="教学" aria-current="page">
+        <span class="gz-p-ico"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M5.5 19c1.3-3.2 3.6-4.8 6.5-4.8s5.2 1.6 6.5 4.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+        教学
+      </button>
+      <button type="button" class="gz-p-item" data-primary="教研">
+        <span class="gz-p-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M5 18V8l7-3 7 3v10" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 18v-5h6v5" stroke="currentColor" stroke-width="1.7"/></svg></span>
+        教研
+      </button>
+      <button type="button" class="gz-p-item" data-primary="育人">
+        <span class="gz-p-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 20s-6.5-3.8-6.5-8.4A3.5 3.5 0 0 1 12 8.2a3.5 3.5 0 0 1 6.5 3.4C18.5 16.2 12 20 12 20Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span>
+        育人
+      </button>
+      <button type="button" class="gz-p-item" data-primary="家校">
+        <span class="gz-p-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M4.5 11 12 5.5 19.5 11v8H4.5v-8Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 19v-4.5h4V19" stroke="currentColor" stroke-width="1.7"/></svg></span>
+        家校
+      </button>
+      <button type="button" class="gz-p-item" data-primary="教师发展">
+        <span class="gz-p-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M12 4v3M12 17v3M5.2 7.2l2.2 2.2M16.6 14.6l2.2 2.2M4 12h3M17 12h3M5.2 16.8l2.2-2.2M16.6 9.4l2.2-2.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.6"/></svg></span>
+        教师发展
+      </button>
+      <button type="button" class="gz-p-item" data-primary="教务校务">
+        <span class="gz-p-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4.5" width="14" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 9h8M8 12.5h8M8 16h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+        教务校务
+      </button>
+      <button type="button" class="gz-p-item" data-primary="数据">
+        <span class="gz-p-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M5 18.5V11M12 18.5V6M19 18.5v-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+        数据
+      </button>
+      <button type="button" class="gz-p-item" data-primary="知识社区">
+        <span class="gz-p-ico"><svg viewBox="0 0 24 24" fill="none"><path d="M6 5.5h8.5A2.5 2.5 0 0 1 17 8v11H8.5A2.5 2.5 0 0 1 6 16.5v-11Z" stroke="currentColor" stroke-width="1.7"/><path d="M6 16.2A2.2 2.2 0 0 1 8.2 14H17" stroke="currentColor" stroke-width="1.6"/></svg></span>
+        知识社区
+      </button>
+      <button type="button" class="gz-p-item gz-p-more" id="btnMore" data-primary="更多">
+        <span class="gz-p-ico"><svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="4.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="4.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="4.5" y="13.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="13.5" y="13.5" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/></svg></span>
+        更多...
+      </button>
+    </nav>
+
+    <nav class="gz-secondary" id="secondaryNav" aria-label="二级导航">
+      <p class="gz-sec-title" id="secTitle">教学</p>
+      <div id="secList"></div>
+    </nav>
+
+    <main class="gz-main">
+      <div class="gz-main-head" id="beikeHead">
+        <h1 class="gz-title" id="pageTitle">备课</h1>
+        <nav class="gz-mod-btns" id="beikeTabs" role="tablist" aria-label="备课模块">
+          <button type="button" class="gz-mod-btn" role="tab" aria-selected="false" data-view="analysis">分析报告</button>
+          <button type="button" class="gz-mod-btn" role="tab" aria-selected="false" data-view="mine">我的备课</button>
+          <button type="button" class="gz-mod-btn" role="tab" aria-selected="false" data-view="collective">集体备课</button>
+          <button type="button" class="gz-mod-btn is-solid" role="tab" aria-selected="false" data-view="resources">备课资源</button>
+          <button type="button" class="gz-mod-btn is-solid" role="tab" aria-selected="false" data-view="management">备课管理</button>
+        </nav>
+      </div>
+
+      <div class="gz-frame-wrap" id="frameWrap">
+        <div class="gz-blank" id="blankPane"></div>
+        <iframe class="gz-frame" id="moduleFrame" title="备课内容" hidden></iframe>
+        <div class="gz-placeholder" id="placeholder" hidden></div>
+      </div>
+    </main>
+  </div>
+
+  <div class="gz-more-panel" id="morePanel" hidden>
+    <button type="button" data-more="应用中心">应用中心</button>
+    <button type="button" data-more="系统设置">系统设置</button>
+    <button type="button" data-more="帮助中心">帮助中心</button>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <div class="mine-scheme-float" id="mineSchemeFloat" data-host-owned="1" role="tablist" aria-label="方案 A / 方案 B" hidden>
+    <button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="a">方案 A</button>
+    <button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="b">方案 B</button>
+  </div>
+
+  <div class="gz-page-veil" id="pageVeil" aria-hidden="true"></div>
+
+  <div class="gz-ai-full" id="aiFullMask" aria-hidden="true">
+    <div class="gz-ai-full-head">
+      <h2>AI 备课</h2>
+      <button type="button" class="gz-ai-full-close" id="aiFullClose" aria-label="关闭" title="关闭">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <iframe class="gz-ai-full-frame" id="aiFullFrame" title="AI 备课"></iframe>
+  </div>
+
+  <script>
+    (function () {
+      var CDN_DOCS = "https://cdn.jsdelivr.net/gh/maxchouchouchou-boop/report@58f5c141bc2641735115926f00036e5830de33e6/beike-prototype/module-docs.js";
+
+      function ensureModuleDocs(done) {
+        if (window.MODULE_DOCS && window.MODULE_DOCS.mine) {
+          done();
+          return;
+        }
+        var s = document.createElement("script");
+        var host = location.hostname || "";
+        var useCdn = /htmlpreview\.github\.io/i.test(host) || /raw\.githack\.com/i.test(host) || location.protocol === "data:";
+        s.src = useCdn ? CDN_DOCS : "module-docs.js";
+        s.async = false;
+        s.onload = function () { done(); };
+        s.onerror = function () {
+          if (!useCdn) {
+            var s2 = document.createElement("script");
+            s2.src = CDN_DOCS;
+            s2.onload = function () { done(); };
+            s2.onerror = function () { done(); };
+            document.head.appendChild(s2);
+            return;
+          }
+          done();
+        };
+        document.head.appendChild(s);
+      }
+
+      var MODULES = {
+        home: { doc: "home", label: "个人备课" },
+        analysis: { doc: "analysis", label: "分析报告" },
+        mine: { doc: "mine", label: "我的备课" },
+        collective: { doc: "collective", label: "集体备课" },
+        resources: { doc: "resources", label: "备课资源" },
+        management: { doc: "management", label: "备课管理" }
+      };
+
+      function moduleDoc(key) {
+        var docs = window.MODULE_DOCS || {};
+        return docs[key] || "";
+      }
+
+      function loadModule(mod) {
+        frame.removeAttribute("src");
+        var html = moduleDoc(mod.doc);
+        if (!html) {
+          frame.removeAttribute("data-doc");
+          frame.srcdoc = "<!DOCTYPE html><html><body style=\"font:14px/1.6 sans-serif;padding:24px;color:#4d5b6b\">模块内容未加载。请使用本地 preview 或稍后重试。</body></html>";
+          return;
+        }
+        if (frame.getAttribute("data-doc") === mod.doc && frame.srcdoc) {
+          paintFrameWhite();
+          return;
+        }
+        frame.setAttribute("data-doc", mod.doc);
+        frame.srcdoc = html;
+      }
+
+      var SEC_ICONS = {
+        "备课": '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4.5" width="14" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8.5 9h7M8.5 12.2h7M8.5 15.4h4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        "任务": '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="4.5" width="14" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8.4 9.4 9.8 10.8 12.4 8M8.4 14.2 9.8 15.6 12.4 12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 9.6h2.4M14 14.4h2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+        "学业评价": '<svg viewBox="0 0 24 24" fill="none"><path d="M5 18.5V12M12 18.5V6.5M19 18.5v-4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+        "报告单": '<svg viewBox="0 0 24 24" fill="none"><path d="M7 4h7l3.5 3.5V20H7V4Z" stroke="currentColor" stroke-width="1.6"/><path d="M14 4v4h3.5M9.5 12h5M9.5 15.2h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+      };
+
+      var SECONDARY = {
+        "教学": [
+          { id: "beike", label: "备课" },
+          { id: "task", label: "任务" },
+          { id: "eval", label: "学业评价" },
+          { id: "report", label: "报告单" }
+        ]
+      };
+
+      var DEFAULT_SOLID = { resources: true, management: true };
+
+      var state = {
+        primary: "教学",
+        secondaryId: "beike",
+        view: "home"
+      };
+
+      var frame = document.getElementById("moduleFrame");
+      var blankPane = document.getElementById("blankPane");
+      var placeholder = document.getElementById("placeholder");
+      var beikeHead = document.getElementById("beikeHead");
+      var pageTitle = document.getElementById("pageTitle");
+      var beikeTabs = document.getElementById("beikeTabs");
+      var toastEl = document.getElementById("toast");
+      var morePanel = document.getElementById("morePanel");
+      var toastTimer = null;
+      var BACK_ARROW = '<span class="gz-back-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2200);
+      }
+
+      function paintFrameWhite() {
+        try {
+          var doc = frame.contentDocument;
+          if (!doc || !doc.head) return;
+          if (doc.getElementById("gz-shell-white")) return;
+          var style = doc.createElement("style");
+          style.id = "gz-shell-white";
+          style.textContent = "html,body,body.mod{background:#fff !important;}";
+          doc.head.appendChild(style);
+        } catch (err) {}
+      }
+
+      frame.addEventListener("load", function () {
+        paintFrameWhite();
+        if (state.view === "mine") {
+          var scheme = pendingMineScheme || "b";
+          pendingMineScheme = scheme;
+          syncMineSchemeTabs(scheme);
+          try {
+            var win = frame.contentWindow;
+            if (win && typeof win.__mineSetScheme === "function") {
+              win.__mineSetScheme(scheme);
+            } else if (win && win.postMessage) {
+              win.postMessage({ type: "beike-set-scheme", scheme: scheme }, "*");
+            }
+          } catch (err) {}
+        }
+      });
+
+      function parseHash() {
+        var raw = (location.hash || "").replace(/^#/, "");
+        if (MODULES[raw]) return raw;
+        return "home";
+      }
+
+      function setHash(view) {
+        /* htmlpreview 会插入指向 raw.githubusercontent 的 base。
+           replaceState("#mine") 会按 base 解析成跨源地址并抛错，后面的方案按钮就绑不上。 */
+        try {
+          var url = new URL(location.href);
+          url.hash = view ? view : "";
+          if ((location.hash || "") === (url.hash || "")) return;
+          history.replaceState(null, "", url.href);
+        } catch (err) {}
+      }
+
+      function renderPrimary() {
+        document.querySelectorAll(".gz-p-item[data-primary]").forEach(function (btn) {
+          var on = btn.getAttribute("data-primary") === state.primary;
+          btn.classList.toggle("is-on", on);
+          if (on) btn.setAttribute("aria-current", "page");
+          else btn.removeAttribute("aria-current");
+        });
+      }
+
+      function secIcon(name) {
+        return SEC_ICONS[name] || '<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="5" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.6"/></svg>';
+      }
+
+      function renderSecondary() {
+        var title = document.getElementById("secTitle");
+        var list = document.getElementById("secList");
+        title.textContent = state.primary === "教学" ? "教学" : state.primary;
+        var items = SECONDARY[state.primary];
+        if (!items) {
+          list.innerHTML = "";
+          return;
+        }
+        list.innerHTML = items.map(function (item) {
+          var on = item.id === state.secondaryId ? " is-on" : "";
+          return '<button type="button" class="gz-s-item' + on + '" data-sec-id="' + item.id + '" data-sec="' + item.label + '"><span class="gz-s-ico">' + secIcon(item.label) + "</span>" + item.label + "</button>";
+        }).join("");
+      }
+
+      function renderButtons() {
+        document.querySelectorAll(".gz-mod-btn").forEach(function (btn) {
+          var view = btn.getAttribute("data-view");
+          var solid;
+          if (!state.view || state.view === "home") solid = !!DEFAULT_SOLID[view];
+          else solid = view === state.view;
+          btn.classList.toggle("is-solid", solid);
+          btn.setAttribute("aria-selected", state.view && state.view !== "home" && view === state.view ? "true" : "false");
+        });
+      }
+
+      function renderHeadChrome() {
+        var chromeLabel = "";
+        if (state.view === "mine") chromeLabel = "我的备课";
+        else if (state.view === "resources") chromeLabel = "备课资源";
+        else if (state.view === "collective") chromeLabel = "集体备课";
+        if (chromeLabel) {
+          pageTitle.innerHTML = BACK_ARROW + chromeLabel;
+          pageTitle.setAttribute("title", "返回备课");
+          beikeTabs.hidden = true;
+        } else {
+          pageTitle.textContent = "备课";
+          pageTitle.removeAttribute("title");
+          beikeTabs.hidden = false;
+        }
+      }
+
+      function inBeike() {
+        return state.primary === "教学" && state.secondaryId === "beike";
+      }
+
+      var mineSchemeFloat = document.getElementById("mineSchemeFloat");
+      var pendingMineScheme = null;
+
+      function syncMineSchemeTabs(which) {
+        if (!mineSchemeFloat) return;
+        var isA = which !== "b";
+        Array.prototype.forEach.call(mineSchemeFloat.querySelectorAll(".mine-scheme-tab"), function (tab) {
+          var on = tab.getAttribute("data-scheme") === (isA ? "a" : "b");
+          tab.classList.toggle("is-on", on);
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+        });
+      }
+
+      function setMineSchemeFloatVisible(show) {
+        if (!mineSchemeFloat) return;
+        mineSchemeFloat.hidden = !show;
+        mineSchemeFloat.classList.toggle("is-visible", !!show);
+        mineSchemeFloat.setAttribute("aria-hidden", show ? "false" : "true");
+      }
+
+      function requestMineScheme(which) {
+        var next = which === "b" ? "b" : "a";
+        pendingMineScheme = next;
+        syncMineSchemeTabs(next);
+        var applied = false;
+        try {
+          var win = frame.contentWindow;
+          /* 只走一条通道，避免 setScheme 被调用两次导致蒙层计数错乱 */
+          if (win && typeof win.__mineSetScheme === "function") {
+            win.__mineSetScheme(next);
+            applied = true;
+          } else if (win && win.postMessage) {
+            win.postMessage({ type: "beike-set-scheme", scheme: next }, "*");
+            applied = true;
+          }
+        } catch (err) {}
+        toast(applied ? ("已切换到方案 " + (next === "b" ? "B" : "A")) : "正在加载我的备课…");
+        return applied;
+      }
+
+      function enableHostSchemeFloatDrag(bar) {
+        if (!bar || bar.__dragWired) return;
+        bar.__dragWired = true;
+        var active = false;
+        var dragging = false;
+        var startX = 0;
+        var startY = 0;
+        var origL = 0;
+        var origT = 0;
+        var pid = null;
+
+        function onMove(e) {
+          if (!active || (pid != null && e.pointerId !== pid)) return;
+          var dx = e.clientX - startX;
+          var dy = e.clientY - startY;
+          if (!dragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+            dragging = true;
+            bar.__suppressClick = true;
+            bar.classList.add("is-dragging");
+            var rect = bar.getBoundingClientRect();
+            origL = rect.left;
+            origT = rect.top;
+            startX = e.clientX;
+            startY = e.clientY;
+            bar.style.left = origL + "px";
+            bar.style.top = origT + "px";
+            bar.style.right = "auto";
+            try { bar.setPointerCapture(pid); } catch (err) {}
+          }
+          if (!dragging) return;
+          e.preventDefault();
+          var maxX = Math.max(0, document.documentElement.clientWidth - bar.offsetWidth);
+          var maxY = Math.max(0, document.documentElement.clientHeight - bar.offsetHeight);
+          bar.style.left = Math.min(maxX, Math.max(0, origL + (e.clientX - startX))) + "px";
+          bar.style.top = Math.min(maxY, Math.max(0, origT + (e.clientY - startY))) + "px";
+        }
+
+        function onUp(e) {
+          if (!active || (pid != null && e.pointerId !== pid)) return;
+          var wasDragging = dragging;
+          active = false;
+          document.removeEventListener("pointermove", onMove, true);
+          document.removeEventListener("pointerup", onUp, true);
+          document.removeEventListener("pointercancel", onUp, true);
+          try { if (pid != null) bar.releasePointerCapture(pid); } catch (err) {}
+          pid = null;
+          bar.classList.remove("is-dragging");
+          dragging = false;
+          if (wasDragging) {
+            bar.__suppressClick = true;
+            setTimeout(function () { bar.__suppressClick = false; }, 80);
+          }
+        }
+
+        /* 方案按钮只负责切换。拖拽从按钮以外的边距开始，避免轻微移动把点击吃掉。 */
+        bar.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0) return;
+          var tab = e.target && e.target.closest && e.target.closest(".mine-scheme-tab");
+          if (tab && bar.contains(tab)) {
+            bar.__pressTab = tab;
+            bar.__pressX = e.clientX;
+            bar.__pressY = e.clientY;
+            bar.__suppressClick = false;
+            return;
+          }
+          active = true;
+          dragging = false;
+          bar.__suppressClick = false;
+          pid = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          document.addEventListener("pointermove", onMove, true);
+          document.addEventListener("pointerup", onUp, true);
+          document.addEventListener("pointercancel", onUp, true);
+        });
+      }
+
+      function wireHostSchemeFloat() {
+        if (!mineSchemeFloat || mineSchemeFloat.__schemeWired) return;
+        mineSchemeFloat.__schemeWired = true;
+        mineSchemeFloat.style.touchAction = "manipulation";
+        enableHostSchemeFloatDrag(mineSchemeFloat);
+        mineSchemeFloat.addEventListener("pointerup", function (e) {
+          var tab = mineSchemeFloat.__pressTab;
+          mineSchemeFloat.__pressTab = null;
+          if (!tab || !mineSchemeFloat.contains(tab)) return;
+          var dx = Math.abs(e.clientX - mineSchemeFloat.__pressX);
+          var dy = Math.abs(e.clientY - mineSchemeFloat.__pressY);
+          if (dx > 10 || dy > 10) return;
+          mineSchemeFloat.__switchedByPointer = true;
+          requestMineScheme(tab.getAttribute("data-scheme"));
+        });
+        mineSchemeFloat.addEventListener("click", function (e) {
+          if (mineSchemeFloat.__switchedByPointer) {
+            mineSchemeFloat.__switchedByPointer = false;
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          if (mineSchemeFloat.__suppressClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          var tab = e.target && e.target.closest && e.target.closest(".mine-scheme-tab");
+          if (!tab || !mineSchemeFloat.contains(tab)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          requestMineScheme(tab.getAttribute("data-scheme"));
+        });
+      }
+
+      function renderMain() {
+        if (inBeike()) {
+          var view = MODULES[state.view] ? state.view : "home";
+          beikeHead.hidden = view === "management";
+          renderHeadChrome();
+          renderButtons();
+          placeholder.hidden = true;
+          blankPane.hidden = true;
+          frame.hidden = false;
+          var mod = MODULES[view];
+          frame.title = mod.label;
+          loadModule(mod);
+          setMineSchemeFloatVisible(view === "mine");
+          if (view === "mine") {
+            wireHostSchemeFloat();
+            if (!pendingMineScheme) pendingMineScheme = "b";
+            syncMineSchemeTabs(pendingMineScheme);
+          } else {
+            pendingMineScheme = null;
+          }
+          setHash(view === "home" ? "" : view);
+        } else {
+          beikeHead.hidden = true;
+          frame.hidden = true;
+          blankPane.hidden = true;
+          placeholder.hidden = false;
+          setMineSchemeFloatVisible(false);
+          pendingMineScheme = null;
+          setHash("");
+        }
+      }
+
+      function showHome() {
+        state.primary = "教学";
+        state.secondaryId = "beike";
+        state.view = "home";
+        renderPrimary();
+        renderSecondary();
+        renderMain();
+      }
+
+      function showView(view) {
+        state.primary = "教学";
+        state.secondaryId = "beike";
+        state.view = MODULES[view] ? view : "home";
+        renderPrimary();
+        renderSecondary();
+        renderMain();
+      }
+
+      document.querySelector(".gz-primary").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-primary]");
+        if (!btn) return;
+        var name = btn.getAttribute("data-primary");
+        if (name === "更多") {
+          morePanel.hidden = !morePanel.hidden;
+          return;
+        }
+        morePanel.hidden = true;
+        state.primary = name;
+        if (name === "教学") {
+          state.secondaryId = "beike";
+        } else {
+          state.secondaryId = name;
+        }
+        renderPrimary();
+        renderSecondary();
+        renderMain();
+      });
+
+      document.getElementById("secondaryNav").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-sec-id]");
+        if (!btn) return;
+        state.secondaryId = btn.getAttribute("data-sec-id");
+        renderSecondary();
+        renderMain();
+      });
+
+      document.getElementById("beikeTabs").addEventListener("click", function (e) {
+        var tab = e.target.closest("[data-view]");
+        if (!tab) return;
+        showView(tab.getAttribute("data-view"));
+      });
+
+      document.getElementById("pageTitle").addEventListener("click", function () {
+        showHome();
+      });
+      document.getElementById("pageTitle").style.cursor = "pointer";
+
+      document.getElementById("btnBell").addEventListener("click", function () {
+        toast("暂无新通知");
+      });
+      document.getElementById("btnDownload").addEventListener("click", function () {
+        toast("下载中心稍后接入");
+      });
+      document.getElementById("btnUser").addEventListener("click", function () {
+        toast("当前用户：宏宇");
+      });
+      document.getElementById("searchBox").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          var q = e.target.value.trim();
+          toast(q ? "搜索「" + q + "」稍后接入" : "请输入课表或功能关键词");
+        }
+      });
+
+      morePanel.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-more]");
+        if (!btn) return;
+        morePanel.hidden = true;
+        toast(btn.getAttribute("data-more") + "稍后接入");
+      });
+
+      document.addEventListener("click", function (e) {
+        if (morePanel.hidden) return;
+        if (e.target.closest("#morePanel") || e.target.closest("#btnMore")) return;
+        morePanel.hidden = true;
+      });
+
+      window.addEventListener("hashchange", function () {
+        showView(parseHash());
+      });
+
+      var aiFullMask = document.getElementById("aiFullMask");
+      var aiFullFrame = document.getElementById("aiFullFrame");
+
+      function openAiFull() {
+        aiFullMask.classList.add("is-open");
+        aiFullMask.setAttribute("aria-hidden", "false");
+        var html = moduleDoc("home");
+        if (html && aiFullFrame.getAttribute("data-doc") !== "home") {
+          aiFullFrame.setAttribute("data-doc", "home");
+          aiFullFrame.srcdoc = html;
+        } else if (html && !aiFullFrame.srcdoc) {
+          aiFullFrame.srcdoc = html;
+        }
+      }
+
+      function closeAiFull() {
+        aiFullMask.classList.remove("is-open");
+        aiFullMask.setAttribute("aria-hidden", "true");
+        aiFullFrame.removeAttribute("srcdoc");
+        aiFullFrame.removeAttribute("data-doc");
+      }
+
+      document.getElementById("aiFullClose").addEventListener("click", closeAiFull);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && aiFullMask.classList.contains("is-open")) closeAiFull();
+      });
+
+      var pageVeil = document.getElementById("pageVeil");
+      var veilCount = 0;
+      function openPageVeil() {
+        veilCount += 1;
+        pageVeil.classList.add("is-open");
+        pageVeil.setAttribute("aria-hidden", "false");
+      }
+      function closePageVeil() {
+        veilCount = Math.max(0, veilCount - 1);
+        if (veilCount > 0) return;
+        pageVeil.classList.remove("is-open");
+        pageVeil.setAttribute("aria-hidden", "true");
+      }
+      function forceClosePageVeil() {
+        veilCount = 0;
+        pageVeil.classList.remove("is-open");
+        pageVeil.setAttribute("aria-hidden", "true");
+      }
+
+      window.addEventListener("message", function (e) {
+        var data = e.data || {};
+        if (!data || !data.type) return;
+        if (data.type === "beike-ai-open") openAiFull();
+        if (data.type === "beike-ai-close") closeAiFull();
+        if (data.type === "beike-veil-open") openPageVeil();
+        if (data.type === "beike-veil-close") closePageVeil();
+        if (data.type === "beike-veil-force-close") forceClosePageVeil();
+        if (data.type === "beike-nav" && data.view) showView(data.view);
+        if (data.type === "beike-scheme-changed") {
+          pendingMineScheme = data.scheme === "b" ? "b" : "a";
+          syncMineSchemeTabs(pendingMineScheme);
+        }
+      });
+
+      ensureModuleDocs(function () {
+        showView(parseHash());
+      });
+    })();
+  </script>
+</body>
+</html>
