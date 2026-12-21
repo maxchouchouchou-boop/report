@@ -809,6 +809,39 @@
     }
     .ai-period-menu button:hover,
     .ai-period-menu button.is-on { background: #eef4ff; color: #2f6fed; }
+    .ai-period-menu.is-tree {
+      min-width: 196px;
+      max-height: min(360px, 56vh);
+      overflow: auto;
+      padding: 8px 6px;
+    }
+    .ai-period-head {
+      padding: 7px 10px 3px;
+      color: #1c2834;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+    .ai-period-menu button.ai-period-leaf {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 400;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    .ai-period-radio {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid #c5d0dc;
+      flex: 0 0 auto;
+      box-sizing: border-box;
+    }
+    .ai-period-menu button.is-on .ai-period-radio {
+      border-color: #2f6fed;
+      box-shadow: inset 0 0 0 3px #2f6fed;
+    }
     .ai-chat {
       flex: 1;
       min-height: 0;
@@ -1119,7 +1152,12 @@
       font-size: 12px;
     }
     .export-panel { width: min(460px, 100%); }
+    .export-panel.is-tree { width: min(520px, 100%); }
     .export-panel .panel-h { gap: 12px; }
+    .export-panel.is-tree .panel-b {
+      max-height: min(62vh, 520px);
+      overflow: auto;
+    }
     .export-all {
       margin-left: auto;
       height: 28px;
@@ -1148,6 +1186,13 @@
       font-size: 13px;
     }
     .export-item:hover { background: #f5f8fc; }
+    .export-tree-head {
+      padding: 8px 10px 2px;
+      color: #1c2834;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .export-tree-branch { margin: 0; }
     .mine-prep {
       position: fixed;
       inset: 0;
@@ -1438,6 +1483,13 @@
     <div class="ai-full-body">
       <section class="ai-left" id="aiLeft" aria-label="对话区">
         <div class="ai-switch">
+          <div class="ai-switch-item" id="aiUnitItem" hidden>
+            <button type="button" class="ai-switch-btn" id="aiTabUnit" data-kind="unit">
+              <span class="ai-switch-dot" aria-hidden="true"></span>
+              单元教案
+            </button>
+          </div>
+          <div class="ai-switch-line" id="aiUnitLine" hidden aria-hidden="true"></div>
           <div class="ai-switch-item">
             <button type="button" class="ai-switch-btn is-on" id="aiTabLesson" data-kind="lesson">
               <span class="ai-switch-dot" aria-hidden="true"></span>
@@ -1823,7 +1875,7 @@
       });
       document.getElementById("unitSend").addEventListener("click", function () {
         if (!unitId) { toast("请选择单元内容"); return; }
-        toast("单元教学设计二级页稍后提供");
+        openUnitAiPage();
       });
 
       /* —— 课时教学设计：AI 备课全屏二级页 —— */
@@ -1886,36 +1938,59 @@
         return aiSession.kind + "-" + aiSession.period;
       }
 
+      function docKindLabel(kind) {
+        if (kind === "unit") return "单元教案";
+        if (kind === "xuean") return "学案";
+        return "课时教案";
+      }
+
       function renderDoc() {
-        var leaf = aiSession.leafName;
+        var isUnitDoc = aiSession.kind === "unit";
+        var leaf = isUnitDoc ? (aiSession.unitName || "单元") : aiSession.leafName;
         var periodText = aiSession.byPeriod ? periodLabel(aiSession.period) : ("共" + aiSession.hours + "课时");
         var isXuean = aiSession.kind === "xuean";
-        var title = "《" + leaf.replace(/^\d+\s*/, "") + "》" + (isXuean ? "学案" : "课时教学设计");
+        var title = isUnitDoc
+          ? (leaf + " 单元教学设计")
+          : ("《" + leaf.replace(/^\d+\s*/, "") + "》" + (isXuean ? "学案" : "课时教学设计"));
         var focus = aiSession.byPeriod
           ? (aiSession.period === 1 ? "整体感知与问题提出" : "品读重点语句与迁移表达")
           : "本课核心目标达成";
         var html = "<h3>" + title + "</h3>";
         html += "<h4>基本信息</h4>";
-        html += "<p>课题：" + leaf + "</p>";
-        html += "<p>所属单元：" + (pathLabels()[0] || "") + "</p>";
-        html += "<p>学科：语文　　年级：七年级</p>";
-        html += "<p>课型：" + aiSession.type + "　　" + periodText + "</p>";
-        if (isXuean) {
-          html += "<h4>学习任务</h4>";
-          html += "<ul><li>任务一：默读课文，圈画关键语句。</li><li>任务二：围绕「" + focus + "」完成学习单。</li><li>任务三：用自己的话写下本课收获。</li></ul>";
-          html += "<h4>学习支架</h4>";
-          html += "<p>可借助课题、插图与批注栏，先独立思考，再与同伴交流。</p>";
-          html += "<h4>当堂检测</h4>";
-          html += "<p>用三句话说明本课最重要的发现，并指出依据。</p>";
+        if (isUnitDoc) {
+          html += "<p>单元：" + leaf + "</p>";
+          html += "<p>学科：语文　　年级：七年级</p>";
+          html += "<p>计划课时：" + (aiSession.unitHours || aiSession.hours) + "课时</p>";
+          html += "<h4>单元目标</h4>";
+          html += "<ul><li>把握本单元课文的主要内容与情感。</li><li>积累本单元重点词句，并用于表达。</li><li>围绕单元主题完成一次综合学习任务。</li></ul>";
+          html += "<h4>单元主线</h4>";
+          html += "<p>以「" + leaf + "」的单元主题串起各课，先整体感知，再分课品读，最后迁移表达。</p>";
+          html += "<h4>课时安排</h4>";
+          html += "<ul><li>各课按备课方案安排课时，单元末安排回顾与表达。</li><li>重点课落实朗读、圈画和有依据的表达。</li></ul>";
+          html += "<h4>单元评价</h4>";
+          html += "<p>结合课堂表现、学习单和单元作业，检查单元目标是否达成。</p>";
         } else {
-          html += "<h4>学习目标</h4>";
-          html += "<ul><li>理解：" + focus + "。</li><li>知道：本课关键内容与表达特点。</li><li>能够：完成朗读、圈画与简要表达。</li></ul>";
-          html += "<h4>教学重点与难点</h4>";
-          html += "<p>重点：抓住核心语句体会作者用意。难点：把感受转化为有依据的表达。</p>";
-          html += "<h4>教学过程</h4>";
-          html += "<ul><li>导入：由生活经验进入课题。</li><li>探究：围绕主问题展开朗读与讨论。</li><li>应用：完成表达或迁移练习。</li><li>小结：对照目标回顾本课收获。</li></ul>";
-          html += "<h4>作业设计</h4>";
-          html += "<p>必做：整理本课笔记。选做：完成一段与课文相关的短表达。</p>";
+          html += "<p>课题：" + leaf + "</p>";
+          html += "<p>所属单元：" + (aiSession.mode === "unit" ? (aiSession.unitName || "") : (pathLabels()[0] || "")) + "</p>";
+          html += "<p>学科：语文　　年级：七年级</p>";
+          html += "<p>" + (aiSession.type ? ("课型：" + aiSession.type + "　　") : "") + periodText + "</p>";
+          if (isXuean) {
+            html += "<h4>学习任务</h4>";
+            html += "<ul><li>任务一：默读课文，圈画关键语句。</li><li>任务二：围绕「" + focus + "」完成学习单。</li><li>任务三：用自己的话写下本课收获。</li></ul>";
+            html += "<h4>学习支架</h4>";
+            html += "<p>可借助课题、插图与批注栏，先独立思考，再与同伴交流。</p>";
+            html += "<h4>当堂检测</h4>";
+            html += "<p>用三句话说明本课最重要的发现，并指出依据。</p>";
+          } else {
+            html += "<h4>学习目标</h4>";
+            html += "<ul><li>理解：" + focus + "。</li><li>知道：本课关键内容与表达特点。</li><li>能够：完成朗读、圈画与简要表达。</li></ul>";
+            html += "<h4>教学重点与难点</h4>";
+            html += "<p>重点：抓住核心语句体会作者用意。难点：把感受转化为有依据的表达。</p>";
+            html += "<h4>教学过程</h4>";
+            html += "<ul><li>导入：由生活经验进入课题。</li><li>探究：围绕主问题展开朗读与讨论。</li><li>应用：完成表达或迁移练习。</li><li>小结：对照目标回顾本课收获。</li></ul>";
+            html += "<h4>作业设计</h4>";
+            html += "<p>必做：整理本课笔记。选做：完成一段与课文相关的短表达。</p>";
+          }
         }
         if (aiSession.revised) {
           html += "<h4>本轮修订说明</h4>";
@@ -2016,7 +2091,7 @@
             thinking.stop();
             aiSession.revised = true;
             renderDoc();
-            typeAiReply("已根据多轮对话更新右侧" + (aiSession.kind === "xuean" ? "学案" : "课时教案") + "。你可继续提出修改，或下载 / 导出上传。", function () {
+            typeAiReply("已根据多轮对话更新右侧" + docKindLabel(aiSession.kind) + "。你可继续提出修改，或下载 / 导出上传。", function () {
               btn.hidden = false;
               aiBusy = false;
             });
@@ -2031,14 +2106,14 @@
         if (isFirst) showDocGenerating();
         var thinking = showThinking(
           isFirst
-            ? ["正在理解首页已选内容…", "正在对照课型与课时安排…", "正在生成课时教案与学案…"]
+            ? ["正在理解首页已选内容…", "正在对照课型与课时安排…", aiSession.mode === "unit" ? "正在生成单元教案、课时教案与学案…" : "正在生成课时教案与学案…"]
             : ["正在理解你的修改建议…", "正在分析对目标与活动的影响…", "正在整理回复要点…"]
         );
         setTimeout(function () {
           thinking.stop();
           if (isFirst) {
             renderDoc();
-            typeAiReply("已完成首次生成。右侧已展示" + (aiSession.kind === "xuean" ? "学案" : "课时教案") + "初稿，你可以继续提出修改建议。", function () {
+            typeAiReply("已完成首次生成。右侧已展示" + docKindLabel(aiSession.kind) + "初稿，你可以继续提出修改建议。", function () {
               aiBusy = false;
             });
           } else {
@@ -2050,10 +2125,99 @@
         }, isFirst ? 1800 : 1500);
       }
 
+      function unitSchemeChildren() {
+        var unit = aiSession && aiSession.unitId ? findById(SCHEME.tree, aiSession.unitId) : null;
+        return unit && unit.children ? unit.children : [];
+      }
+
+      function firstUnitLeaf(nodes) {
+        var hit = null;
+        (nodes || []).some(function walk(node) {
+          if (isLeaf(node)) { hit = node; return true; }
+          return (node.children || []).some(walk);
+        });
+        return hit;
+      }
+
+      function selectUnitPeriod(kind, node, period) {
+        aiSession.kind = kind;
+        aiSession.leafId = node.id;
+        aiSession.leafName = node.name;
+        aiSession.period = period;
+        aiSession.hours = sumHours(node);
+        closePeriodMenus();
+        renderPeriodMenus();
+        setAiKind(kind);
+      }
+
+      function appendUnitPeriodTree(container, kind, asExport) {
+        function addPeriods(parent, node, depth) {
+          var hours = sumHours(node);
+          for (var i = 1; i <= hours; i++) {
+            (function (n) {
+              if (asExport) {
+                var label = document.createElement("label");
+                label.className = "export-item";
+                label.style.paddingLeft = (10 + depth * 14) + "px";
+                var chk = document.createElement("input");
+                chk.type = "checkbox";
+                chk.className = "export-chk";
+                chk.setAttribute("data-kind", kind);
+                chk.setAttribute("data-period", String(n));
+                chk.setAttribute("data-leaf-id", node.id);
+                chk.setAttribute("data-leaf-name", node.name);
+                label.appendChild(chk);
+                label.appendChild(document.createTextNode(periodLabel(n)));
+                parent.appendChild(label);
+                return;
+              }
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "ai-period-leaf" + (
+                aiSession.kind === kind && aiSession.leafId === node.id && aiSession.period === n ? " is-on" : ""
+              );
+              b.style.paddingLeft = (10 + depth * 14) + "px";
+              var radio = document.createElement("span");
+              radio.className = "ai-period-radio";
+              radio.setAttribute("aria-hidden", "true");
+              b.appendChild(radio);
+              b.appendChild(document.createTextNode(periodLabel(n)));
+              b.addEventListener("click", function (e) {
+                e.stopPropagation();
+                selectUnitPeriod(kind, node, n);
+              });
+              parent.appendChild(b);
+            })(i);
+          }
+        }
+        function walk(node, depth, parent) {
+          var head = document.createElement("div");
+          head.className = asExport ? "export-tree-head" : "ai-period-head";
+          head.style.paddingLeft = (10 + depth * 14) + "px";
+          head.textContent = node.name;
+          parent.appendChild(head);
+          if (isLeaf(node)) {
+            addPeriods(parent, node, depth + 1);
+            return;
+          }
+          var branch = document.createElement("div");
+          if (asExport) branch.className = "export-tree-branch";
+          (node.children || []).forEach(function (child) { walk(child, depth + 1, asExport ? branch : parent); });
+          if (asExport) parent.appendChild(branch);
+        }
+        unitSchemeChildren().forEach(function (node) { walk(node, 0, container); });
+      }
+
       function renderPeriodMenus() {
+        var unitTree = aiSession && aiSession.mode === "unit" && aiSession.byPeriod;
         [aiLessonMenu, aiXueanMenu].forEach(function (menu) {
           menu.innerHTML = "";
-          if (!aiSession.byPeriod) return;
+          menu.classList.toggle("is-tree", !!unitTree);
+          if (!aiSession || !aiSession.byPeriod) return;
+          if (unitTree) {
+            appendUnitPeriodTree(menu, menu === aiLessonMenu ? "lesson" : "xuean", false);
+            return;
+          }
           for (var i = 1; i <= aiSession.hours; i++) {
             (function (n) {
               var b = document.createElement("button");
@@ -2076,9 +2240,19 @@
 
       function setAiKind(kind) {
         aiSession.kind = kind;
+        document.getElementById("aiTabUnit").classList.toggle("is-on", kind === "unit");
         document.getElementById("aiTabLesson").classList.toggle("is-on", kind === "lesson");
         document.getElementById("aiTabXuean").classList.toggle("is-on", kind === "xuean");
+        renderPeriodMenus();
         renderDoc();
+      }
+
+      function syncAiSwitchChrome() {
+        var unitMode = !!(aiSession && aiSession.mode === "unit");
+        document.getElementById("aiUnitItem").hidden = !unitMode;
+        document.getElementById("aiUnitLine").hidden = !unitMode;
+        document.getElementById("aiLessonCaret").hidden = !(aiSession && aiSession.byPeriod);
+        document.getElementById("aiXueanCaret").hidden = !(aiSession && aiSession.byPeriod);
       }
 
       function closePeriodMenus() {
@@ -2089,6 +2263,7 @@
       function openLessonAiPage() {
         var leaf = currentLeaf();
         aiSession = {
+          mode: "lesson",
           kind: "lesson",
           period: 1,
           byPeriod: document.getElementById("lessonByPeriod").checked,
@@ -2104,8 +2279,7 @@
         aiPromptMenu.hidden = true;
         closePeriodMenus();
         document.getElementById("aiFullTitle").textContent = "AI备课 · " + pathLabels().join(" / ");
-        document.getElementById("aiLessonCaret").hidden = !aiSession.byPeriod;
-        document.getElementById("aiXueanCaret").hidden = !aiSession.byPeriod;
+        syncAiSwitchChrome();
         setAiKind("lesson");
         renderPeriodMenus();
         aiFull.classList.add("is-open");
@@ -2118,6 +2292,56 @@
         simulateAiReply(first, true);
       }
 
+      function buildUnitFirstPrompt() {
+        var extra = (document.getElementById("unitPrompt").value || "").trim();
+        var unit = findById(SCHEME.tree, unitId);
+        var parts = [
+          "教学内容：" + (unit ? unit.name : "单元"),
+          "计划" + unitHours + "个课时"
+        ];
+        if (document.getElementById("unitByPeriod").checked) parts.push("按课时生成");
+        if (extra) parts.push("补充要求：" + extra);
+        else parts.push("若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。");
+        return parts.join("\n");
+      }
+
+      function openUnitAiPage() {
+        var unit = findById(SCHEME.tree, unitId);
+        var leaf = firstUnitLeaf(unit && unit.children);
+        aiSession = {
+          mode: "unit",
+          kind: "unit",
+          period: 1,
+          byPeriod: document.getElementById("unitByPeriod").checked,
+          hours: leaf ? sumHours(leaf) : 1,
+          unitHours: unitHours || 1,
+          unitId: unitId,
+          unitName: unit ? unit.name : "单元",
+          leafId: leaf ? leaf.id : "",
+          leafName: leaf ? leaf.name : (unit ? unit.name : "单元"),
+          type: "",
+          revised: false
+        };
+        aiFollowupSent = false;
+        aiBusy = false;
+        aiChat.innerHTML = "";
+        aiInput.value = "";
+        aiPromptMenu.hidden = true;
+        closePeriodMenus();
+        document.getElementById("aiFullTitle").textContent = "AI备课 · " + aiSession.unitName;
+        syncAiSwitchChrome();
+        setAiKind("unit");
+        renderPeriodMenus();
+        aiFull.classList.add("is-open");
+        aiFull.classList.remove("is-doc-only");
+        document.getElementById("aiDocRestore").hidden = true;
+        document.getElementById("aiDocExpand").hidden = false;
+        aiFull.setAttribute("aria-hidden", "false");
+        var first = buildUnitFirstPrompt();
+        appendChat("user", first);
+        simulateAiReply(first, true);
+      }
+
       function closeLessonAiPage() {
         aiFull.classList.remove("is-open");
         aiFull.setAttribute("aria-hidden", "true");
@@ -2126,6 +2350,12 @@
       }
 
       document.getElementById("aiFullClose").addEventListener("click", closeLessonAiPage);
+      document.getElementById("aiTabUnit").addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (!aiSession) return;
+        closePeriodMenus();
+        setAiKind("unit");
+      });
       document.getElementById("aiTabLesson").addEventListener("click", function (e) {
         e.stopPropagation();
         setAiKind("lesson");
@@ -2190,18 +2420,44 @@
       var uploadedDocs = [];
 
       function contentName() {
+        if (aiSession && aiSession.mode === "unit") return aiSession.unitName || "单元";
         return (aiSession && aiSession.leafName) || (currentLeaf() && currentLeaf().name) || "教学内容";
       }
 
-      function wordFileName(kind, period) {
+      function wordFileName(kind, period, leafName) {
+        if (kind === "unit") return "单元教案-" + contentName() + ".docx";
         var prefix = kind === "xuean" ? "学案" : "教案";
-        var name = prefix + "-" + contentName();
+        var name = prefix + "-" + (leafName || contentName());
         if (aiSession && aiSession.byPeriod && period) name += "-第" + period + "课时";
         return name + ".docx";
       }
 
+      function collectUnitPeriodItems(kind, nodes, items) {
+        (nodes || []).forEach(function (node) {
+          if (isLeaf(node)) {
+            var hours = sumHours(node);
+            for (var n = 1; n <= hours; n++) {
+              items.push({ kind: kind, period: n, leafId: node.id, leafName: node.name });
+            }
+            return;
+          }
+          collectUnitPeriodItems(kind, node.children, items);
+        });
+      }
+
       function defaultExportItems() {
         var items = [];
+        if (aiSession && aiSession.mode === "unit") {
+          items.push({ kind: "unit", period: 0 });
+          if (aiSession.byPeriod) {
+            collectUnitPeriodItems("lesson", unitSchemeChildren(), items);
+            collectUnitPeriodItems("xuean", unitSchemeChildren(), items);
+          } else {
+            items.push({ kind: "lesson", period: 0, leafName: aiSession.unitName });
+            items.push({ kind: "xuean", period: 0, leafName: aiSession.unitName });
+          }
+          return items;
+        }
         if (aiSession && aiSession.byPeriod) {
           var n;
           for (n = 1; n <= aiSession.hours; n++) items.push({ kind: "lesson", period: n });
@@ -2215,7 +2471,7 @@
 
       function downloadWordFiles(items) {
         items.forEach(function (item) {
-          var filename = wordFileName(item.kind, item.period);
+          var filename = wordFileName(item.kind, item.period, item.leafName);
           var title = filename.replace(/\.docx$/, "");
           var blob = new Blob(["\ufeff" + title], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
           var a = document.createElement("a");
@@ -2230,6 +2486,27 @@
 
       function renderExportChoices() {
         exportBody.innerHTML = "";
+        var unitMode = aiSession && aiSession.mode === "unit";
+        document.querySelector("#exportMask .export-panel").classList.toggle("is-tree", !!unitMode);
+        if (unitMode) {
+          var unitWrap = document.createElement("div");
+          unitWrap.className = "export-group";
+          var unitTitle = document.createElement("div");
+          unitTitle.className = "export-group-title";
+          unitTitle.textContent = "单元教案";
+          unitWrap.appendChild(unitTitle);
+          var unitLabel = document.createElement("label");
+          unitLabel.className = "export-item";
+          var unitChk = document.createElement("input");
+          unitChk.type = "checkbox";
+          unitChk.className = "export-chk";
+          unitChk.setAttribute("data-kind", "unit");
+          unitChk.setAttribute("data-period", "0");
+          unitLabel.appendChild(unitChk);
+          unitLabel.appendChild(document.createTextNode("单元教案-" + (aiSession.unitName || "单元")));
+          unitWrap.appendChild(unitLabel);
+          exportBody.appendChild(unitWrap);
+        }
         [
           { kind: "lesson", title: "课时教案" },
           { kind: "xuean", title: "学案" }
@@ -2240,17 +2517,21 @@
           title.className = "export-group-title";
           title.textContent = group.title;
           wrap.appendChild(title);
-          for (var n = 1; n <= aiSession.hours; n++) {
-            var label = document.createElement("label");
-            label.className = "export-item";
-            var chk = document.createElement("input");
-            chk.type = "checkbox";
-            chk.className = "export-chk";
-            chk.setAttribute("data-kind", group.kind);
-            chk.setAttribute("data-period", String(n));
-            label.appendChild(chk);
-            label.appendChild(document.createTextNode(group.title + "-" + periodLabel(n)));
-            wrap.appendChild(label);
+          if (unitMode) {
+            appendUnitPeriodTree(wrap, group.kind, true);
+          } else {
+            for (var n = 1; n <= aiSession.hours; n++) {
+              var label = document.createElement("label");
+              label.className = "export-item";
+              var chk = document.createElement("input");
+              chk.type = "checkbox";
+              chk.className = "export-chk";
+              chk.setAttribute("data-kind", group.kind);
+              chk.setAttribute("data-period", String(n));
+              label.appendChild(chk);
+              label.appendChild(document.createTextNode(group.title + "-" + periodLabel(n)));
+              wrap.appendChild(label);
+            }
           }
           exportBody.appendChild(wrap);
         });
@@ -2259,7 +2540,12 @@
 
       function selectedExportItems() {
         return Array.prototype.map.call(exportBody.querySelectorAll(".export-chk:checked"), function (chk) {
-          return { kind: chk.getAttribute("data-kind"), period: Number(chk.getAttribute("data-period")) };
+          return {
+            kind: chk.getAttribute("data-kind"),
+            period: Number(chk.getAttribute("data-period")),
+            leafId: chk.getAttribute("data-leaf-id") || "",
+            leafName: chk.getAttribute("data-leaf-name") || ""
+          };
         });
       }
 
@@ -2303,6 +2589,10 @@
 
       function goMinePrep(files) {
         var leaf = currentLeaf();
+        if (aiSession && aiSession.mode === "unit") {
+          var picked = (files || []).filter(function (file) { return file.leafId; })[0];
+          leaf = picked ? findById(SCHEME.tree, picked.leafId) : (aiSession.leafId ? findById(SCHEME.tree, aiSession.leafId) : null);
+        }
         var payload = {
           type: "beike-mine-open-lesson",
           leafId: leaf && leaf.id,
@@ -2330,7 +2620,13 @@
 
       function finishUpload(items) {
         var files = items.map(function (item) {
-          return { name: wordFileName(item.kind, item.period), kind: item.kind, period: item.period };
+          return {
+            name: wordFileName(item.kind, item.period, item.leafName),
+            kind: item.kind === "xuean" ? "学案" : item.kind === "unit" ? "单元教案" : "教案",
+            period: item.period,
+            leafId: item.leafId || "",
+            leafName: item.leafName || ""
+          };
         });
         uploadedDocs = files;
         toast("已导出所选内容并上传", {
