@@ -6,13 +6,14 @@
   <title>备课合并预览 · 果之产研教育教学智能平台</title>
   <script>
     (function () {
-      var base = "https://cdn.jsdelivr.net/gh/maxchouchouchou-boop/report@3f56b7b49b9460c1ca78b816e7743256b2e7df6a/beike-prototype";
+      var base = "https://cdn.jsdelivr.net/gh/maxchouchouchou-boop/report@b0f1987709a559963cfd7e9940372c8558cbe089/beike-prototype";
       if (location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost") {
         base = ".";
       }
+      var bust = "v=" + Date.now();
       var css = document.createElement("link");
       css.rel = "stylesheet";
-      css.href = base + "/preview.styles.css";
+      css.href = base + "/preview.styles.css?" + bust;
       document.head.appendChild(css);
       function load(src, next) {
         var s = document.createElement("script");
@@ -22,8 +23,8 @@
         document.body.appendChild(s);
       }
       window.addEventListener("DOMContentLoaded", function () {
-        load(base + "/module-docs.js", function () {
-          load(base + "/shell.js", function () {});
+        load(base + "/module-docs.js?" + bust, function () {
+          load(base + "/shell.js?" + bust, function () {});
         });
       });
     })();
@@ -147,6 +148,11 @@
     <button type="button" data-more="帮助中心">帮助中心</button>
   </div>
   <div class="toast" id="toast" hidden></div>
+
+  <div class="mine-scheme-float" id="mineSchemeFloat" data-host-owned="1" role="tablist" aria-label="方案 A / 方案 B" hidden>
+    <button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="a">方案 A</button>
+    <button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="b">方案 B</button>
+  </div>
 
   <div class="gz-page-veil" id="pageVeil" aria-hidden="true"></div>
 

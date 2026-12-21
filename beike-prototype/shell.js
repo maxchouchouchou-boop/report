@@ -85,7 +85,36 @@
         } catch (err) {}
       }
 
-      frame.addEventListener("load", paintFrameWhite);
+      var pendingMineLesson = null;
+
+      function sendMineLesson(payload) {
+        if (!payload) return;
+        try {
+          var win = frame.contentWindow;
+          if (win && win.postMessage) win.postMessage(payload, "*");
+        } catch (err) {}
+      }
+
+      frame.addEventListener("load", function () {
+        paintFrameWhite();
+        if (state.view === "mine") {
+          var scheme = pendingMineScheme || "b";
+          pendingMineScheme = scheme;
+          syncMineSchemeTabs(scheme);
+          try {
+            var win = frame.contentWindow;
+            if (win && typeof win.__mineSetScheme === "function") {
+              win.__mineSetScheme(scheme);
+            } else if (win && win.postMessage) {
+              win.postMessage({ type: "beike-set-scheme", scheme: scheme }, "*");
+            }
+          } catch (err) {}
+          if (pendingMineLesson) {
+            sendMineLesson(pendingMineLesson);
+            setTimeout(function () { sendMineLesson(pendingMineLesson); }, 240);
+          }
+        }
+      });
 
       function parseHash() {
         var raw = (location.hash || "").replace(/^#/, "");
@@ -157,6 +186,133 @@
         return state.primary === "教学" && state.secondaryId === "beike";
       }
 
+      var mineSchemeFloat = document.getElementById("mineSchemeFloat");
+      var pendingMineScheme = null;
+
+      function syncMineSchemeTabs(which) {
+        if (!mineSchemeFloat) return;
+        var isA = which !== "b";
+        Array.prototype.forEach.call(mineSchemeFloat.querySelectorAll(".mine-scheme-tab"), function (tab) {
+          var on = tab.getAttribute("data-scheme") === (isA ? "a" : "b");
+          tab.classList.toggle("is-on", on);
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+        });
+      }
+
+      function setMineSchemeFloatVisible(show) {
+        if (!mineSchemeFloat) return;
+        mineSchemeFloat.hidden = !show;
+        mineSchemeFloat.classList.toggle("is-visible", !!show);
+        mineSchemeFloat.setAttribute("aria-hidden", show ? "false" : "true");
+      }
+
+      function requestMineScheme(which) {
+        var next = which === "b" ? "b" : "a";
+        pendingMineScheme = next;
+        syncMineSchemeTabs(next);
+        var applied = false;
+        try {
+          var win = frame.contentWindow;
+          /* 只走一条通道，避免 setScheme 被调用两次导致蒙层计数错乱 */
+          if (win && typeof win.__mineSetScheme === "function") {
+            win.__mineSetScheme(next);
+            applied = true;
+          } else if (win && win.postMessage) {
+            win.postMessage({ type: "beike-set-scheme", scheme: next }, "*");
+            applied = true;
+          }
+        } catch (err) {}
+        toast(applied ? ("已切换到方案 " + (next === "b" ? "B" : "A")) : "正在加载我的备课…");
+        return applied;
+      }
+
+      function enableHostSchemeFloatDrag(bar) {
+        if (!bar || bar.__dragWired) return;
+        bar.__dragWired = true;
+        var active = false;
+        var dragging = false;
+        var startX = 0;
+        var startY = 0;
+        var origL = 0;
+        var origT = 0;
+        var pid = null;
+
+        function onMove(e) {
+          if (!active || (pid != null && e.pointerId !== pid)) return;
+          var dx = e.clientX - startX;
+          var dy = e.clientY - startY;
+          if (!dragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+            dragging = true;
+            bar.__suppressClick = true;
+            bar.classList.add("is-dragging");
+            var rect = bar.getBoundingClientRect();
+            origL = rect.left;
+            origT = rect.top;
+            startX = e.clientX;
+            startY = e.clientY;
+            bar.style.left = origL + "px";
+            bar.style.top = origT + "px";
+            bar.style.right = "auto";
+            try { bar.setPointerCapture(pid); } catch (err) {}
+          }
+          if (!dragging) return;
+          e.preventDefault();
+          var maxX = Math.max(0, document.documentElement.clientWidth - bar.offsetWidth);
+          var maxY = Math.max(0, document.documentElement.clientHeight - bar.offsetHeight);
+          bar.style.left = Math.min(maxX, Math.max(0, origL + (e.clientX - startX))) + "px";
+          bar.style.top = Math.min(maxY, Math.max(0, origT + (e.clientY - startY))) + "px";
+        }
+
+        function onUp(e) {
+          if (!active || (pid != null && e.pointerId !== pid)) return;
+          var wasDragging = dragging;
+          active = false;
+          document.removeEventListener("pointermove", onMove, true);
+          document.removeEventListener("pointerup", onUp, true);
+          document.removeEventListener("pointercancel", onUp, true);
+          try { if (pid != null) bar.releasePointerCapture(pid); } catch (err) {}
+          pid = null;
+          bar.classList.remove("is-dragging");
+          dragging = false;
+          if (wasDragging) {
+            bar.__suppressClick = true;
+            setTimeout(function () { bar.__suppressClick = false; }, 80);
+          }
+        }
+
+        /* 整条悬浮条都可拖：含 A/B 按钮；移动超阈值才算拖，否则仍点切换 */
+        bar.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0) return;
+          active = true;
+          dragging = false;
+          bar.__suppressClick = false;
+          pid = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          document.addEventListener("pointermove", onMove, true);
+          document.addEventListener("pointerup", onUp, true);
+          document.addEventListener("pointercancel", onUp, true);
+        });
+      }
+
+      function wireHostSchemeFloat() {
+        if (!mineSchemeFloat || mineSchemeFloat.__schemeWired) return;
+        mineSchemeFloat.__schemeWired = true;
+        enableHostSchemeFloatDrag(mineSchemeFloat);
+        mineSchemeFloat.addEventListener("click", function (e) {
+          if (mineSchemeFloat.__suppressClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          var tab = e.target && e.target.closest && e.target.closest(".mine-scheme-tab");
+          if (!tab || !mineSchemeFloat.contains(tab)) return;
+          e.preventDefault();
+          e.stopPropagation();
+          requestMineScheme(tab.getAttribute("data-scheme"));
+        });
+      }
+
       function renderMain() {
         if (inBeike()) {
           var view = MODULES[state.view] ? state.view : "home";
@@ -170,11 +326,21 @@
           frame.title = mod.label;
           loadModule(mod);
           setHash(view === "home" ? "" : view);
+          setMineSchemeFloatVisible(view === "mine");
+          if (view === "mine") {
+            wireHostSchemeFloat();
+            if (!pendingMineScheme) pendingMineScheme = "b";
+            syncMineSchemeTabs(pendingMineScheme);
+          } else {
+            pendingMineScheme = null;
+          }
         } else {
           beikeHead.hidden = true;
           frame.hidden = true;
           blankPane.hidden = true;
           placeholder.hidden = false;
+          setMineSchemeFloatVisible(false);
+          pendingMineScheme = null;
           if (location.hash) history.replaceState(null, "", location.pathname + location.search);
         }
       }
@@ -309,6 +475,11 @@
         pageVeil.classList.remove("is-open");
         pageVeil.setAttribute("aria-hidden", "true");
       }
+      function forceClosePageVeil() {
+        veilCount = 0;
+        pageVeil.classList.remove("is-open");
+        pageVeil.setAttribute("aria-hidden", "true");
+      }
 
       window.addEventListener("message", function (e) {
         var data = e.data || {};
@@ -317,7 +488,21 @@
         if (data.type === "beike-ai-close") closeAiFull();
         if (data.type === "beike-veil-open") openPageVeil();
         if (data.type === "beike-veil-close") closePageVeil();
+        if (data.type === "beike-veil-force-close") forceClosePageVeil();
         if (data.type === "beike-nav" && data.view) showView(data.view);
+        if (data.type === "beike-mine-open-lesson") {
+          pendingMineLesson = data;
+          closeAiFull();
+          forceClosePageVeil();
+          showView("mine");
+          setHash("mine");
+          sendMineLesson(data);
+          setTimeout(function () { sendMineLesson(pendingMineLesson); }, 280);
+        }
+        if (data.type === "beike-scheme-changed") {
+          pendingMineScheme = data.scheme === "b" ? "b" : "a";
+          syncMineSchemeTabs(pendingMineScheme);
+        }
       });
 
       showView(parseHash());
