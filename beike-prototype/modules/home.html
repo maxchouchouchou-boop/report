@@ -604,7 +604,7 @@
     .hours-chip strong {
       font-weight: 650;
       color: #2f6fed;
-      margin: 0 2px;
+      margin: 0 1px;
     }
 
     .composer-body { position: relative; min-height: 220px; }
@@ -889,7 +889,7 @@
                   <div class="dd-menu" id="unitMenu" role="listbox" aria-label="单元内容"></div>
                 </div>
               </div>
-              <div class="hours-chip" id="unitHoursChip" hidden aria-live="polite">计划课时 <strong id="unitHoursVal">0</strong> 课时</div>
+              <div class="hours-chip" id="unitHoursChip" hidden aria-live="polite">计划<strong id="unitHoursVal">0</strong>个课时</div>
             </div>
             <div class="composer-body">
               <textarea class="prompt" id="unitPrompt" placeholder="若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。"></textarea>
@@ -1217,7 +1217,7 @@
       });
       document.getElementById("unitSend").addEventListener("click", function () {
         if (!unitId) { toast("请选择单元内容"); return; }
-        toast("已开始生成「" + unitLabel.textContent + "」单元设计 · 计划 " + unitHours + " 课时（示意）");
+        toast("已开始生成「" + unitLabel.textContent + "」单元设计 · 计划 " + unitHours + " 个课时（示意）");
       });
 
       function openUpload() { uploadMask.hidden = false; }
