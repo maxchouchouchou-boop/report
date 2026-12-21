@@ -2523,7 +2523,7 @@
       function openBPrepFull(leafId) {
         var leaf = findLeafById(leafId);
         if (leaf) {
-          state.selected = leaf.id;
+          state.selectedId = leaf.id;
           renderTree();
           renderResources();
         }
@@ -3179,10 +3179,59 @@
         });
       });
 
+      function findLeafByName(name) {
+        var hit = null;
+        walkLeaves(SCHEME, []).some(function (leaf) {
+          if (leaf.name === name) { hit = leaf; return true; }
+          return false;
+        });
+        return hit;
+      }
+
+      function openUploadedLesson(data) {
+        var leaf = (data.leafId && findLeafById(data.leafId)) || (data.leafName && findLeafByName(data.leafName));
+        if (leaf) state.selectedId = leaf.id;
+        state.resType = data.resType || "教案";
+        document.querySelectorAll(".res-tab").forEach(function (b) {
+          var on = b.getAttribute("data-res") === state.resType;
+          b.classList.toggle("is-on", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        var list = state.resources[state.resType] || (state.resources[state.resType] = []);
+        (data.files || []).forEach(function (file) {
+          if (!file || !file.name) return;
+          var exists = list.some(function (row) { return row.name === file.name; });
+          if (exists) return;
+          list.push({
+            name: file.name,
+            type: file.type || "doc",
+            time: "2026-12-21 15:10",
+            kind: state.resType
+          });
+        });
+        renderTree();
+        renderResources();
+        var page = document.getElementById("minePage");
+        var scheme = page ? page.getAttribute("data-scheme") : "b";
+        if (leaf && scheme !== "a") {
+          if (isBPrepOpen()) {
+            var title = findEl("bPrepFullTitle") || document.getElementById("bPrepFullTitle");
+            if (title) title.textContent = leaf.name;
+            renderResources();
+          } else {
+            openBPrepFull(leaf.id);
+          }
+        }
+      }
+
       window.addEventListener("message", function (e) {
         var data = e && e.data;
-        if (!data || data.type !== "beike-set-scheme") return;
-        setScheme(data.scheme === "b" ? "b" : "a");
+        if (!data || !data.type) return;
+        if (data.type === "beike-set-scheme") {
+          setScheme(data.scheme === "b" ? "b" : "a");
+          return;
+        }
+        if (data.type === "beike-mine-open-lesson") openUploadedLesson(data);
       });
 
       mountAddActions();

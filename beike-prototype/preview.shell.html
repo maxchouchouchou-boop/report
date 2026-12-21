@@ -752,6 +752,16 @@
         } catch (err) {}
       }
 
+      var pendingMineLesson = null;
+
+      function sendMineLesson(payload) {
+        if (!payload) return;
+        try {
+          var win = frame.contentWindow;
+          if (win && win.postMessage) win.postMessage(payload, "*");
+        } catch (err) {}
+      }
+
       frame.addEventListener("load", function () {
         paintFrameWhite();
         if (state.view === "mine") {
@@ -766,6 +776,10 @@
               win.postMessage({ type: "beike-set-scheme", scheme: scheme }, "*");
             }
           } catch (err) {}
+          if (pendingMineLesson) {
+            sendMineLesson(pendingMineLesson);
+            setTimeout(function () { sendMineLesson(pendingMineLesson); }, 240);
+          }
         }
       });
 
@@ -1143,6 +1157,15 @@
         if (data.type === "beike-veil-close") closePageVeil();
         if (data.type === "beike-veil-force-close") forceClosePageVeil();
         if (data.type === "beike-nav" && data.view) showView(data.view);
+        if (data.type === "beike-mine-open-lesson") {
+          pendingMineLesson = data;
+          closeAiFull();
+          forceClosePageVeil();
+          showView("mine");
+          setHash("mine");
+          sendMineLesson(data);
+          setTimeout(function () { sendMineLesson(pendingMineLesson); }, 280);
+        }
         if (data.type === "beike-scheme-changed") {
           pendingMineScheme = data.scheme === "b" ? "b" : "a";
           syncMineSchemeTabs(pendingMineScheme);
