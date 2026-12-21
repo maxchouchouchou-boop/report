@@ -734,9 +734,8 @@
     }
     .ai-full.is-doc-only .ai-left { display: none; }
     .ai-left {
-      flex: 0 0 42%;
-      max-width: 560px;
-      min-width: 360px;
+      flex: 1 1 50%;
+      min-width: 0;
       display: flex;
       flex-direction: column;
       background: #fff;
@@ -753,23 +752,10 @@
       border-bottom: 1px solid #eef1f6;
     }
     .ai-switch-line {
-      width: 56px;
-      height: 2px;
-      background: linear-gradient(90deg, #c5d4ea, #2f6fed);
-      border-radius: 99px;
-      position: relative;
+      width: 48px;
+      height: 1px;
+      background: #c5d0de;
       flex: 0 0 auto;
-    }
-    .ai-switch-line::after {
-      content: "";
-      position: absolute;
-      right: -1px;
-      top: 50%;
-      width: 6px;
-      height: 6px;
-      border-top: 2px solid #2f6fed;
-      border-right: 2px solid #2f6fed;
-      transform: translateY(-50%) rotate(45deg);
     }
     .ai-switch-item { position: relative; }
     .ai-switch-btn {
@@ -1022,7 +1008,7 @@
       place-items: center;
     }
     .ai-right {
-      flex: 1;
+      flex: 1 1 50%;
       min-width: 0;
       min-height: 0;
       display: flex;
@@ -1103,15 +1089,133 @@
       position: fixed;
       right: 20px;
       bottom: 20px;
-      z-index: 90;
+      z-index: 96;
       min-width: 200px;
-      max-width: 380px;
+      max-width: 460px;
       padding: 10px 12px;
       border-radius: 8px;
       background: #1c2834;
       color: #fff;
       box-shadow: 0 8px 24px rgba(28, 40, 52, 0.18);
       font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .toast[hidden] { display: none !important; }
+    .toast-action {
+      flex: 0 0 auto;
+      height: 26px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 6px;
+      background: #2f6fed;
+      color: #fff;
+      font-size: 12px;
+    }
+    .export-panel { width: min(460px, 100%); }
+    .export-panel .panel-h { gap: 12px; }
+    .export-all {
+      margin-left: auto;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid #d6e0ee;
+      border-radius: 6px;
+      background: #fff;
+      color: #2f6fed;
+      font-size: 12px;
+    }
+    .export-group { margin-bottom: 14px; }
+    .export-group:last-child { margin-bottom: 0; }
+    .export-group-title {
+      margin-bottom: 8px;
+      color: #1c2834;
+      font-weight: 650;
+      font-size: 13px;
+    }
+    .export-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: #344054;
+      font-size: 13px;
+    }
+    .export-item:hover { background: #f5f8fc; }
+    .mine-prep {
+      position: fixed;
+      inset: 0;
+      z-index: 84;
+      background: #f4f7fb;
+      display: none;
+      flex-direction: column;
+    }
+    .mine-prep.is-open { display: flex; }
+    .mine-prep-head {
+      flex: 0 0 52px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 16px;
+      background: #fff;
+      border-bottom: 1px solid #e6edf5;
+    }
+    .mine-prep-back {
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid #d6e0ee;
+      border-radius: 8px;
+      background: #fff;
+      color: #344054;
+    }
+    .mine-prep-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+    }
+    .mine-prep-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 20px 24px;
+    }
+    .mine-prep-card {
+      max-width: 860px;
+      background: #fff;
+      border: 1px solid #e6edf5;
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .mine-prep-card h3 { margin: 0 0 6px; font-size: 18px; }
+    .mine-prep-meta { margin: 0 0 12px; color: #667085; font-size: 13px; }
+    .mine-prep-tabs {
+      display: inline-block;
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #2f6fed;
+      color: #2f6fed;
+      font-weight: 650;
+      font-size: 13px;
+    }
+    .mine-prep-file {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid #eef1f6;
+      font-size: 13px;
+    }
+    .mine-prep-file .doc-ico {
+      width: 28px;
+      height: 32px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, #5b9cff, #2f6fed);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 9px;
+      font-weight: 700;
     }
 
     .panel-mask {
@@ -1123,6 +1227,7 @@
       place-items: center;
       padding: 20px;
     }
+    .panel-mask.export-mask { z-index: 92; }
     .panel {
       width: min(420px, 100%);
       background: #fff;
@@ -1370,6 +1475,35 @@
     </div>
   </div>
 
+  <div class="panel-mask export-mask" id="exportMask" hidden>
+    <div class="panel export-panel" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
+      <div class="panel-h">
+        <span id="exportTitle">选择导出内容</span>
+        <button type="button" class="export-all" id="exportSelectAll">全选</button>
+      </div>
+      <div class="panel-b" id="exportBody"></div>
+      <div class="panel-f">
+        <button type="button" class="btn" id="exportCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="exportOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mine-prep" id="minePrep" aria-hidden="true">
+    <div class="mine-prep-head">
+      <button type="button" class="mine-prep-back" id="minePrepBack">返回</button>
+      <h2>我的备课 · 进入备课</h2>
+    </div>
+    <div class="mine-prep-body">
+      <div class="mine-prep-card">
+        <h3 id="minePrepTitle">课时</h3>
+        <p class="mine-prep-meta" id="minePrepMeta"></p>
+        <div class="mine-prep-tabs">教案</div>
+        <div id="minePrepFiles"></div>
+      </div>
+    </div>
+  </div>
+
   <div class="ai-full" id="aiFull" aria-hidden="true">
     <div class="ai-full-head">
       <h2 id="aiFullTitle">AI备课</h2>
@@ -1555,16 +1689,32 @@
         lessonHoursChip.hidden = false;
         lessonByPeriodWrap.hidden = false;
       }
-      function toast(msg) {
+      function toast(msg, opts) {
+        opts = opts || {};
         if (!toastEl) {
           toastEl = document.createElement("div");
           toastEl.className = "toast";
           document.body.appendChild(toastEl);
         }
-        toastEl.textContent = msg;
+        toastEl.innerHTML = "";
+        var text = document.createElement("span");
+        text.textContent = msg;
+        toastEl.appendChild(text);
+        if (opts.actionLabel) {
+          var action = document.createElement("button");
+          action.type = "button";
+          action.className = "toast-action";
+          action.textContent = opts.actionLabel;
+          action.addEventListener("click", function () {
+            clearTimeout(toastTimer);
+            toastEl.hidden = true;
+            if (opts.onAction) opts.onAction();
+          });
+          toastEl.appendChild(action);
+        }
         toastEl.hidden = false;
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2200);
+        toastTimer = setTimeout(function () { toastEl.hidden = true; }, opts.duration || 2200);
       }
 
       function closeAllDd() {
@@ -2113,14 +2263,168 @@
         document.getElementById("aiDocRestore").hidden = true;
         document.getElementById("aiDocExpand").hidden = false;
       });
+      var exportMask = document.getElementById("exportMask");
+      var exportBody = document.getElementById("exportBody");
+      var exportMode = "download";
+      var uploadedDocs = [];
+
+      function contentName() {
+        return (aiSession && aiSession.leafName) || (currentLeaf() && currentLeaf().name) || "教学内容";
+      }
+
+      function wordFileName(kind, period) {
+        var prefix = kind === "xuean" ? "学案" : "教案";
+        var name = prefix + "-" + contentName();
+        if (aiSession && aiSession.byPeriod && period) name += "-第" + period + "课时";
+        return name + ".docx";
+      }
+
+      function defaultExportItems() {
+        var items = [];
+        if (aiSession && aiSession.byPeriod) {
+          var n;
+          for (n = 1; n <= aiSession.hours; n++) items.push({ kind: "lesson", period: n });
+          for (n = 1; n <= aiSession.hours; n++) items.push({ kind: "xuean", period: n });
+        } else {
+          items.push({ kind: "lesson", period: 0 });
+          items.push({ kind: "xuean", period: 0 });
+        }
+        return items;
+      }
+
+      function downloadWordFiles(items) {
+        items.forEach(function (item) {
+          var filename = wordFileName(item.kind, item.period);
+          var title = filename.replace(/\.docx$/, "");
+          var blob = new Blob(["\ufeff" + title], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+          var a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        });
+      }
+
+      function renderExportChoices() {
+        exportBody.innerHTML = "";
+        [
+          { kind: "lesson", title: "课时教案" },
+          { kind: "xuean", title: "学案" }
+        ].forEach(function (group) {
+          var wrap = document.createElement("div");
+          wrap.className = "export-group";
+          var title = document.createElement("div");
+          title.className = "export-group-title";
+          title.textContent = group.title;
+          wrap.appendChild(title);
+          for (var n = 1; n <= aiSession.hours; n++) {
+            var label = document.createElement("label");
+            label.className = "export-item";
+            var chk = document.createElement("input");
+            chk.type = "checkbox";
+            chk.className = "export-chk";
+            chk.setAttribute("data-kind", group.kind);
+            chk.setAttribute("data-period", String(n));
+            label.appendChild(chk);
+            label.appendChild(document.createTextNode(group.title + "-" + periodLabel(n)));
+            wrap.appendChild(label);
+          }
+          exportBody.appendChild(wrap);
+        });
+        document.getElementById("exportSelectAll").textContent = "全选";
+      }
+
+      function selectedExportItems() {
+        return Array.prototype.map.call(exportBody.querySelectorAll(".export-chk:checked"), function (chk) {
+          return { kind: chk.getAttribute("data-kind"), period: Number(chk.getAttribute("data-period")) };
+        });
+      }
+
+      function openExportModal(mode) {
+        exportMode = mode;
+        document.getElementById("exportTitle").textContent = mode === "upload" ? "选择上传内容" : "选择下载内容";
+        renderExportChoices();
+        exportMask.hidden = false;
+      }
+
+      function closeExportModal() {
+        exportMask.hidden = true;
+      }
+
+      function showUploadedPrep(files) {
+        uploadedDocs = files.slice();
+        var leaf = currentLeaf();
+        document.getElementById("minePrepTitle").textContent = contentName();
+        document.getElementById("minePrepMeta").textContent =
+          "教学内容：" + pathLabels().join(" / ") + "　　已上传 " + files.length + " 份 Word";
+        var box = document.getElementById("minePrepFiles");
+        box.innerHTML = "";
+        files.forEach(function (file) {
+          var row = document.createElement("div");
+          row.className = "mine-prep-file";
+          row.innerHTML = '<span class="doc-ico">DOC</span><span></span>';
+          row.lastChild.textContent = file.name;
+          box.appendChild(row);
+        });
+        var prep = document.getElementById("minePrep");
+        prep.classList.add("is-open");
+        prep.setAttribute("aria-hidden", "false");
+        if (leaf) prep.setAttribute("data-leaf-id", leaf.id);
+      }
+
+      function closeUploadedPrep() {
+        var prep = document.getElementById("minePrep");
+        prep.classList.remove("is-open");
+        prep.setAttribute("aria-hidden", "true");
+      }
+
+      function finishUpload(items) {
+        var files = items.map(function (item) {
+          return { name: wordFileName(item.kind, item.period), kind: item.kind, period: item.period };
+        });
+        uploadedDocs = files;
+        toast("已导出所选内容并上传", {
+          duration: 3000,
+          actionLabel: "去查看",
+          onAction: function () { showUploadedPrep(files); }
+        });
+      }
+
       document.getElementById("aiDownloadWord").addEventListener("click", function () {
-        toast("已开始下载 Word（示意）");
+        if (!aiSession) return;
+        if (aiSession.byPeriod) openExportModal("download");
+        else downloadWordFiles(defaultExportItems());
       });
       document.getElementById("aiUploadWord").addEventListener("click", function () {
-        toast("已导出 Word 并上传到平台教案（示意）");
+        if (!aiSession) return;
+        if (aiSession.byPeriod) openExportModal("upload");
+        else finishUpload(defaultExportItems());
       });
+      document.getElementById("exportSelectAll").addEventListener("click", function () {
+        var boxes = exportBody.querySelectorAll(".export-chk");
+        var allOn = Array.prototype.every.call(boxes, function (chk) { return chk.checked; });
+        Array.prototype.forEach.call(boxes, function (chk) { chk.checked = !allOn; });
+        document.getElementById("exportSelectAll").textContent = allOn ? "全选" : "取消全选";
+      });
+      document.getElementById("exportCancel").addEventListener("click", closeExportModal);
+      exportMask.addEventListener("click", function (e) {
+        if (e.target === exportMask) closeExportModal();
+      });
+      document.getElementById("exportOk").addEventListener("click", function () {
+        var items = selectedExportItems();
+        if (!items.length) { toast("请先选择要导出的内容"); return; }
+        closeExportModal();
+        if (exportMode === "download") downloadWordFiles(items);
+        else finishUpload(items);
+      });
+      document.getElementById("minePrepBack").addEventListener("click", closeUploadedPrep);
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && aiFull.classList.contains("is-open")) closeLessonAiPage();
+        if (e.key !== "Escape") return;
+        if (!exportMask.hidden) { closeExportModal(); return; }
+        if (document.getElementById("minePrep").classList.contains("is-open")) { closeUploadedPrep(); return; }
+        if (aiFull.classList.contains("is-open")) closeLessonAiPage();
       });
       document.addEventListener("click", function () {
         closePeriodMenus();
