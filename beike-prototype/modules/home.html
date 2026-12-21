@@ -606,6 +606,30 @@
       color: #2f6fed;
       margin: 0 1px;
     }
+    .hours-chip.is-text {
+      border: 0;
+      background: transparent;
+      padding: 0 2px;
+      color: #344054;
+    }
+    .gen-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      color: #344054;
+      font-size: 14px;
+      user-select: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .gen-check input {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: #2f6fed;
+      cursor: pointer;
+    }
 
     .composer-body { position: relative; min-height: 220px; }
     .prompt {
@@ -864,6 +888,11 @@
                   <div class="dd-menu" id="typeMenu" role="listbox" aria-label="课型"></div>
                 </div>
               </div>
+              <div class="hours-chip is-text" id="lessonHoursChip" hidden aria-live="polite">计划<strong id="lessonHoursVal">0</strong>个课时</div>
+              <label class="gen-check" id="lessonByPeriodWrap" hidden>
+                <input type="checkbox" id="lessonByPeriod" />
+                按课时生成
+              </label>
             </div>
             <div class="composer-body">
               <textarea class="prompt" id="lessonPrompt" placeholder="若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。"></textarea>
@@ -890,6 +919,10 @@
                 </div>
               </div>
               <div class="hours-chip" id="unitHoursChip" hidden aria-live="polite">计划<strong id="unitHoursVal">0</strong>个课时</div>
+              <label class="gen-check" id="unitByPeriodWrap" hidden>
+                <input type="checkbox" id="unitByPeriod" />
+                按课时生成
+              </label>
             </div>
             <div class="composer-body">
               <textarea class="prompt" id="unitPrompt" placeholder="若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。"></textarea>
@@ -990,9 +1023,14 @@
       var unitMenu = document.getElementById("unitMenu");
       var unitHoursChip = document.getElementById("unitHoursChip");
       var unitHoursVal = document.getElementById("unitHoursVal");
+      var unitByPeriodWrap = document.getElementById("unitByPeriodWrap");
+      var lessonHoursChip = document.getElementById("lessonHoursChip");
+      var lessonHoursVal = document.getElementById("lessonHoursVal");
+      var lessonByPeriodWrap = document.getElementById("lessonByPeriodWrap");
       var fileInput = document.getElementById("fileInput");
       var uploadMask = document.getElementById("uploadMask");
       var unitHours = 0;
+      var lessonHours = 0;
 
       function isLeaf(node) { return !node.children || !node.children.length; }
       function findById(nodes, id) {
@@ -1014,12 +1052,27 @@
         if (!unitId) {
           unitHours = 0;
           unitHoursChip.hidden = true;
+          unitByPeriodWrap.hidden = true;
           return;
         }
         var node = findById(SCHEME.tree, unitId);
         unitHours = sumHours(node);
         unitHoursVal.textContent = String(unitHours);
         unitHoursChip.hidden = false;
+        unitByPeriodWrap.hidden = false;
+      }
+      function syncLessonHours() {
+        var leaf = currentLeaf();
+        if (!leaf) {
+          lessonHours = 0;
+          lessonHoursChip.hidden = true;
+          lessonByPeriodWrap.hidden = true;
+          return;
+        }
+        lessonHours = sumHours(leaf);
+        lessonHoursVal.textContent = String(lessonHours);
+        lessonHoursChip.hidden = false;
+        lessonByPeriodWrap.hidden = false;
       }
       function toast(msg) {
         if (!toastEl) {
@@ -1076,6 +1129,7 @@
           contentLabel.textContent = "选择内容";
           contentLabel.classList.add("is-ph");
         }
+        syncLessonHours();
       }
 
       function currentLeaf() {
@@ -1213,11 +1267,13 @@
         var leaf = currentLeaf();
         if (!leaf) { toast("请先按备课方案选择到末级内容"); return; }
         if (!selectedType) { toast("请先设置课型"); return; }
-        toast("已开始生成「" + leaf.name + "」· " + selectedType + " 教案（示意）");
+        var byPeriod = document.getElementById("lessonByPeriod").checked;
+        toast("已开始生成「" + leaf.name + "」· " + selectedType + " 教案" + (byPeriod ? " · 按课时生成" : "") + "（示意）");
       });
       document.getElementById("unitSend").addEventListener("click", function () {
         if (!unitId) { toast("请选择单元内容"); return; }
-        toast("已开始生成「" + unitLabel.textContent + "」单元设计 · 计划 " + unitHours + " 个课时（示意）");
+        var byPeriod = document.getElementById("unitByPeriod").checked;
+        toast("已开始生成「" + unitLabel.textContent + "」单元设计 · 计划 " + unitHours + " 个课时" + (byPeriod ? " · 按课时生成" : "") + "（示意）");
       });
 
       function openUpload() { uploadMask.hidden = false; }
