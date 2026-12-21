@@ -749,6 +749,196 @@
       text-align: center;
       padding: 0;
     }
+
+    /* 个备进度：查看详情全屏 */
+    .ppd {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      color: var(--ref-ink);
+    }
+    .ppd[hidden] { display: none !important; }
+    .ppd-bar {
+      flex: 0 0 auto;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--ref-line);
+      background: #fff;
+    }
+    .ppd-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      color: #1c2834;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .ppd-back:hover { color: var(--ref-blue); }
+    .ppd-back svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    .ppd-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ppd-teacher {
+      flex: 0 0 auto;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 8px;
+      background: #f2f4f7;
+      color: #667085;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .ppd-tabs {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 8px;
+      border-bottom: 1px solid var(--ref-line);
+    }
+    .ppd-tab {
+      position: relative;
+      height: 44px;
+      padding: 0 16px;
+      border: 0;
+      background: transparent;
+      color: #667085;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .ppd-tab:hover { color: #344054; }
+    .ppd-tab.is-on { color: var(--ref-blue); font-weight: 650; }
+    .ppd-tab.is-on::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--ref-blue);
+    }
+    .ppd-toolbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid #eef1f6;
+    }
+    .ppd-count {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--ref-blue);
+      white-space: nowrap;
+    }
+    .ppd-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .ppd-search {
+      width: 220px;
+      height: 32px;
+      border: 1px solid #e4e9f2;
+      border-radius: 6px;
+      background: #f7f9fc;
+      padding: 0 10px 0 32px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='6.5' stroke='%2398a2b3'/%3E%3Cpath d='M16.5 16.5L20 20' stroke='%2398a2b3' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 10px center;
+      color: var(--ref-ink);
+      font-size: 13px;
+    }
+    .ppd-search::placeholder { color: #b0b8c6; }
+    .ppd-search:focus { outline: none; border-color: #a8c0ff; background-color: #fff; }
+    .ppd-download {
+      height: 32px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--ref-blue);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .ppd-download:hover { background: #1f5aef; }
+    .ppd-list {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 0 16px 24px;
+    }
+    .ppd-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 8px;
+      border-bottom: 1px solid #eef1f6;
+      border-radius: 8px;
+    }
+    .ppd-row:hover { background: #f8fbff; }
+    .ppd-ico {
+      width: 40px;
+      height: 44px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+    .ppd-ico.doc { background: linear-gradient(180deg, #5b9cff, #2f6fed); }
+    .ppd-ico.ppt { background: linear-gradient(180deg, #ff9a5b, #e6862f); }
+    .ppd-ico.pdf { background: linear-gradient(180deg, #ff7b7b, #e14b4b); }
+    .ppd-main { min-width: 0; }
+    .ppd-name {
+      font-size: 14px;
+      font-weight: 650;
+      color: #1c2834;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ppd-meta { margin-top: 4px; font-size: 12px; color: #98a2b3; }
+    .ppd-icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #98a2b3;
+      display: inline-grid;
+      place-items: center;
+    }
+    .ppd-icon-btn:hover { background: #f2f4f7; color: #344054; }
+    .ppd-icon-btn svg { width: 16px; height: 16px; }
+    .ppd-empty {
+      padding: 72px 16px;
+      text-align: center;
+      color: #98a2b3;
+      font-size: 14px;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -1453,7 +1643,7 @@
       position: fixed;
       right: 20px;
       bottom: 20px;
-      z-index: 20;
+      z-index: 90;
       min-width: 200px;
       padding: 10px 12px;
       border-radius: 8px;
@@ -2040,6 +2230,30 @@
         </aside>
       </div>
     </div>
+  </div>
+
+  <!-- 个备进度：查看详情全屏 -->
+  <div class="ppd" id="ppDetail" hidden role="dialog" aria-modal="true" aria-labelledby="ppDetailTitle">
+    <div class="ppd-bar">
+      <button type="button" class="ppd-back" id="ppDetailBack" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="ppd-title" id="ppDetailTitle">课时</span>
+      </button>
+      <span class="ppd-teacher" id="ppDetailTeacher"></span>
+    </div>
+    <div class="ppd-tabs" role="tablist" aria-label="资源类型">
+      <button type="button" class="ppd-tab is-on" role="tab" aria-selected="true" data-ppd-tab="教案">教案</button>
+      <button type="button" class="ppd-tab" role="tab" aria-selected="false" data-ppd-tab="课件">课件</button>
+      <button type="button" class="ppd-tab" role="tab" aria-selected="false" data-ppd-tab="习题">习题</button>
+    </div>
+    <div class="ppd-toolbar">
+      <div class="ppd-count" id="ppDetailCount">| 共0份教案</div>
+      <div class="ppd-tools">
+        <input class="ppd-search" type="search" id="ppDetailSearch" placeholder="搜索文件名称" aria-label="搜索文件名称" />
+        <button type="button" class="ppd-download" id="ppDetailDownload">下载</button>
+      </div>
+    </div>
+    <div class="ppd-list" id="ppDetailList"></div>
   </div>
 
   <div class="toast" id="toast" hidden></div>
@@ -3047,6 +3261,142 @@
         });
       }
 
+      /* 查看详情：全屏资源列表（对齐个备课时资源页） */
+      var PP_DETAIL_POOL = {
+        "教案": [
+          { name: "第一单元《邓稼先》教案.docx", type: "doc", time: "2026-12-09 20:03" },
+          { name: "《邓稼先》教学设计.docx", type: "doc", time: "2026-12-09 19:41" },
+          { name: "邓稼先课时教案.docx", type: "doc", time: "2026-12-08 16:22" },
+          { name: "配套学案.docx", type: "doc", time: "2026-12-07 10:15" }
+        ],
+        "课件": [
+          { name: "《邓稼先》课件.pptx", type: "ppt", time: "2026-12-09 18:20" },
+          { name: "邓稼先课时课件.pptx", type: "ppt", time: "2026-12-08 15:02" }
+        ],
+        "习题": [
+          { name: "邓稼先练习题.docx", type: "doc", time: "2026-12-07 11:30" }
+        ]
+      };
+      var ppDetailEl = document.getElementById("ppDetail");
+      var ppDetailTitle = document.getElementById("ppDetailTitle");
+      var ppDetailTeacher = document.getElementById("ppDetailTeacher");
+      var ppDetailCount = document.getElementById("ppDetailCount");
+      var ppDetailList = document.getElementById("ppDetailList");
+      var ppDetailSearch = document.getElementById("ppDetailSearch");
+      var ppDetailState = { teacher: null, tab: "教案", query: "" };
+
+      function ppDetailResources(teacher) {
+        var left = teacher && teacher.resources ? teacher.resources : 0;
+        var out = { "教案": [], "课件": [], "习题": [] };
+        ["教案", "课件", "习题"].forEach(function (key) {
+          var take = Math.min(PP_DETAIL_POOL[key].length, left);
+          out[key] = PP_DETAIL_POOL[key].slice(0, take);
+          left -= take;
+        });
+        return out;
+      }
+
+      function ppDetailVisible() {
+        if (!ppDetailState.teacher) return [];
+        var bag = ppDetailResources(ppDetailState.teacher);
+        var list = bag[ppDetailState.tab] || [];
+        var q = (ppDetailState.query || "").trim().toLowerCase();
+        if (!q) return list;
+        return list.filter(function (item) { return item.name.toLowerCase().indexOf(q) !== -1; });
+      }
+
+      function ppDetailIco(type) {
+        if (type === "ppt") return { cls: "ppt", text: "PPT" };
+        if (type === "pdf") return { cls: "pdf", text: "PDF" };
+        return { cls: "doc", text: "DOC" };
+      }
+
+      function renderPpDetail() {
+        if (!ppDetailEl || !ppDetailState.teacher) return;
+        var node = ppFindNode(SCHEME_A, ppState.selectedId);
+        if (ppDetailTitle) ppDetailTitle.textContent = node && node.name ? node.name : "课时";
+        if (ppDetailTeacher) ppDetailTeacher.textContent = ppDetailState.teacher.name;
+        var visible = ppDetailVisible();
+        if (ppDetailCount) {
+          ppDetailCount.textContent = "| 共" + visible.length + "份" + ppDetailState.tab;
+        }
+        if (!ppDetailList) return;
+        if (!visible.length) {
+          ppDetailList.innerHTML = '<div class="ppd-empty">当前课时暂无' + ppEscape(ppDetailState.tab) + "</div>";
+          return;
+        }
+        ppDetailList.innerHTML = visible.map(function (item) {
+          var ico = ppDetailIco(item.type);
+          return '<div class="ppd-row">' +
+            '<div class="ppd-ico ' + ico.cls + '">' + ico.text + "</div>" +
+            '<div class="ppd-main">' +
+              '<div class="ppd-name">' + ppEscape(item.name) + "</div>" +
+              '<div class="ppd-meta">更新时间：' + ppEscape(item.time) + "</div>" +
+            "</div>" +
+            '<button type="button" class="ppd-icon-btn" data-ppd-file="' + ppEscape(item.name) + '" aria-label="下载" title="下载">' +
+              '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 10.5 12 14.5 16 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>' +
+            "</button></div>";
+        }).join("");
+      }
+
+      function openPpDetail(teacher) {
+        if (!teacher || !ppDetailEl) return;
+        ppDetailState.teacher = teacher;
+        ppDetailState.tab = "教案";
+        ppDetailState.query = "";
+        if (ppDetailSearch) ppDetailSearch.value = "";
+        [].slice.call(document.querySelectorAll("[data-ppd-tab]")).forEach(function (tab) {
+          var on = tab.getAttribute("data-ppd-tab") === "教案";
+          tab.classList.toggle("is-on", on);
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        renderPpDetail();
+        ppDetailEl.hidden = false;
+      }
+
+      function closePpDetail() {
+        if (!ppDetailEl) return;
+        ppDetailEl.hidden = true;
+        ppDetailState.teacher = null;
+      }
+
+      var ppDetailBack = document.getElementById("ppDetailBack");
+      if (ppDetailBack) ppDetailBack.addEventListener("click", closePpDetail);
+      [].slice.call(document.querySelectorAll("[data-ppd-tab]")).forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          ppDetailState.tab = tab.getAttribute("data-ppd-tab") || "教案";
+          [].slice.call(document.querySelectorAll("[data-ppd-tab]")).forEach(function (btn) {
+            var on = btn === tab;
+            btn.classList.toggle("is-on", on);
+            btn.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          renderPpDetail();
+        });
+      });
+      if (ppDetailSearch) {
+        ppDetailSearch.addEventListener("input", function () {
+          ppDetailState.query = ppDetailSearch.value;
+          renderPpDetail();
+        });
+      }
+      var ppDetailDownload = document.getElementById("ppDetailDownload");
+      if (ppDetailDownload) {
+        ppDetailDownload.addEventListener("click", function () {
+          var n = ppDetailVisible().length;
+          toast(n ? ("已开始下载 " + n + " 个文件") : "当前没有可下载的文件");
+        });
+      }
+      if (ppDetailList) {
+        ppDetailList.addEventListener("click", function (e) {
+          var btn = e.target.closest("[data-ppd-file]");
+          if (!btn) return;
+          toast("已开始下载「" + btn.getAttribute("data-ppd-file") + "」");
+        });
+      }
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && ppDetailEl && !ppDetailEl.hidden) closePpDetail();
+      });
+
       /* —— 备课方案数据与抽屉 —— */
       var schemes = [];
       var uid = 1;
@@ -3760,6 +4110,13 @@
         }
         var op = e.target.closest("[data-op]");
         if (op) {
+          if (op.getAttribute("data-op") === "view" && op.closest("#ppTeacherBody")) {
+            var row = op.closest("tr");
+            var teacherName = row && row.getAttribute("data-name");
+            var teacher = PP_TEACHERS.find(function (item) { return item.name === teacherName; });
+            if (teacher) openPpDetail(teacher);
+            return;
+          }
           var labels = { view: "查看详情", edit: "编辑", remind: "已发送提醒", disable: "已停用" };
           toast(labels[op.getAttribute("data-op")] || "已操作");
         }
