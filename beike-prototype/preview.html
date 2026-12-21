@@ -798,6 +798,17 @@ body.mod {
       background: #fff;
     }
 
+    /* 个人备课的 AI 备课页在模块 iframe 里。iframe 铺满窗口后，页内全屏层才能盖住壳层顶栏和一二级导航。 */
+    #moduleFrame.is-home-ai-full {
+      position: fixed;
+      inset: 0;
+      z-index: 240;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+
     .gz-blank {
       height: 100%;
       background: #fff;
@@ -1212,6 +1223,40 @@ body.mod {
         } catch (err) {}
       }
 
+      var homeAiObserver = null;
+
+      function setHomeAiFullscreen(on) {
+        frame.classList.toggle("is-home-ai-full", !!on);
+      }
+
+      function syncHomeAiFullscreen() {
+        var on = false;
+        try {
+          if (state.view === "home" || !state.view) {
+            var doc = frame.contentDocument;
+            var ai = doc && doc.getElementById("aiFull");
+            on = !!(ai && ai.classList.contains("is-open"));
+          }
+        } catch (err) {}
+        setHomeAiFullscreen(on);
+      }
+
+      function watchHomeAiFullscreen() {
+        if (homeAiObserver) {
+          homeAiObserver.disconnect();
+          homeAiObserver = null;
+        }
+        syncHomeAiFullscreen();
+        if (state.view && state.view !== "home") return;
+        try {
+          var doc = frame.contentDocument;
+          var ai = doc && doc.getElementById("aiFull");
+          if (!ai || typeof MutationObserver !== "function") return;
+          homeAiObserver = new MutationObserver(syncHomeAiFullscreen);
+          homeAiObserver.observe(ai, { attributes: true, attributeFilter: ["class", "aria-hidden"] });
+        } catch (err) {}
+      }
+
       var pendingMineLesson = null;
 
       function sendMineLesson(payload) {
@@ -1224,6 +1269,7 @@ body.mod {
 
       frame.addEventListener("load", function () {
         paintFrameWhite();
+        watchHomeAiFullscreen();
         if (state.view === "mine") {
           var scheme = pendingMineScheme || "b";
           pendingMineScheme = scheme;
@@ -1472,6 +1518,7 @@ body.mod {
       }
 
       function renderMain() {
+        setHomeAiFullscreen(false);
         if (inBeike()) {
           var view = MODULES[state.view] ? state.view : "home";
           beikeHead.hidden = view === "management";
@@ -1483,6 +1530,7 @@ body.mod {
           var mod = MODULES[view];
           frame.title = mod.label;
           loadModule(mod);
+          watchHomeAiFullscreen();
           setMineSchemeFloatVisible(view === "mine");
           if (view === "mine") {
             wireHostSchemeFloat();

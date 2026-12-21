@@ -83,6 +83,40 @@
         } catch (err) {}
       }
 
+      var homeAiObserver = null;
+
+      function setHomeAiFullscreen(on) {
+        frame.classList.toggle("is-home-ai-full", !!on);
+      }
+
+      function syncHomeAiFullscreen() {
+        var on = false;
+        try {
+          if (state.view === "home" || !state.view) {
+            var doc = frame.contentDocument;
+            var ai = doc && doc.getElementById("aiFull");
+            on = !!(ai && ai.classList.contains("is-open"));
+          }
+        } catch (err) {}
+        setHomeAiFullscreen(on);
+      }
+
+      function watchHomeAiFullscreen() {
+        if (homeAiObserver) {
+          homeAiObserver.disconnect();
+          homeAiObserver = null;
+        }
+        syncHomeAiFullscreen();
+        if (state.view && state.view !== "home") return;
+        try {
+          var doc = frame.contentDocument;
+          var ai = doc && doc.getElementById("aiFull");
+          if (!ai || typeof MutationObserver !== "function") return;
+          homeAiObserver = new MutationObserver(syncHomeAiFullscreen);
+          homeAiObserver.observe(ai, { attributes: true, attributeFilter: ["class", "aria-hidden"] });
+        } catch (err) {}
+      }
+
       var pendingMineLesson = null;
 
       function sendMineLesson(payload) {
@@ -95,6 +129,7 @@
 
       frame.addEventListener("load", function () {
         paintFrameWhite();
+        watchHomeAiFullscreen();
         if (state.view === "mine") {
           var scheme = pendingMineScheme || "b";
           pendingMineScheme = scheme;
@@ -343,6 +378,7 @@
       }
 
       function renderMain() {
+        setHomeAiFullscreen(false);
         if (inBeike()) {
           var view = MODULES[state.view] ? state.view : "home";
           beikeHead.hidden = view === "management";
@@ -354,6 +390,7 @@
           var mod = MODULES[view];
           frame.title = mod.label;
           loadModule(mod);
+          watchHomeAiFullscreen();
           setMineSchemeFloatVisible(view === "mine");
           if (view === "mine") {
             wireHostSchemeFloat();
