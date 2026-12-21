@@ -1153,8 +1153,11 @@ a { color: var(--gz-blue); text-decoration: none; }
 
     .toast {
       position: fixed;
-      right: 20px;
-      bottom: 20px;
+      top: 72px;
+      left: 50%;
+      right: auto;
+      bottom: auto;
+      transform: translateX(-50%);
       z-index: 96;
       min-width: 200px;
       max-width: 460px;
@@ -2446,15 +2449,42 @@ a { color: var(--gz-blue); text-decoration: none; }
         prep.setAttribute("aria-hidden", "true");
       }
 
+      function goMinePrep(files) {
+        var leaf = currentLeaf();
+        var payload = {
+          type: "beike-mine-open-lesson",
+          leafId: leaf && leaf.id,
+          leafName: (leaf && leaf.name) || contentName(),
+          resType: "教案",
+          files: (files || []).map(function (file) {
+            return { name: file.name, type: "doc", kind: file.kind || "教案" };
+          })
+        };
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(payload, "*");
+            return;
+          }
+        } catch (err) {}
+        try {
+          sessionStorage.setItem("beike-mine-open-lesson", JSON.stringify(payload));
+        } catch (err2) {}
+        var mineUrl = /\/modules\/[^/]+$/.test(location.pathname) ? "mine.html" : "modules/mine.html";
+        if (location.hostname === "htmlpreview.github.io") {
+          mineUrl = "https://htmlpreview.github.io/?https://github.com/maxchouchouchou-boop/report/blob/cursor/beike-history-sidebar-195d/beike-prototype/mine-standalone.html";
+        }
+        location.href = mineUrl;
+      }
+
       function finishUpload(items) {
         var files = items.map(function (item) {
           return { name: wordFileName(item.kind, item.period), kind: item.kind, period: item.period };
         });
         uploadedDocs = files;
         toast("已导出所选内容并上传", {
-          duration: 3000,
+          duration: 4000,
           actionLabel: "去查看",
-          onAction: function () { showUploadedPrep(files); }
+          onAction: function () { goMinePrep(files); }
         });
       }
 

@@ -22,13 +22,218 @@
       flex-direction: column;
     }
 
+    /* 方案 A/B 悬浮切换：不占文档流，不影响布局 */
+    .mine-scheme-float {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 320;
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+      padding: 3px;
+      border: 1px solid var(--gz-line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 6px 18px rgba(28, 40, 52, 0.14);
+      pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .mine-scheme-float.is-dragging {
+      cursor: grabbing;
+      box-shadow: 0 10px 28px rgba(28, 40, 52, 0.22);
+    }
+
+    .mine-scheme-tab {
+      height: 28px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .mine-scheme-tab:hover {
+      color: var(--gz-ink);
+      background: var(--gz-surface-muted);
+    }
+
+    .mine-scheme-tab.is-on {
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+      font-weight: 650;
+    }
+
+    .mine-scheme-pane {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mine-scheme-pane[hidden] {
+      display: none !important;
+    }
+
     .mine-work {
       flex: 1;
       min-height: 0;
       display: grid;
-      /* 左栏约为原 280px 的 2/3 */
-      grid-template-columns: 220px minmax(0, 1fr) 76px;
+      /* 左栏 + 备课工作台（中栏+右轨） */
+      grid-template-columns: 220px minmax(0, 1fr);
       background: #fff;
+    }
+
+    .mine-prep-stage {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      background: #fff;
+    }
+
+    /* 方案 B 首页：进度表 */
+    .mine-b-home {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    .mine-b-home-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--gz-line);
+    }
+
+    .mine-b-home-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--gz-ink-2);
+    }
+
+    .mine-b-home-meta strong {
+      color: var(--gz-ink);
+      font-weight: 700;
+    }
+
+    .mine-b-home-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 8px 16px 20px;
+    }
+
+    .mine-b-ops {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .mine-b-ops .btn-ghost,
+    .mine-b-ops .btn-enter {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-enter {
+      border: 1px solid var(--gz-blue);
+      background: var(--gz-blue);
+      color: #fff;
+    }
+
+    .btn-enter:hover {
+      background: var(--gz-blue-hover);
+      border-color: var(--gz-blue-hover);
+    }
+
+    /* 方案 B：进入备课全屏（盖住一二级导航） */
+    .b-prep-full {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      display: none;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    .b-prep-full.is-open {
+      display: flex;
+    }
+
+    .b-prep-full-bar {
+      flex: 0 0 auto;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--gz-line);
+      background: #fff;
+    }
+
+    .b-prep-full-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      color: var(--gz-ink);
+    }
+
+    .b-prep-full-back:hover {
+      color: var(--gz-blue);
+    }
+
+    .b-prep-full-back svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .b-prep-full-title {
+      font-size: 14px;
+      font-weight: 650;
+      color: inherit;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .b-prep-full-host {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .b-prep-full-host .mine-prep-stage,
+    .b-prep-full .mine-prep-stage {
+      flex: 1;
+      min-height: 0;
     }
 
     /* —— 左栏 —— */
@@ -40,11 +245,68 @@
       background: #fbfcfe;
     }
 
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .mine-scope {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 8px 8px;
+    }
+
+    .mine-scope-select {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 32px;
+      min-width: 0;
+      flex: 1 1 0;
+      padding: 0 22px 0 8px;
+      border: 1px solid var(--gz-line);
+      border-radius: 10px;
+      background: #fff
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1.2 5 5.2 9 1.2' fill='none' stroke='%23606b78' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        no-repeat right 7px center;
+      color: var(--gz-ink);
+      font-size: 11px;
+      font-weight: 500;
+      box-shadow: 0 1px 3px rgba(28, 40, 52, 0.06);
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+
+    .mine-scope-select:hover {
+      border-color: var(--gz-line-strong);
+    }
+
+    .mine-scope-select:focus {
+      outline: none;
+      border-color: var(--gz-blue-mid);
+      box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.12);
+    }
+
+    .mine-scope-select.is-term,
+    .mine-scope-select.is-group {
+      width: auto;
+      max-width: none;
+    }
+
     .mine-filter {
       flex: 0 0 auto;
       display: flex;
       gap: 0;
-      padding: 10px 8px 8px;
+      padding: 0 8px 8px;
       border-bottom: 1px solid var(--gz-line);
     }
 
@@ -716,13 +978,26 @@
     /* —— 资源列表态 —— */
     .res-stage { position: relative; }
     .res-stage.has-list {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      place-items: stretch;
       padding: 0;
       background: #fff;
-      overflow: auto;
+      overflow: hidden;
+      width: 100%;
     }
     .res-stage.has-list .res-empty { display: none; }
-    .res-list-panel { display: none; height: 100%; flex-direction: column; min-height: 0; }
+    .res-list-panel {
+      display: none;
+      flex: 1 1 auto;
+      height: 100%;
+      width: 100%;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+    }
     .res-stage.has-list .res-list-panel { display: flex; }
     .res-list-toolbar {
       flex: 0 0 auto;
@@ -735,33 +1010,133 @@
     }
     .res-count { font-size: 13px; color: var(--gz-blue); font-weight: 600; }
     .res-list-toolbar .res-actions { gap: 8px; }
-    .res-list { flex: 1; overflow: auto; padding: 0 8px 16px; }
+    .res-list {
+      flex: 1;
+      overflow: auto;
+      padding: 0 16px 16px;
+      width: 100%;
+      box-sizing: border-box;
+    }
     .res-row {
       display: grid;
-      grid-template-columns: 44px minmax(0,1fr) auto;
-      gap: 10px;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: 12px;
       align-items: center;
-      padding: 12px 8px;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px 12px;
       border-bottom: 1px solid var(--gz-line);
+      border-radius: 8px;
+      cursor: pointer;
     }
     .res-row:hover { background: #f8fbff; }
+    .res-row:focus-visible {
+      outline: 2px solid var(--gz-blue-mid);
+      outline-offset: 1px;
+    }
     .file-ico {
       width: 40px; height: 44px; border-radius: 6px;
       display: grid; place-items: center;
       color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .02em;
+      flex-shrink: 0;
     }
     .file-ico.doc { background: linear-gradient(180deg,#5b9cff,#2f6fed); }
     .file-ico.ppt { background: linear-gradient(180deg,#ff9a5b,#e6862f); }
     .file-ico.pdf { background: linear-gradient(180deg,#ff7b7b,#e14b4b); }
     .file-ico.vod { background: linear-gradient(180deg,#9b7bff,#6b4de8); }
-    .res-row-title { font-size: 14px; font-weight: 650; color: var(--gz-ink); }
-    .res-row-meta { margin-top: 4px; font-size: 12px; color: var(--gz-ink-3); }
-    .res-row-ops { display: flex; gap: 14px; align-items: center; }
-    .res-row-ops button {
-      border: 0; background: transparent; color: var(--gz-blue);
-      font-size: 13px; display: inline-flex; align-items: center; gap: 4px; padding: 0;
+    .res-row-main { min-width: 0; }
+    .res-row-title {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--gz-ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .res-row-ops button.danger { color: var(--gz-bad); }
+    .res-row-meta { margin-top: 4px; font-size: 12px; color: var(--gz-ink-3); }
+    .res-row-ops {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .res-icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--gz-ink-3);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .res-icon-btn:hover {
+      background: var(--gz-surface-muted);
+      color: var(--gz-ink);
+    }
+    .res-icon-btn.is-danger {
+      width: 36px;
+      height: 36px;
+      color: #98a2b3;
+    }
+    .res-icon-btn.is-danger:hover {
+      background: var(--gz-bad-soft);
+      color: var(--gz-bad);
+    }
+    .res-icon-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    .res-icon-btn.is-danger svg {
+      width: 20px;
+      height: 20px;
+    }
+    .res-more {
+      position: relative;
+    }
+    .res-more-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 112px;
+      padding: 6px;
+      border: 1px solid var(--gz-line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(28, 40, 52, 0.14);
+      z-index: 20;
+    }
+    .res-more-menu[hidden] { display: none !important; }
+    .res-more-menu button {
+      display: block;
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--gz-ink);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .res-more-menu button:hover {
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+    }
+    .res-list-panel,
+    .res-stage.has-list {
+      width: 100%;
+      max-width: none;
+    }
+    .mine-center,
+    .mine-prep-stage,
+    .b-prep-full-host .mine-prep-stage {
+      width: 100%;
+      max-width: none;
+    }
 
     .add-submenu {
       position: absolute;
@@ -918,7 +1293,23 @@
     .progress-branch td {
       background: #f7f9fc; color: var(--gz-ink-2); font-weight: 650; font-size: 12px;
     }
-    .progress-leaf-name { display: inline-block; }
+    .progress-leaf-name { display: inline; vertical-align: middle; }
+    .tag-reprep {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      margin-left: 8px;
+      padding: 0 6px;
+      border: 1px solid var(--gz-blue);
+      border-radius: 3px;
+      background: #fff;
+      color: var(--gz-blue);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
     .progress-indent-1 { padding-left: 18px !important; }
     .progress-indent-2 { padding-left: 32px !important; }
     .progress-indent-3 { padding-left: 46px !important; }
@@ -1016,16 +1407,40 @@
 
     @media (max-width: 960px) {
       .mine-work {
-        grid-template-columns: 168px minmax(0, 1fr) 68px;
+        grid-template-columns: 168px minmax(0, 1fr);
+      }
+      .mine-prep-stage {
+        grid-template-columns: minmax(0, 1fr) 68px;
       }
     }
   </style>
 </head>
 <body class="mod">
-  <div class="mod-page mine-page">
+  <div class="mine-scheme-float" id="mineSchemeFloat" role="tablist" aria-label="方案 A / 方案 B">
+    <button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="a" id="schemeTabA">方案 A</button>
+    <button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="b" id="schemeTabB">方案 B</button>
+  </div>
+
+  <div class="mod-page mine-page" id="minePage" data-scheme="b">
+    <div class="mine-scheme-pane" data-scheme-pane="a" id="schemePaneA" hidden>
     <div class="mine-work" id="mineWork">
       <!-- 左：筛选 + 方案目录树 + 进度 -->
       <aside class="mine-left" aria-label="备课方案">
+        <div class="mine-scope" aria-label="学期与备课组筛选">
+          <label class="visually-hidden" for="filterTerm">学期</label>
+          <select id="filterTerm" class="mine-scope-select is-term" title="学期">
+            <option value="2025-2026-1" selected>2025-2026学年 上学期</option>
+            <option value="2024-2025-2">2024-2025学年 下学期</option>
+            <option value="2024-2025-1">2024-2025学年 上学期</option>
+          </select>
+          <label class="visually-hidden" for="filterGroup">备课组</label>
+          <select id="filterGroup" class="mine-scope-select is-group" title="备课组">
+            <option value="all" selected>全部备课组</option>
+            <option value="yw">初一语文备课组</option>
+            <option value="sx">初一数学备课组</option>
+            <option value="yy">初一英语备课组</option>
+          </select>
+        </div>
         <div class="mine-filter" role="tablist" aria-label="备课状态筛选">
           <button type="button" class="mine-filter-btn is-on" role="tab" aria-selected="true" data-filter="all">全部</button>
           <button type="button" class="mine-filter-btn" role="tab" aria-selected="false" data-filter="done">已备</button>
@@ -1045,56 +1460,95 @@
         </div>
       </aside>
 
-      <!-- 中：资源类型 + 资源区 -->
-      <section class="mine-center" aria-label="备课资源区">
-        <div class="res-tabs" role="tablist" aria-label="资源类型">
-          <button type="button" class="res-tab is-on" role="tab" aria-selected="true" data-res="教案">教案</button>
-          <button type="button" class="res-tab" role="tab" aria-selected="false" data-res="课件">课件</button>
-          <button type="button" class="res-tab" role="tab" aria-selected="false" data-res="习题">习题</button>
-        </div>
-
-        <div class="res-stage" id="resStage">
-          <div class="res-empty" id="resEmpty">
-            <p class="res-empty-title" id="resEmptyTitle">当前课时暂无教案</p>
-            <p class="res-empty-desc">可添加资源，或使用 AI 备课快速生成教学设计</p>
-            <div class="res-actions" id="resActionsEmpty">
-              <!-- filled by JS -->
-            </div>
+      <!-- 中+右：备课工作台（方案 B 全屏时整体移入弹层，交互复用） -->
+      <div class="mine-prep-stage" id="prepWorkbench">
+        <section class="mine-center" aria-label="备课资源区">
+          <div class="res-tabs" role="tablist" aria-label="资源类型">
+            <button type="button" class="res-tab is-on" role="tab" aria-selected="true" data-res="教案">教案</button>
+            <button type="button" class="res-tab" role="tab" aria-selected="false" data-res="课件">课件</button>
+            <button type="button" class="res-tab" role="tab" aria-selected="false" data-res="习题">习题</button>
           </div>
-          <div class="res-list-panel" id="resListPanel">
-            <div class="res-list-toolbar">
-              <div class="res-count" id="resCount">| 共0份教案</div>
-              <div class="res-actions" id="resActionsList">
+
+          <div class="res-stage" id="resStage">
+            <div class="res-empty" id="resEmpty">
+              <p class="res-empty-title" id="resEmptyTitle">当前课时暂无教案</p>
+              <p class="res-empty-desc">可添加资源，或使用 AI 备课快速生成教学设计</p>
+              <div class="res-actions" id="resActionsEmpty">
                 <!-- filled by JS -->
               </div>
             </div>
-            <div class="res-list" id="resList"></div>
+            <div class="res-list-panel" id="resListPanel">
+              <div class="res-list-toolbar">
+                <div class="res-count" id="resCount">| 共0份教案</div>
+                <div class="res-actions" id="resActionsList">
+                  <!-- filled by JS -->
+                </div>
+              </div>
+              <div class="res-list" id="resList"></div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- 右：纵向功能区 -->
-      <aside class="mine-rail" aria-label="备课功能">
-        <button type="button" class="rail-btn" data-rail="教学反思">
-          <span class="rail-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5h7.5L18 8v11.5H7V4.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 11h5M9.5 14.2h5M9.5 17.2h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          </span>
-          教学反思
-        </button>
-        <button type="button" class="rail-btn" data-rail="邀请听课">
-          <span class="rail-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 18c.9-2.4 2.5-3.6 4.5-3.6s3.6 1.2 4.5 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 8.5h4M18 6.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-          </span>
-          邀请听课
-        </button>
-        <button type="button" class="rail-btn" data-rail="导出">
-          <span class="rail-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 10.5 12 14.5 16 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          </span>
-          导出
-        </button>
-      </aside>
+        <aside class="mine-rail" aria-label="备课功能">
+          <button type="button" class="rail-btn" data-rail="教学反思">
+            <span class="rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5h7.5L18 8v11.5H7V4.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 11h5M9.5 14.2h5M9.5 17.2h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            教学反思
+          </button>
+          <button type="button" class="rail-btn" data-rail="邀请听课">
+            <span class="rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 18c.9-2.4 2.5-3.6 4.5-3.6s3.6 1.2 4.5 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 8.5h4M18 6.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            邀请听课
+          </button>
+          <button type="button" class="rail-btn" data-rail="导出">
+            <span class="rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 10.5 12 14.5 16 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            导出
+          </button>
+        </aside>
+      </div>
     </div>
+    </div>
+
+    <div class="mine-scheme-pane" data-scheme-pane="b" id="schemePaneB">
+      <div class="mine-b-home" aria-label="方案 B 备课进度表">
+        <div class="mine-b-home-head">
+          <div class="mine-b-home-meta">
+            <span>备课进度 <strong id="bHomePct">0%</strong></span>
+            <span>已备课时 <strong id="bHomeHours">0/0</strong></span>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnBBatchExport">批量导出</button>
+        </div>
+        <div class="mine-b-home-body">
+          <table class="data-table" id="bHomeTable">
+            <thead>
+              <tr>
+                <th style="width:44px"><input type="checkbox" class="chk" id="bHomeCheckAll" /></th>
+                <th>教学内容</th>
+                <th style="width:72px">课时数</th>
+                <th style="width:72px">状态</th>
+                <th style="width:168px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="bHomeTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方案 B：进入备课全屏弹层（挂到壳层，盖住一二级导航） -->
+  <div class="b-prep-full" id="bPrepFull" aria-hidden="true">
+    <div class="b-prep-full-bar">
+      <button type="button" class="b-prep-full-back" id="bPrepFullClose" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="b-prep-full-title" id="bPrepFullTitle">课时</span>
+      </button>
+    </div>
+    <div class="b-prep-full-host" id="bPrepFullHost"></div>
   </div>
 
   <!-- AI 备课全屏弹窗：默认关闭，仅点「AI 备课」后打开 -->
@@ -1215,7 +1669,7 @@
         <thead>
           <tr>
             <th style="width:44px"><input type="checkbox" class="chk" id="progressCheckAll" /></th>
-            <th>课时 / 末级内容</th>
+            <th>教学内容</th>
             <th style="width:72px">课时数</th>
             <th style="width:72px">状态</th>
             <th style="width:88px">操作</th>
@@ -1505,19 +1959,19 @@
           { id: "u1-1", name: "1 春", hours: 2, status: "done", children: [] },
           { id: "u1-2", name: "2 济南的冬天", hours: 2, status: "done", children: [] },
           { id: "u1-3", name: "3 雨的四季", children: [
-            { id: "u1-3-1", name: "第1课时 整体感知", hours: 1, status: "done", children: [] },
+            { id: "u1-3-1", name: "第1课时 整体感知", hours: 1, status: "done", reprep: true, children: [] },
             { id: "u1-3-2", name: "第2课时 品读赏析", hours: 1, status: "todo", children: [] }
           ]},
           { id: "u1-4", name: "4 古代诗歌四首", children: [
-            { id: "u1-4-1", name: "观沧海", hours: 1, status: "done", children: [] },
-            { id: "u1-4-2", name: "次北固山下", hours: 1, status: "todo", children: [] },
+            { id: "u1-4-1", name: "观沧海", hours: 1, status: "done", reprep: true, children: [] },
+            { id: "u1-4-2", name: "次北固山下", hours: 1, status: "todo", reprep: true, children: [] },
             { id: "u1-4-3", name: "钱塘湖春行", hours: 1, status: "todo", children: [] },
             { id: "u1-4-4", name: "天净沙·秋思", hours: 1, status: "todo", children: [] }
           ]},
           { id: "u1-5", name: "写作 热爱生活，热爱写作", hours: 2, status: "todo", children: [] }
         ]},
         { id: "u2", name: "第二单元", children: [
-          { id: "u2-1", name: "5 秋天的怀念", hours: 2, status: "done", children: [] },
+          { id: "u2-1", name: "5 秋天的怀念", hours: 2, status: "done", reprep: true, children: [] },
           { id: "u2-2", name: "6 散步", hours: 1, status: "done", children: [] },
           { id: "u2-3", name: "7 《世说新语》二则", hours: 2, status: "todo", children: [] },
           { id: "u2-4", name: "写作 学会记事", hours: 2, status: "todo", children: [] }
@@ -1634,6 +2088,10 @@
         var drawerHours = (typeof findEl === "function" ? findEl("drawerHours") : null) || document.getElementById("drawerHours");
         if (drawerPct) drawerPct.textContent = text;
         if (drawerHours) drawerHours.textContent = doneHours + "/" + totalHours;
+        var bPct = document.getElementById("bHomePct");
+        var bHours = document.getElementById("bHomeHours");
+        if (bPct) bPct.textContent = text;
+        if (bHours) bHours.textContent = doneHours + "/" + totalHours;
       }
 
       function syncEmptyTitle() {
@@ -1658,8 +2116,8 @@
         btn.addEventListener("click", function (e) {
           e.stopPropagation();
           var open = menu.hidden;
-          document.querySelectorAll(".add-menu").forEach(function (m) { m.hidden = true; });
-          document.querySelectorAll(".add-submenu").forEach(function (m) { m.hidden = true; });
+          queryAllDeep(".add-menu").forEach(function (m) { m.hidden = true; });
+          queryAllDeep(".add-submenu").forEach(function (m) { m.hidden = true; });
           menu.hidden = !open;
           btn.setAttribute("aria-expanded", open ? "true" : "false");
         });
@@ -1702,14 +2160,29 @@
         resCount.textContent = "| 共" + list.length + "份" + state.resType;
         syncEmptyTitle();
         resList.innerHTML = list.map(function (r, idx) {
-          return '<div class="res-row" data-idx="' + idx + '">' +
+          return '<div class="res-row" data-idx="' + idx + '" role="button" tabindex="0" title="点击进入在线编辑">' +
             '<div class="file-ico ' + icoClass(r.type) + '">' + icoText(r.type) + '</div>' +
-            '<div><div class="res-row-title">' + escapeHtml(r.name) + '</div>' +
-            '<div class="res-row-meta">更新时间：' + escapeHtml(r.time) + '</div></div>' +
+            '<div class="res-row-main">' +
+              '<div class="res-row-title">' + escapeHtml(r.name) + '</div>' +
+              '<div class="res-row-meta">更新时间：' + escapeHtml(r.time) + '</div>' +
+            '</div>' +
             '<div class="res-row-ops">' +
-              '<button type="button" data-op="rename">重命名</button>' +
-              '<button type="button" data-op="edit">在线编辑</button>' +
-              '<button type="button" class="danger" data-op="del">删除</button>' +
+              '<button type="button" class="res-icon-btn is-danger" data-op="del" aria-label="删除" title="删除">' +
+                '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                  '<path d="M5 7.5h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' +
+                  '<path d="M9.2 4.5h5.6c.5 0 .9.4.9.9V7.5H8.3V5.4c0-.5.4-.9.9-.9Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>' +
+                  '<path d="M8 7.5l.7 11.2c.1.9.8 1.6 1.7 1.6h3.2c.9 0 1.6-.7 1.7-1.6L16 7.5" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>' +
+                  '<path d="M10.2 11v5.2M13.8 11v5.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' +
+                '</svg>' +
+              '</button>' +
+              '<div class="res-more">' +
+                '<button type="button" class="res-icon-btn" data-op="more" aria-label="更多" aria-haspopup="menu" aria-expanded="false" title="更多">' +
+                  '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="6" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></svg>' +
+                '</button>' +
+                '<div class="res-more-menu" role="menu" hidden>' +
+                  '<button type="button" role="menuitem" data-op="rename">重命名</button>' +
+                '</div>' +
+              '</div>' +
             '</div></div>';
         }).join("");
       }
@@ -1771,7 +2244,22 @@
         return btn;
       }
 
+      function isBPrepOpen() {
+        var full = findEl("bPrepFull");
+        return !!(full && full.classList.contains("is-open"));
+      }
+
       function openAi() {
+        /* 方案 B 全屏盖住壳层 AI，改为本页 aiMask 挂到 overlay host */
+        if (isBPrepOpen()) {
+          var el = findEl("aiMask") || aiMask;
+          if (!el || el.classList.contains("is-open")) return;
+          if (!overlayHome) overlayHome = aiMask.parentNode;
+          mountOverlays([el]);
+          el.classList.add("is-open");
+          el.setAttribute("aria-hidden", "false");
+          return;
+        }
         if (window.parent && window.parent !== window) {
           try { window.parent.postMessage({ type: "beike-ai-open" }, "*"); return; } catch (err) {}
         }
@@ -1779,8 +2267,15 @@
         aiMask.setAttribute("aria-hidden", "false");
       }
       function closeAi() {
-        aiMask.classList.remove("is-open");
-        aiMask.setAttribute("aria-hidden", "true");
+        var el = findEl("aiMask") || aiMask;
+        if (!el) return;
+        var wasOpen = el.classList.contains("is-open");
+        el.classList.remove("is-open");
+        el.setAttribute("aria-hidden", "true");
+        if (wasOpen && el.parentNode && el.parentNode.id === "beikeOverlayHost") {
+          releaseOverlays([el]);
+        }
+        try { window.parent.postMessage({ type: "beike-ai-close" }, "*"); } catch (err) {}
       }
 
       var overlayHome = null;
@@ -1796,33 +2291,53 @@
       }
 
       function ensureOverlayStyles() {
-        if (!canUseParentOverlay() || overlayStyleReady) return;
+        if (!canUseParentOverlay()) return;
         var pdoc = window.parent.document;
-        if (pdoc.getElementById("beike-mine-overlay-style")) {
-          overlayStyleReady = true;
-          return;
+        if (!overlayStyleReady && !pdoc.getElementById("beike-mine-overlay-style")) {
+          var css = "";
+          Array.prototype.forEach.call(document.querySelectorAll("style"), function (node) {
+            css += node.textContent + "\n";
+          });
+          Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"]'), function (link) {
+            try {
+              if (link.sheet) {
+                Array.prototype.forEach.call(link.sheet.cssRules || [], function (rule) {
+                  css += rule.cssText + "\n";
+                });
+              }
+            } catch (err) {}
+          });
+          var style = pdoc.createElement("style");
+          style.id = "beike-mine-overlay-style";
+          style.textContent = css +
+            "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;width:100%;height:100%;pointer-events:none;}";
+          pdoc.head.appendChild(style);
         }
-        var css = "";
-        Array.prototype.forEach.call(document.querySelectorAll("style"), function (node) {
-          css += node.textContent + "\n";
-        });
-        Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"]'), function (link) {
-          try {
-            if (link.sheet) {
-              Array.prototype.forEach.call(link.sheet.cssRules || [], function (rule) {
-                css += rule.cssText + "\n";
-              });
-            }
-          } catch (err) {}
-        });
-        var style = pdoc.createElement("style");
-        style.id = "beike-mine-overlay-style";
-        style.textContent = css +
-          "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;pointer-events:none;}" +
-          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask,#beikeOverlayHost .drawer{pointer-events:auto;}" +
-          "#beikeOverlayHost .dlg-mask,#beikeOverlayHost .drawer-mask{background:transparent;}";
-        pdoc.head.appendChild(style);
         overlayStyleReady = true;
+        /* 每次刷新层叠：弹窗必须高于方案 B 全屏，否则点击「无反应」 */
+        var stack = pdoc.getElementById("beike-mine-overlay-stack");
+        if (!stack) {
+          stack = pdoc.createElement("style");
+          stack.id = "beike-mine-overlay-stack";
+          pdoc.head.appendChild(stack);
+        }
+        stack.textContent =
+          "#beikeOverlayHost{position:fixed;inset:0;z-index:240;width:100%;height:100%;pointer-events:none;}" +
+          /* 必须 absolute/fixed + inset 铺满宿主；relative 会按内容收缩，露出下方进度表 */
+          "#beikeOverlayHost .b-prep-full{pointer-events:auto;position:absolute;inset:0;z-index:1;width:100%;height:100%;display:none;flex-direction:column;background:#fff;}" +
+          "#beikeOverlayHost .b-prep-full.is-open{display:flex;}" +
+          "#beikeOverlayHost .b-prep-full-host{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}" +
+          "#beikeOverlayHost .b-prep-full-host .mine-prep-stage{flex:1 1 auto;min-height:0;height:100%;}" +
+          "#beikeOverlayHost .dlg-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
+          "#beikeOverlayHost .dlg-mask.is-open{display:grid !important;}" +
+          "#beikeOverlayHost .drawer-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
+          "#beikeOverlayHost .drawer-mask.is-open{display:block !important;}" +
+          "#beikeOverlayHost .drawer{pointer-events:auto;z-index:51 !important;}" +
+          "#beikeOverlayHost .ai-mask{pointer-events:auto;z-index:60 !important;}" +
+          "#beikeOverlayHost .ai-mask.is-open{display:flex !important;}" +
+          "#beikeOverlayHost .add-menu,#beikeOverlayHost .add-submenu{z-index:40 !important;}" +
+          "#mineSchemeFloat{position:fixed;z-index:320;cursor:grab;touch-action:none;user-select:none;}" +
+          "#mineSchemeFloat.is-dragging{cursor:grabbing;}";
       }
 
       function getOverlayHost() {
@@ -1845,24 +2360,56 @@
         return null;
       }
 
-      function mountOverlays(nodes) {
-        var host = getOverlayHost();
-        if (!host) return;
-        nodes.forEach(function (el) {
-          if (el && el.parentNode !== host) host.appendChild(el);
-        });
-        try { window.parent.postMessage({ type: "beike-veil-open" }, "*"); } catch (err) {}
-        openOverlayCount += 1;
+      function queryAllDeep(sel) {
+        var out = [];
+        Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { out.push(el); });
+        try {
+          if (canUseParentOverlay()) {
+            Array.prototype.forEach.call(window.parent.document.querySelectorAll(sel), function (el) {
+              if (out.indexOf(el) < 0) out.push(el);
+            });
+          }
+        } catch (err) {}
+        return out;
       }
 
-      function releaseOverlays(nodes) {
+      function forceClosePageVeil() {
+        try { window.parent.postMessage({ type: "beike-veil-force-close" }, "*"); } catch (err) {}
+        openOverlayCount = 0;
+      }
+
+      function mountOverlays(nodes, opts) {
+        var host = getOverlayHost();
+        if (!host) return;
+        ensureOverlayStyles();
+        opts = opts || {};
         nodes.forEach(function (el) {
           if (!el) return;
-          if (overlayHome && el.parentNode !== overlayHome) overlayHome.appendChild(el);
+          /* 始终挪到 host 末尾，保证盖在方案 B 全屏之上 */
+          host.appendChild(el);
         });
+        /* 不透明全屏（方案 B 备课台）不必再开壳层蒙层，避免返回后计数卡住 */
+        if (!opts.skipVeil) {
+          try { window.parent.postMessage({ type: "beike-veil-open" }, "*"); } catch (err) {}
+          openOverlayCount += 1;
+        }
+      }
+
+      function releaseOverlays(nodes, opts) {
+        opts = opts || {};
+        try {
+          nodes.forEach(function (el) {
+            if (!el) return;
+            if (overlayHome && el.parentNode !== overlayHome) overlayHome.appendChild(el);
+          });
+        } catch (err) {}
+        if (opts.forceVeilClose) {
+          forceClosePageVeil();
+          return;
+        }
         openOverlayCount = Math.max(0, openOverlayCount - 1);
         if (openOverlayCount === 0) {
-          try { window.parent.postMessage({ type: "beike-veil-close" }, "*"); } catch (err) {}
+          try { window.parent.postMessage({ type: "beike-veil-close" }, "*"); } catch (err2) {}
         }
       }
 
@@ -1906,19 +2453,37 @@
 
       function renderProgressTable() {
         var tb = findEl("progressTbody") || document.getElementById("progressTbody");
+        if (!tb) return;
+        tb.innerHTML = buildProgressRows(false);
+      }
+
+      function renderBHomeTable() {
+        var tb = document.getElementById("bHomeTbody");
+        if (!tb) return;
+        tb.innerHTML = buildProgressRows(true);
+        syncProgress();
+      }
+
+      function buildProgressRows(withEnter) {
         var rows = [];
         function walk(nodes, depth) {
           (nodes || []).forEach(function (node) {
             if (isLeaf(node)) {
               var st = node.status === "done" ? '<span class="st st-ok">已备</span>' : '<span class="st st-todo">未备</span>';
               var indent = "progress-indent-" + Math.min(depth, 3);
+              var reprep = node.reprep ? '<span class="tag-reprep">有复备</span>' : "";
+              var ops = '<button type="button" class="btn-ghost" data-export-leaf="' + node.id + '">导出</button>';
+              if (withEnter) {
+                ops = '<div class="mine-b-ops">' + ops +
+                  '<button type="button" class="btn-enter" data-enter-prep="' + node.id + '">进入备课</button></div>';
+              }
               rows.push(
-                '<tr class="progress-leaf">' +
+                '<tr class="progress-leaf" data-leaf-id="' + node.id + '">' +
                   '<td><input type="checkbox" class="chk progress-row-chk" /></td>' +
-                  '<td class="' + indent + '"><span class="progress-leaf-name">' + escapeHtml(node.name) + "</span></td>" +
+                  '<td class="' + indent + '"><span class="progress-leaf-name">' + escapeHtml(node.name) + "</span>" + reprep + "</td>" +
                   "<td>" + (Number(node.hours) || 1) + "</td>" +
                   "<td>" + st + "</td>" +
-                  '<td><button type="button" class="btn-ghost" data-export-leaf="' + node.id + '">导出</button></td>' +
+                  "<td>" + ops + "</td>" +
                 "</tr>"
               );
               return;
@@ -1933,7 +2498,217 @@
           });
         }
         walk(SCHEME, 0);
-        tb.innerHTML = rows.join("");
+        return rows.join("");
+      }
+
+      function findLeafById(id) {
+        var hit = null;
+        function walk(nodes) {
+          (nodes || []).some(function (node) {
+            if (isLeaf(node) && node.id === id) { hit = node; return true; }
+            return walk(node.children || []);
+          });
+          return !!hit;
+        }
+        walk(SCHEME);
+        return hit;
+      }
+
+      function restorePrepWorkbench() {
+        var stage = findEl("prepWorkbench") || document.getElementById("prepWorkbench");
+        var work = document.getElementById("mineWork");
+        if (stage && work && stage.parentNode !== work) work.appendChild(stage);
+      }
+
+      function openBPrepFull(leafId) {
+        var leaf = findLeafById(leafId);
+        if (leaf) {
+          state.selectedId = leaf.id;
+          renderTree();
+          renderResources();
+        }
+        var full = findEl("bPrepFull") || document.getElementById("bPrepFull");
+        var host = findEl("bPrepFullHost") || document.getElementById("bPrepFullHost");
+        var stage = findEl("prepWorkbench") || document.getElementById("prepWorkbench");
+        var title = findEl("bPrepFullTitle") || document.getElementById("bPrepFullTitle");
+        if (!full || !host || !stage) return;
+        if (full.classList.contains("is-open") || full.getAttribute("data-opening") === "1") return;
+        full.setAttribute("data-opening", "1");
+        if (title) title.textContent = leaf ? leaf.name : "课时";
+        if (!overlayHome) overlayHome = full.parentNode;
+        /* 先标记打开，避免双击重复 mount；全屏白底无需壳层蒙层 */
+        full.classList.add("is-open");
+        full.setAttribute("aria-hidden", "false");
+        mountOverlays([full], { skipVeil: true });
+        host = findEl("bPrepFullHost") || host;
+        host.appendChild(stage);
+        full.removeAttribute("data-opening");
+      }
+
+      function closeBPrepFull() {
+        var full = findEl("bPrepFull") || document.getElementById("bPrepFull");
+        if (!full || !full.classList.contains("is-open")) {
+          restorePrepWorkbench();
+          forceClosePageVeil();
+          return;
+        }
+        full.classList.remove("is-open");
+        full.setAttribute("aria-hidden", "true");
+        full.removeAttribute("data-opening");
+        restorePrepWorkbench();
+        /* 强制清蒙层，避免 open/close 计数不一致导致整页点不动 */
+        releaseOverlays([full], { forceVeilClose: true });
+      }
+
+      function enableSchemeFloatDrag(bar) {
+        if (!bar || bar.__dragWired) return;
+        bar.__dragWired = true;
+        var active = false;
+        var dragging = false;
+        var startX = 0;
+        var startY = 0;
+        var origL = 0;
+        var origT = 0;
+        var pid = null;
+
+        function onMove(e) {
+          if (!active || (pid != null && e.pointerId !== pid)) return;
+          var dx = e.clientX - startX;
+          var dy = e.clientY - startY;
+          if (!dragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+            dragging = true;
+            bar.__suppressClick = true;
+            bar.classList.add("is-dragging");
+            var rect = bar.getBoundingClientRect();
+            origL = rect.left;
+            origT = rect.top;
+            startX = e.clientX;
+            startY = e.clientY;
+            bar.style.left = origL + "px";
+            bar.style.top = origT + "px";
+            bar.style.right = "auto";
+            try { bar.setPointerCapture(pid); } catch (err) {}
+          }
+          if (!dragging) return;
+          e.preventDefault();
+          var doc = bar.ownerDocument;
+          var maxX = Math.max(0, doc.documentElement.clientWidth - bar.offsetWidth);
+          var maxY = Math.max(0, doc.documentElement.clientHeight - bar.offsetHeight);
+          bar.style.left = Math.min(maxX, Math.max(0, origL + (e.clientX - startX))) + "px";
+          bar.style.top = Math.min(maxY, Math.max(0, origT + (e.clientY - startY))) + "px";
+        }
+
+        function onUp(e) {
+          if (!active || (pid != null && e.pointerId !== pid)) return;
+          var wasDragging = dragging;
+          active = false;
+          var doc = bar.ownerDocument;
+          doc.removeEventListener("pointermove", onMove, true);
+          doc.removeEventListener("pointerup", onUp, true);
+          doc.removeEventListener("pointercancel", onUp, true);
+          try { if (pid != null) bar.releasePointerCapture(pid); } catch (err) {}
+          pid = null;
+          bar.classList.remove("is-dragging");
+          dragging = false;
+          if (wasDragging) {
+            bar.__suppressClick = true;
+            setTimeout(function () { bar.__suppressClick = false; }, 80);
+          }
+        }
+
+        /* 整条可拖（含按钮）；移动超阈值才算拖，否则仍点切换 */
+        bar.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0) return;
+          active = true;
+          dragging = false;
+          bar.__suppressClick = false;
+          pid = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          var doc = bar.ownerDocument;
+          doc.addEventListener("pointermove", onMove, true);
+          doc.addEventListener("pointerup", onUp, true);
+          doc.addEventListener("pointercancel", onUp, true);
+        });
+      }
+
+      function syncSchemeTabUi(which) {
+        var isA = which !== "b";
+        var tabs = [];
+        try {
+          if (canUseParentOverlay()) {
+            tabs = window.parent.document.querySelectorAll("#mineSchemeFloat .mine-scheme-tab");
+          }
+        } catch (err) {}
+        if (!tabs || !tabs.length) tabs = document.querySelectorAll("#mineSchemeFloat .mine-scheme-tab");
+        Array.prototype.forEach.call(tabs, function (tab) {
+          var on = tab.getAttribute("data-scheme") === (isA ? "a" : "b");
+          tab.classList.toggle("is-on", on);
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+        });
+      }
+
+      function mountSchemeFloatToShell() {
+        var local = document.getElementById("mineSchemeFloat");
+        try { window.__mineSetScheme = setScheme; } catch (err0) {}
+        if (!canUseParentOverlay()) {
+          if (local) {
+            local.hidden = false;
+            enableSchemeFloatDrag(local);
+            wireSchemeTabs(local);
+          }
+          return;
+        }
+        ensureOverlayStyles();
+        var pdoc = window.parent.document;
+        if (local) local.hidden = true;
+        try { window.parent.__mineSetScheme = setScheme; } catch (err) {}
+
+        /* 壳层已内置悬浮钮：只对接，不再重建，避免把壳层监听拆掉 */
+        var hostBar = pdoc.getElementById("mineSchemeFloat");
+        if (hostBar && hostBar.getAttribute("data-host-owned") === "1") {
+          hostBar.hidden = false;
+          hostBar.classList.add("is-visible");
+          hostBar.setAttribute("aria-hidden", "false");
+          syncSchemeTabUi(document.getElementById("minePage") && document.getElementById("minePage").getAttribute("data-scheme") === "b" ? "b" : "a");
+          return;
+        }
+
+        if (hostBar && hostBar.parentNode) hostBar.parentNode.removeChild(hostBar);
+
+        var bar = pdoc.createElement("div");
+        bar.id = "mineSchemeFloat";
+        bar.className = "mine-scheme-float is-visible";
+        bar.setAttribute("role", "tablist");
+        bar.setAttribute("aria-label", "方案 A / 方案 B");
+        bar.innerHTML =
+          '<button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="a">方案 A</button>' +
+          '<button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="b">方案 B</button>';
+        /* 内联样式兜底，避免壳层未吃到模块 CSS 时按钮不可见/不可点 */
+        bar.setAttribute("style",
+          "position:fixed;top:12px;right:16px;z-index:320;display:inline-flex;align-items:center;gap:0;" +
+          "padding:3px;border:1px solid #dbe3ec;border-radius:10px;background:rgba(255,255,255,.96);" +
+          "box-shadow:0 6px 18px rgba(28,40,52,.14);cursor:grab;user-select:none;"
+        );
+        Array.prototype.forEach.call(bar.querySelectorAll(".mine-scheme-tab"), function (tab) {
+          tab.setAttribute("style",
+            "height:28px;padding:0 14px;border:0;border-radius:7px;background:transparent;" +
+            "color:#4d5b6b;font-size:12px;font-weight:500;cursor:pointer;"
+          );
+          if (tab.classList.contains("is-on")) {
+            tab.style.background = "#e8f1fd";
+            tab.style.color = "#1f6feb";
+            tab.style.fontWeight = "650";
+          }
+          tab.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (bar.__suppressClick) return;
+            setScheme(tab.getAttribute("data-scheme"));
+          });
+        });
+        pdoc.body.appendChild(bar);
+        enableSchemeFloatDrag(bar);
       }
 
       function fillCollective() {
@@ -1969,12 +2744,158 @@
             { name: "配套素材.pptx", type: "ppt", time: "2026-12-05 11:05", kind: "课件" }
           ];
         }
-        document.getElementById("exportBody").innerHTML = rows.map(function (r) {
+        var body = findEl("exportBody") || document.getElementById("exportBody");
+        if (!body) return;
+        body.innerHTML = rows.map(function (r) {
           return '<tr><td><input type="checkbox" class="chk" checked /></td><td><div class="file-cell"><span class="mini-ico file-ico ' + icoClass(r.type) + '">' + icoText(r.type) + '</span>' + escapeHtml(r.name) + '</div></td><td>' + escapeHtml(r.time) + '</td><td>' + escapeHtml(r.kind || state.resType) + '</td></tr>';
         }).join("");
       }
 
+      function handlePrepUiClick(e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var inPrep = t.closest("#prepWorkbench") || t.closest("#bPrepFull") || t.closest("#beikeOverlayHost");
+        if (!inPrep) return;
+
+        var rail = t.closest("[data-rail]");
+        if (rail) {
+          e.preventDefault();
+          e.stopPropagation();
+          var name = rail.getAttribute("data-rail");
+          if (name === "教学反思") openDlg("dlgReflect");
+          else if (name === "邀请听课") openDlg("dlgInvite");
+          else if (name === "导出") { fillExport(); openDlg("dlgExport"); }
+          return;
+        }
+
+        var ai = t.closest(".js-ai");
+        if (ai) {
+          e.preventDefault();
+          e.stopPropagation();
+          openAi();
+          return;
+        }
+
+        var addBtn = t.closest(".js-add-res");
+        if (addBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          var wrap = addBtn.closest(".add-wrap");
+          var menu = wrap && wrap.querySelector(".add-menu");
+          if (!menu) return;
+          var open = menu.hidden;
+          queryAllDeep(".add-menu").forEach(function (m) { m.hidden = true; });
+          queryAllDeep(".add-submenu").forEach(function (m) { m.hidden = true; });
+          menu.hidden = !open;
+          addBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          return;
+        }
+
+        var addItem = t.closest("[data-add]");
+        if (addItem) {
+          e.preventDefault();
+          e.stopPropagation();
+          var label = addItem.getAttribute("data-add");
+          var wrap2 = addItem.closest(".add-wrap");
+          var menu2 = wrap2 && wrap2.querySelector(".add-menu");
+          var sub2 = wrap2 && wrap2.querySelector(".add-submenu");
+          if (label === "新建在线文档") {
+            if (sub2) sub2.hidden = !sub2.hidden;
+            return;
+          }
+          if (menu2) menu2.hidden = true;
+          if (sub2) sub2.hidden = true;
+          if (label === "引用集备共案") openDlg("dlgCollective");
+          else if (label === "选择我的资源") openDlg("dlgMineRes");
+          else if (label === "上传本地文件") openDlg("dlgUpload");
+          return;
+        }
+
+        var docBtn = t.closest("[data-doc]");
+        if (docBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          state.newDocType = docBtn.getAttribute("data-doc");
+          var wrap3 = docBtn.closest(".add-wrap");
+          if (wrap3) {
+            var m3 = wrap3.querySelector(".add-menu");
+            var s3 = wrap3.querySelector(".add-submenu");
+            if (m3) m3.hidden = true;
+            if (s3) s3.hidden = true;
+          }
+          var titleEl = findEl("dlgNewDocTitle") || document.getElementById("dlgNewDocTitle");
+          var inputEl = findEl("newDocTitle") || document.getElementById("newDocTitle");
+          var countEl = findEl("newDocCount") || document.getElementById("newDocCount");
+          if (titleEl) titleEl.textContent = "新建";
+          if (inputEl) inputEl.value = "";
+          if (countEl) countEl.textContent = "0/50";
+          openDlg("dlgNewDoc");
+        }
+      }
+
       /* events */
+      function setScheme(which) {
+        try {
+          var page = document.getElementById("minePage");
+          var paneA = document.getElementById("schemePaneA");
+          var paneB = document.getElementById("schemePaneB");
+          if (!page || !paneA || !paneB) return;
+          var isA = which !== "b";
+          /* 切方案时一律收起全屏备课并清蒙层，避免残留点不了 */
+          closeBPrepFull();
+          if (!isA) closeProgressDrawer();
+          page.setAttribute("data-scheme", isA ? "a" : "b");
+          paneA.hidden = !isA;
+          paneB.hidden = isA;
+          syncSchemeTabUi(isA ? "a" : "b");
+          /* 同步父页按钮高亮（含壳层 data-host-owned） */
+          try {
+            if (canUseParentOverlay()) {
+              Array.prototype.forEach.call(
+                window.parent.document.querySelectorAll("#mineSchemeFloat .mine-scheme-tab"),
+                function (tab) {
+                  var on = tab.getAttribute("data-scheme") === (isA ? "a" : "b");
+                  tab.classList.toggle("is-on", on);
+                  tab.setAttribute("aria-selected", on ? "true" : "false");
+                  if (tab.style && tab.getAttribute("style")) {
+                    tab.style.background = on ? "#e8f1fd" : "transparent";
+                    tab.style.color = on ? "#1f6feb" : "#4d5b6b";
+                    tab.style.fontWeight = on ? "650" : "500";
+                  }
+                }
+              );
+            }
+          } catch (err2) {}
+          if (!isA) renderBHomeTable();
+          else restorePrepWorkbench();
+          try {
+            window.parent.postMessage({ type: "beike-scheme-changed", scheme: isA ? "a" : "b" }, "*");
+          } catch (err3) {}
+        } catch (err) {
+          try { toast("切换方案失败：" + (err && err.message ? err.message : "未知错误")); } catch (e2) {}
+        }
+      }
+      function wireSchemeTabs(root) {
+        var scope = root || document;
+        var tabs = [];
+        if (scope && scope.querySelectorAll) {
+          tabs = scope.id === "mineSchemeFloat"
+            ? scope.querySelectorAll(".mine-scheme-tab")
+            : scope.querySelectorAll("#mineSchemeFloat .mine-scheme-tab");
+        }
+        Array.prototype.forEach.call(tabs, function (tab) {
+          tab.__schemeWired = false;
+          tab.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var bar = tab.closest ? tab.closest("#mineSchemeFloat") : null;
+            if (bar && bar.__suppressClick) return;
+            setScheme(tab.getAttribute("data-scheme"));
+          });
+          tab.__schemeWired = true;
+        });
+      }
+
       document.querySelectorAll(".mine-filter-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           state.filter = btn.getAttribute("data-filter");
@@ -1983,6 +2904,15 @@
           });
           renderTree();
         });
+      });
+
+      document.getElementById("filterTerm").addEventListener("change", function () {
+        var el = document.getElementById("filterTerm");
+        toast("已切换学期：" + el.options[el.selectedIndex].text);
+      });
+      document.getElementById("filterGroup").addEventListener("change", function () {
+        var el = document.getElementById("filterGroup");
+        toast("已切换备课组：" + el.options[el.selectedIndex].text);
       });
 
       document.querySelectorAll(".res-tab").forEach(function (btn) {
@@ -1995,10 +2925,14 @@
         });
       });
 
-      document.addEventListener("click", function () {
-        document.querySelectorAll(".add-menu").forEach(function (m) { m.hidden = true; });
-        document.querySelectorAll(".add-submenu").forEach(function (m) { m.hidden = true; });
-      });
+      function closeAddMenus() {
+        queryAllDeep(".add-menu").forEach(function (m) { m.hidden = true; });
+        queryAllDeep(".add-submenu").forEach(function (m) { m.hidden = true; });
+      }
+      document.addEventListener("click", closeAddMenus);
+      try {
+        if (canUseParentOverlay()) window.parent.document.addEventListener("click", closeAddMenus);
+      } catch (err) {}
 
       document.getElementById("btnProgress").addEventListener("click", openProgressDrawer);
       document.getElementById("progressMask").addEventListener("click", closeProgressDrawer);
@@ -2015,8 +2949,31 @@
       });
       document.getElementById("progressCheckAll").addEventListener("change", function () {
         var on = document.getElementById("progressCheckAll").checked;
-        document.querySelectorAll(".progress-row-chk").forEach(function (c) { c.checked = on; });
+        var tb = findEl("progressTbody") || document.getElementById("progressTbody");
+        if (!tb) return;
+        tb.querySelectorAll(".progress-row-chk").forEach(function (c) { c.checked = on; });
       });
+
+      document.getElementById("btnBBatchExport").addEventListener("click", function () {
+        fillExport();
+        openDlg("dlgExport");
+      });
+      document.getElementById("bHomeTbody").addEventListener("click", function (e) {
+        var enter = e.target.closest("[data-enter-prep]");
+        if (enter) {
+          openBPrepFull(enter.getAttribute("data-enter-prep"));
+          return;
+        }
+        var exp = e.target.closest("[data-export-leaf]");
+        if (!exp) return;
+        fillExport();
+        openDlg("dlgExport");
+      });
+      document.getElementById("bHomeCheckAll").addEventListener("change", function () {
+        var on = document.getElementById("bHomeCheckAll").checked;
+        document.querySelectorAll("#bHomeTbody .progress-row-chk").forEach(function (c) { c.checked = on; });
+      });
+      document.getElementById("bPrepFullClose").addEventListener("click", closeBPrepFull);
 
       document.querySelectorAll("[data-close]").forEach(function (btn) {
         btn.addEventListener("click", function () { closeDlg(btn.getAttribute("data-close")); });
@@ -2098,16 +3055,57 @@
         closeDlg("dlgNewDoc");
       });
 
+      function closeResMoreMenus(except) {
+        resList.querySelectorAll(".res-more-menu").forEach(function (menu) {
+          if (except && menu === except) return;
+          menu.hidden = true;
+          var trigger = menu.parentNode && menu.parentNode.querySelector('[data-op="more"]');
+          if (trigger) trigger.setAttribute("aria-expanded", "false");
+        });
+      }
+
       resList.addEventListener("click", function (e) {
         var btn = e.target.closest("[data-op]");
-        if (!btn) return;
-        var row = btn.closest(".res-row");
+        var row = e.target.closest(".res-row");
+        if (!row) return;
         var idx = Number(row.getAttribute("data-idx"));
-        var op = btn.getAttribute("data-op");
         var list = currentResources();
-        if (op === "del") { list.splice(idx, 1); renderResources(); toast("已删除"); }
-        else if (op === "rename") toast("重命名（示意）");
-        else toast("在线编辑（示意）");
+
+        if (btn) {
+          e.preventDefault();
+          e.stopPropagation();
+          var op = btn.getAttribute("data-op");
+          if (op === "more") {
+            var menu = row.querySelector(".res-more-menu");
+            var open = menu && menu.hidden;
+            closeResMoreMenus(menu);
+            if (menu) {
+              menu.hidden = !open;
+              btn.setAttribute("aria-expanded", open ? "true" : "false");
+            }
+            return;
+          }
+          closeResMoreMenus();
+          if (op === "del") { list.splice(idx, 1); renderResources(); toast("已删除"); }
+          else if (op === "rename") toast("重命名（示意）");
+          return;
+        }
+
+        closeResMoreMenus();
+        toast("进入在线编辑（示意）：" + ((list[idx] && list[idx].name) || "文档"));
+      });
+
+      resList.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var row = e.target.closest(".res-row");
+        if (!row || e.target.closest("[data-op]")) return;
+        e.preventDefault();
+        row.click();
+      });
+
+      document.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest(".res-more")) return;
+        closeResMoreMenus();
       });
 
       document.querySelectorAll("[data-rail]").forEach(function (btn) {
@@ -2118,6 +3116,12 @@
           else if (name === "导出") { fillExport(); openDlg("dlgExport"); }
         });
       });
+      /* 方案 B 全屏挂到壳层后，在父文档捕获阶段再绑一层，避免点击无响应 */
+      try {
+        if (canUseParentOverlay()) {
+          window.parent.document.addEventListener("click", handlePrepUiClick, true);
+        }
+      } catch (err) {}
 
       document.querySelectorAll("[data-invite-tab]").forEach(function (tab) {
         tab.addEventListener("click", function () {
@@ -2146,6 +3150,7 @@
       function closeAllOverlays() {
         closeAi();
         closeProgressDrawer();
+        closeBPrepFull();
         ["dlgCollective", "dlgMineRes", "dlgUpload", "dlgNewDoc", "dlgReflect", "dlgInvite", "dlgExport"].forEach(function (id) {
           var el = findEl(id);
           if (el && el.classList.contains("is-open")) closeDlg(id);
@@ -2174,6 +3179,61 @@
         });
       });
 
+      function findLeafByName(name) {
+        var hit = null;
+        walkLeaves(SCHEME, []).some(function (leaf) {
+          if (leaf.name === name) { hit = leaf; return true; }
+          return false;
+        });
+        return hit;
+      }
+
+      function openUploadedLesson(data) {
+        var leaf = (data.leafId && findLeafById(data.leafId)) || (data.leafName && findLeafByName(data.leafName));
+        if (leaf) state.selectedId = leaf.id;
+        state.resType = data.resType || "教案";
+        document.querySelectorAll(".res-tab").forEach(function (b) {
+          var on = b.getAttribute("data-res") === state.resType;
+          b.classList.toggle("is-on", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        var list = state.resources[state.resType] || (state.resources[state.resType] = []);
+        (data.files || []).forEach(function (file) {
+          if (!file || !file.name) return;
+          var exists = list.some(function (row) { return row.name === file.name; });
+          if (exists) return;
+          list.push({
+            name: file.name,
+            type: file.type || "doc",
+            time: "2026-12-21 15:10",
+            kind: state.resType
+          });
+        });
+        renderTree();
+        renderResources();
+        var page = document.getElementById("minePage");
+        var scheme = page ? page.getAttribute("data-scheme") : "b";
+        if (leaf && scheme !== "a") {
+          if (isBPrepOpen()) {
+            var title = findEl("bPrepFullTitle") || document.getElementById("bPrepFullTitle");
+            if (title) title.textContent = leaf.name;
+            renderResources();
+          } else {
+            openBPrepFull(leaf.id);
+          }
+        }
+      }
+
+      window.addEventListener("message", function (e) {
+        var data = e && e.data;
+        if (!data || !data.type) return;
+        if (data.type === "beike-set-scheme") {
+          setScheme(data.scheme === "b" ? "b" : "a");
+          return;
+        }
+        if (data.type === "beike-mine-open-lesson") openUploadedLesson(data);
+      });
+
       mountAddActions();
       fillCollective();
       fillMineRes();
@@ -2182,6 +3242,16 @@
       renderTree();
       renderResources();
       closeAi();
+      mountSchemeFloatToShell();
+      /* 进入我的备课默认优先方案 B */
+      setScheme("b");
+      try {
+        var pendingLesson = sessionStorage.getItem("beike-mine-open-lesson");
+        if (pendingLesson) {
+          sessionStorage.removeItem("beike-mine-open-lesson");
+          openUploadedLesson(JSON.parse(pendingLesson));
+        }
+      } catch (errPending) {}
     })();
   </script>
 </body>
