@@ -752,11 +752,331 @@ a { color: var(--gz-blue); text-decoration: none; }
     }
     .send-btn:hover { background: #2a5cf0; }
 
+    /* —— AI 备课全屏二级页：盖住一级/二级导航 —— */
+    .ai-full {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: #fff;
+      display: none;
+      flex-direction: column;
+    }
+    .ai-full.is-open { display: flex; }
+    .ai-full-head {
+      flex: 0 0 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px 0 18px;
+      border-bottom: 1px solid #e6edf5;
+      background: #fff;
+    }
+    .ai-full-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      color: #1c2834;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .ai-full-close {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #667085;
+      display: grid;
+      place-items: center;
+    }
+    .ai-full-close:hover { background: #f3f6fa; color: #1c2834; }
+    .ai-full-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      background: #f5f7fb;
+    }
+    .ai-full.is-doc-only .ai-left { display: none; }
+    .ai-left {
+      flex: 0 0 42%;
+      max-width: 560px;
+      min-width: 360px;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border-right: 1px solid #e6edf5;
+      min-height: 0;
+    }
+    .ai-switch {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid #eef1f6;
+    }
+    .ai-switch-item { position: relative; }
+    .ai-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      color: #667085;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 4px 2px;
+    }
+    .ai-switch-btn.is-on { color: #2f6fed; }
+    .ai-switch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid #c5d0dc;
+      display: inline-grid;
+      place-items: center;
+    }
+    .ai-switch-btn.is-on .ai-switch-dot {
+      border-color: #2f6fed;
+      box-shadow: inset 0 0 0 3px #2f6fed;
+    }
+    .ai-period-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 120px;
+      background: #fff;
+      border: 1px solid #e4e9f1;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(28, 40, 52, 0.1);
+      padding: 6px;
+      z-index: 3;
+    }
+    .ai-period-menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: #344054;
+      font-size: 13px;
+    }
+    .ai-period-menu button:hover,
+    .ai-period-menu button.is-on { background: #eef4ff; color: #2f6fed; }
+    .ai-chat {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .ai-msg { max-width: 92%; }
+    .ai-msg.is-user { align-self: flex-end; }
+    .ai-msg.is-ai { align-self: flex-start; }
+    .ai-bubble {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .ai-msg.is-user .ai-bubble {
+      background: #eef4ff;
+      color: #1c2834;
+    }
+    .ai-msg.is-ai .ai-bubble {
+      background: #f5f7fb;
+      color: #344054;
+    }
+    .ai-think {
+      font-size: 12px;
+      color: #7a8796;
+      margin-bottom: 4px;
+    }
+    .ai-merge {
+      align-self: stretch;
+      margin-top: 4px;
+      border: 1px solid #d6e4ff;
+      background: #f3f7ff;
+      color: #2f6fed;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      text-align: left;
+    }
+    .ai-merge:hover { background: #e8f0fe; }
+    .ai-composer {
+      flex: 0 0 auto;
+      border-top: 1px solid #eef1f6;
+      padding: 10px 12px 12px;
+      background: #fff;
+      position: relative;
+    }
+    .ai-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .ai-quick button {
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid #e4e9f1;
+      border-radius: 999px;
+      background: #f7f9fc;
+      color: #344054;
+      font-size: 12px;
+    }
+    .ai-quick button:hover,
+    .ai-quick button.is-on {
+      border-color: #b7d0f8;
+      background: #eef4ff;
+      color: #2f6fed;
+    }
+    .ai-prompt-menu {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: calc(100% - 4px);
+      background: #fff;
+      border: 1px solid #e4e9f1;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(28, 40, 52, 0.1);
+      padding: 6px;
+      z-index: 4;
+    }
+    .ai-prompt-menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      padding: 8px 10px;
+      color: #344054;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .ai-prompt-menu button:hover { background: #f3f7ff; }
+    .ai-input-wrap {
+      position: relative;
+      border: 1px solid #e4e9f1;
+      border-radius: 10px;
+      background: #fff;
+    }
+    .ai-input-wrap textarea {
+      display: block;
+      width: 100%;
+      min-height: 72px;
+      border: 0;
+      resize: none;
+      padding: 10px 48px 10px 12px;
+      outline: none;
+      background: transparent;
+    }
+    .ai-input-send {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 8px;
+      background: #376bff;
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .ai-right {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #f5f7fb;
+    }
+    .ai-right-bar {
+      flex: 0 0 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 16px;
+      background: #fff;
+      border-bottom: 1px solid #e6edf5;
+    }
+    .ai-right-actions { display: flex; gap: 8px; }
+    .ai-ghost,
+    .ai-primary {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .ai-ghost {
+      border: 1px solid #d6e0ee;
+      background: #fff;
+      color: #344054;
+    }
+    .ai-primary {
+      border: 0;
+      background: #2f6fed;
+      color: #fff;
+    }
+    .ai-icon-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid #e4e9f1;
+      border-radius: 8px;
+      background: #fff;
+      color: #667085;
+      display: grid;
+      place-items: center;
+    }
+    .ai-doc-wrap {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 18px 20px 28px;
+    }
+    .ai-doc {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid #e6edf5;
+      border-radius: 12px;
+      padding: 24px 28px 32px;
+      box-shadow: 0 1px 2px rgba(28, 40, 52, 0.04);
+    }
+    .ai-doc h3 {
+      margin: 0 0 16px;
+      font-size: 22px;
+      line-height: 1.35;
+    }
+    .ai-doc h4 {
+      margin: 18px 0 8px;
+      font-size: 16px;
+    }
+    .ai-doc p, .ai-doc li {
+      margin: 0 0 6px;
+      color: #344054;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+    .ai-doc ul { margin: 0 0 8px; padding-left: 18px; }
+
     .toast {
       position: fixed;
       right: 20px;
       bottom: 20px;
-      z-index: 40;
+      z-index: 90;
       min-width: 200px;
       max-width: 380px;
       padding: 10px 12px;
@@ -1020,6 +1340,73 @@ a { color: var(--gz-blue); text-decoration: none; }
         <button type="button" class="btn" id="uploadCancel">取消</button>
         <button type="button" class="btn btn-primary" id="uploadPick">选择文件</button>
       </div>
+    </div>
+  </div>
+
+  <div class="ai-full" id="aiFull" aria-hidden="true">
+    <div class="ai-full-head">
+      <h2 id="aiFullTitle">AI备课</h2>
+      <button type="button" class="ai-full-close" id="aiFullClose" aria-label="关闭" title="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="ai-full-body">
+      <section class="ai-left" id="aiLeft" aria-label="对话区">
+        <div class="ai-switch">
+          <div class="ai-switch-item">
+            <button type="button" class="ai-switch-btn is-on" id="aiTabLesson" data-kind="lesson">
+              <span class="ai-switch-dot" aria-hidden="true"></span>
+              课时教案
+              <span id="aiLessonCaret" hidden>▾</span>
+            </button>
+            <div class="ai-period-menu" id="aiLessonMenu" hidden></div>
+          </div>
+          <div class="ai-switch-item">
+            <button type="button" class="ai-switch-btn" id="aiTabXuean" data-kind="xuean">
+              <span class="ai-switch-dot" aria-hidden="true"></span>
+              学案
+              <span id="aiXueanCaret" hidden>▾</span>
+            </button>
+            <div class="ai-period-menu" id="aiXueanMenu" hidden></div>
+          </div>
+        </div>
+        <div class="ai-chat" id="aiChat"></div>
+        <div class="ai-composer">
+          <div class="ai-quick" id="aiQuick">
+            <button type="button" data-theme="校准目标">校准目标</button>
+            <button type="button" data-theme="优化主线">优化主线</button>
+            <button type="button" data-theme="调整活动">调整活动</button>
+            <button type="button" data-theme="检查评价">检查评价</button>
+            <button type="button" data-theme="重构作业">重构作业</button>
+          </div>
+          <div class="ai-prompt-menu" id="aiPromptMenu" hidden></div>
+          <div class="ai-input-wrap">
+            <textarea id="aiInput" placeholder="对生成的教案，您有哪些修改或优化建议？例如增加课堂提问、增加分层任务、完善评价环节等。"></textarea>
+            <button type="button" class="ai-input-send" id="aiChatSend" title="发送" aria-label="发送">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11.5L20 4l-5.5 16-2.6-6.9L4 11.5z" fill="currentColor"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+      <section class="ai-right" aria-label="教案预览">
+        <div class="ai-right-bar">
+          <button type="button" class="ai-icon-btn" id="aiDocExpand" title="全屏查看教案" aria-label="全屏查看教案">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button type="button" class="ai-ghost" id="aiDocRestore" hidden>返回左右布局</button>
+          <div class="ai-right-actions">
+            <button type="button" class="ai-ghost" id="aiDownloadWord">下载word</button>
+            <button type="button" class="ai-primary" id="aiUploadWord">导出word并上传</button>
+          </div>
+        </div>
+        <div class="ai-doc-wrap">
+          <article class="ai-doc" id="aiDoc"></article>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -1333,14 +1720,317 @@ a { color: var(--gz-blue); text-decoration: none; }
         var leaf = currentLeaf();
         if (!leaf) { toast("请先按备课方案选择到末级内容"); return; }
         if (!selectedType) { toast("请先设置课型"); return; }
-        var byPeriod = document.getElementById("lessonByPeriod").checked;
-        toast("已开始生成「" + leaf.name + "」· " + selectedType + " 教案" + (byPeriod ? " · 按课时生成" : "") + "（示意）");
+        openLessonAiPage();
       });
       document.getElementById("unitSend").addEventListener("click", function () {
         if (!unitId) { toast("请选择单元内容"); return; }
-        var byPeriod = document.getElementById("unitByPeriod").checked;
-        toast("已开始生成「" + unitLabel.textContent + "」单元设计 · 计划 " + unitHours + " 个课时" + (byPeriod ? " · 按课时生成" : "") + "（示意）");
+        toast("单元教学设计二级页稍后提供");
       });
+
+      /* —— 课时教学设计：AI 备课全屏二级页 —— */
+      var aiFull = document.getElementById("aiFull");
+      var aiChat = document.getElementById("aiChat");
+      var aiDoc = document.getElementById("aiDoc");
+      var aiInput = document.getElementById("aiInput");
+      var aiPromptMenu = document.getElementById("aiPromptMenu");
+      var aiLessonMenu = document.getElementById("aiLessonMenu");
+      var aiXueanMenu = document.getElementById("aiXueanMenu");
+      var aiBusy = false;
+      var aiFollowupSent = false;
+      var aiSession = null;
+      var QUICK_PROMPTS = {
+        "校准目标": [
+          "请对照课程标准，检查本课学习目标是否可观察、可评价。",
+          "请把目标改写为学生能做到的行为表现，并与核心素养对应。",
+          "请区分本课重点目标与可延后目标，避免目标过多。"
+        ],
+        "优化主线": [
+          "请用一条问题链把导入、探究、应用和小结串起来。",
+          "请检查各环节是否都服务于核心目标，删去游离活动。",
+          "请把教学主线改得更贴近学生已有经验。"
+        ],
+        "调整活动": [
+          "请增加一次同伴互评或小组交流，并写清任务要求。",
+          "请为不同基础的学生设计分层活动。",
+          "请把教师讲授为主的环节改为学生先读后说。"
+        ],
+        "检查评价": [
+          "请为本课补一条当堂检测，并对应学习目标。",
+          "请设计课堂观察点，便于教师及时反馈。",
+          "请把评价嵌入练习环节，而不是只放在课后。"
+        ],
+        "重构作业": [
+          "请把作业分成必做与选做，并控制完成时长。",
+          "请设计一项与生活情境相关的迁移作业。",
+          "请让作业能反馈本课核心目标是否达成。"
+        ]
+      };
+
+      function periodLabel(n) {
+        return "第" + n + "课时";
+      }
+
+      function buildFirstPrompt() {
+        var extra = (document.getElementById("lessonPrompt").value || "").trim();
+        var parts = [
+          "教学内容：" + pathLabels().join(" / "),
+          "课型：" + selectedType,
+          "计划" + lessonHours + "个课时"
+        ];
+        if (document.getElementById("lessonByPeriod").checked) parts.push("按课时生成");
+        if (extra) parts.push("补充要求：" + extra);
+        else parts.push("若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。");
+        return parts.join("\n");
+      }
+
+      function currentDocKey() {
+        return aiSession.kind + "-" + aiSession.period;
+      }
+
+      function renderDoc() {
+        var leaf = aiSession.leafName;
+        var periodText = aiSession.byPeriod ? periodLabel(aiSession.period) : ("共" + aiSession.hours + "课时");
+        var isXuean = aiSession.kind === "xuean";
+        var title = "《" + leaf.replace(/^\d+\s*/, "") + "》" + (isXuean ? "学案" : "课时教学设计");
+        var focus = aiSession.byPeriod
+          ? (aiSession.period === 1 ? "整体感知与问题提出" : "品读重点语句与迁移表达")
+          : "本课核心目标达成";
+        var html = "<h3>" + title + "</h3>";
+        html += "<h4>基本信息</h4>";
+        html += "<p>课题：" + leaf + "</p>";
+        html += "<p>所属单元：" + (pathLabels()[0] || "") + "</p>";
+        html += "<p>学科：语文　　年级：七年级</p>";
+        html += "<p>课型：" + aiSession.type + "　　" + periodText + "</p>";
+        if (isXuean) {
+          html += "<h4>学习任务</h4>";
+          html += "<ul><li>任务一：默读课文，圈画关键语句。</li><li>任务二：围绕「" + focus + "」完成学习单。</li><li>任务三：用自己的话写下本课收获。</li></ul>";
+          html += "<h4>学习支架</h4>";
+          html += "<p>可借助课题、插图与批注栏，先独立思考，再与同伴交流。</p>";
+          html += "<h4>当堂检测</h4>";
+          html += "<p>用三句话说明本课最重要的发现，并指出依据。</p>";
+        } else {
+          html += "<h4>学习目标</h4>";
+          html += "<ul><li>理解：" + focus + "。</li><li>知道：本课关键内容与表达特点。</li><li>能够：完成朗读、圈画与简要表达。</li></ul>";
+          html += "<h4>教学重点与难点</h4>";
+          html += "<p>重点：抓住核心语句体会作者用意。难点：把感受转化为有依据的表达。</p>";
+          html += "<h4>教学过程</h4>";
+          html += "<ul><li>导入：由生活经验进入课题。</li><li>探究：围绕主问题展开朗读与讨论。</li><li>应用：完成表达或迁移练习。</li><li>小结：对照目标回顾本课收获。</li></ul>";
+          html += "<h4>作业设计</h4>";
+          html += "<p>必做：整理本课笔记。选做：完成一段与课文相关的短表达。</p>";
+        }
+        if (aiSession.revised) {
+          html += "<h4>本轮修订说明</h4>";
+          html += "<p>已整合多轮对话中的建议，更新目标表述、活动与评价环节。</p>";
+        }
+        aiDoc.innerHTML = html;
+      }
+
+      function appendChat(role, text, thinking) {
+        var wrap = document.createElement("div");
+        wrap.className = "ai-msg is-" + role;
+        if (thinking) {
+          var think = document.createElement("div");
+          think.className = "ai-think";
+          think.textContent = thinking;
+          wrap.appendChild(think);
+        }
+        var bubble = document.createElement("div");
+        bubble.className = "ai-bubble";
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+        aiChat.appendChild(wrap);
+        aiChat.scrollTop = aiChat.scrollHeight;
+        return wrap;
+      }
+
+      function showMergeButton() {
+        if (document.getElementById("aiMergeBtn")) return;
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ai-merge";
+        btn.id = "aiMergeBtn";
+        btn.textContent = "整合多轮对话中全部建议与修改内容，生成最新教学设计文档";
+        btn.addEventListener("click", function () {
+          if (aiBusy) return;
+          aiBusy = true;
+          appendChat("ai", "正在整合多轮建议，重新生成右侧文档…", "深度思考中");
+          setTimeout(function () {
+            aiSession.revised = true;
+            renderDoc();
+            appendChat("ai", "已根据多轮对话更新右侧" + (aiSession.kind === "xuean" ? "学案" : "课时教案") + "。你可继续提出修改，或下载 / 导出上传。");
+            aiBusy = false;
+          }, 700);
+        });
+        aiChat.appendChild(btn);
+        aiChat.scrollTop = aiChat.scrollHeight;
+      }
+
+      function simulateAiReply(userText, isFirst) {
+        aiBusy = true;
+        var thinkingNode = appendChat("ai", isFirst ? "正在根据首页条件生成教学内容…" : "正在分析你的修改建议…", "深度思考中");
+        setTimeout(function () {
+          thinkingNode.remove();
+          if (isFirst) {
+            appendChat("ai", "已完成首次生成。右侧已展示" + (aiSession.kind === "xuean" ? "学案" : "课时教案") + "初稿，你可以继续提出修改建议。");
+            renderDoc();
+          } else {
+            appendChat("ai", "已记录这条建议：「" + userText + "」。如需把多轮意见写回文档，请点击下方整合按钮。");
+            showMergeButton();
+          }
+          aiBusy = false;
+        }, 800);
+      }
+
+      function renderPeriodMenus() {
+        [aiLessonMenu, aiXueanMenu].forEach(function (menu) {
+          menu.innerHTML = "";
+          if (!aiSession.byPeriod) return;
+          for (var i = 1; i <= aiSession.hours; i++) {
+            (function (n) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.textContent = periodLabel(n);
+              b.className = n === aiSession.period ? "is-on" : "";
+              b.addEventListener("click", function (e) {
+                e.stopPropagation();
+                aiSession.period = n;
+                aiLessonMenu.hidden = true;
+                aiXueanMenu.hidden = true;
+                renderPeriodMenus();
+                renderDoc();
+              });
+              menu.appendChild(b);
+            })(i);
+          }
+        });
+      }
+
+      function setAiKind(kind) {
+        aiSession.kind = kind;
+        document.getElementById("aiTabLesson").classList.toggle("is-on", kind === "lesson");
+        document.getElementById("aiTabXuean").classList.toggle("is-on", kind === "xuean");
+        renderDoc();
+      }
+
+      function closePeriodMenus() {
+        aiLessonMenu.hidden = true;
+        aiXueanMenu.hidden = true;
+      }
+
+      function openLessonAiPage() {
+        var leaf = currentLeaf();
+        aiSession = {
+          kind: "lesson",
+          period: 1,
+          byPeriod: document.getElementById("lessonByPeriod").checked,
+          hours: lessonHours || 1,
+          leafName: leaf.name,
+          type: selectedType,
+          revised: false
+        };
+        aiFollowupSent = false;
+        aiBusy = false;
+        aiChat.innerHTML = "";
+        aiInput.value = "";
+        aiPromptMenu.hidden = true;
+        closePeriodMenus();
+        document.getElementById("aiFullTitle").textContent = "AI备课 · " + pathLabels().join(" / ");
+        document.getElementById("aiLessonCaret").hidden = !aiSession.byPeriod;
+        document.getElementById("aiXueanCaret").hidden = !aiSession.byPeriod;
+        setAiKind("lesson");
+        renderPeriodMenus();
+        aiFull.classList.add("is-open");
+        aiFull.classList.remove("is-doc-only");
+        document.getElementById("aiDocRestore").hidden = true;
+        document.getElementById("aiDocExpand").hidden = false;
+        aiFull.setAttribute("aria-hidden", "false");
+        var first = buildFirstPrompt();
+        appendChat("user", first);
+        simulateAiReply(first, true);
+      }
+
+      function closeLessonAiPage() {
+        aiFull.classList.remove("is-open");
+        aiFull.setAttribute("aria-hidden", "true");
+        closePeriodMenus();
+        aiPromptMenu.hidden = true;
+      }
+
+      document.getElementById("aiFullClose").addEventListener("click", closeLessonAiPage);
+      document.getElementById("aiTabLesson").addEventListener("click", function (e) {
+        e.stopPropagation();
+        setAiKind("lesson");
+        if (aiSession && aiSession.byPeriod) {
+          aiXueanMenu.hidden = true;
+          aiLessonMenu.hidden = !aiLessonMenu.hidden;
+        }
+      });
+      document.getElementById("aiTabXuean").addEventListener("click", function (e) {
+        e.stopPropagation();
+        setAiKind("xuean");
+        if (aiSession && aiSession.byPeriod) {
+          aiLessonMenu.hidden = true;
+          aiXueanMenu.hidden = !aiXueanMenu.hidden;
+        }
+      });
+      document.getElementById("aiQuick").addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-theme]");
+        if (!btn) return;
+        e.stopPropagation();
+        var theme = btn.getAttribute("data-theme");
+        document.querySelectorAll("#aiQuick button").forEach(function (el) {
+          el.classList.toggle("is-on", el === btn);
+        });
+        aiPromptMenu.innerHTML = "";
+        (QUICK_PROMPTS[theme] || []).forEach(function (text) {
+          var item = document.createElement("button");
+          item.type = "button";
+          item.textContent = text;
+          item.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            aiInput.value = text;
+            aiPromptMenu.hidden = true;
+            aiInput.focus();
+          });
+          aiPromptMenu.appendChild(item);
+        });
+        aiPromptMenu.hidden = false;
+      });
+      document.getElementById("aiChatSend").addEventListener("click", function () {
+        var text = (aiInput.value || "").trim();
+        if (!text) { toast("请先输入修改建议"); return; }
+        if (aiBusy) return;
+        appendChat("user", text);
+        aiInput.value = "";
+        aiFollowupSent = true;
+        simulateAiReply(text, false);
+      });
+      document.getElementById("aiDocExpand").addEventListener("click", function () {
+        aiFull.classList.add("is-doc-only");
+        document.getElementById("aiDocExpand").hidden = true;
+        document.getElementById("aiDocRestore").hidden = false;
+      });
+      document.getElementById("aiDocRestore").addEventListener("click", function () {
+        aiFull.classList.remove("is-doc-only");
+        document.getElementById("aiDocRestore").hidden = true;
+        document.getElementById("aiDocExpand").hidden = false;
+      });
+      document.getElementById("aiDownloadWord").addEventListener("click", function () {
+        toast("已开始下载 Word（示意）");
+      });
+      document.getElementById("aiUploadWord").addEventListener("click", function () {
+        toast("已导出 Word 并上传到平台教案（示意）");
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && aiFull.classList.contains("is-open")) closeLessonAiPage();
+      });
+      document.addEventListener("click", function () {
+        closePeriodMenus();
+        aiPromptMenu.hidden = true;
+      });
+      document.querySelector(".ai-composer").addEventListener("click", function (e) { e.stopPropagation(); });
+      aiLessonMenu.addEventListener("click", function (e) { e.stopPropagation(); });
+      aiXueanMenu.addEventListener("click", function (e) { e.stopPropagation(); });
 
       function openUpload() { uploadMask.hidden = false; }
       function closeUpload() { uploadMask.hidden = true; }
