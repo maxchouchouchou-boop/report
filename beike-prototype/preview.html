@@ -838,6 +838,11 @@ body.mod {
       background: #fff;
     }
 
+    /* 备课管理弹窗铺满窗口时，iframe 背景透明，壳层导航和顶栏留在原位，只被页内蒙层盖住。 */
+    #moduleFrame.is-mgmt-overlay-full {
+      background: transparent;
+    }
+
     .gz-blank {
       height: 100%;
       background: #fff;
@@ -1295,8 +1300,37 @@ body.mod {
 
       var mgmtOverlayObserver = null;
 
+      var mgmtOverlayBox = null;
+
+      function applyMgmtOverlayFrame(on) {
+        try {
+          var doc = frame.contentDocument;
+          if (!doc || !doc.head) return;
+          var style = doc.getElementById("gz-mgmt-overlay-frame");
+          if (!on) {
+            if (style) style.remove();
+            return;
+          }
+          if (!style) {
+            style = doc.createElement("style");
+            style.id = "gz-mgmt-overlay-frame";
+            doc.head.appendChild(style);
+          }
+          var top = mgmtOverlayBox ? Math.round(mgmtOverlayBox.top) : 0;
+          var left = mgmtOverlayBox ? Math.round(mgmtOverlayBox.left) : 0;
+          style.textContent = "html,body,body.embed,body.mod{background:transparent !important;}" +
+            "body.embed{padding:" + top + "px 0 0 " + left + "px !important;box-sizing:border-box !important;}";
+        } catch (err) {}
+      }
+
       function setMgmtOverlayFullscreen(on) {
+        if (on && !frame.classList.contains("is-mgmt-overlay-full")) {
+          var rect = frame.getBoundingClientRect();
+          mgmtOverlayBox = { top: rect.top, left: rect.left };
+        }
         frame.classList.toggle("is-mgmt-overlay-full", !!on);
+        applyMgmtOverlayFrame(!!on);
+        if (!on) mgmtOverlayBox = null;
       }
 
       function managementHasOverlay(doc) {

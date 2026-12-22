@@ -433,6 +433,11 @@ a { color: var(--gz-blue); text-decoration: none; }
       background: #fff;
     }
 
+    /* 备课管理弹窗铺满窗口时，iframe 背景透明，壳层导航和顶栏留在原位，只被页内蒙层盖住。 */
+    #moduleFrame.is-mgmt-overlay-full {
+      background: transparent;
+    }
+
     .gz-blank {
       height: 100%;
       background: #fff;

@@ -119,8 +119,37 @@
 
       var mgmtOverlayObserver = null;
 
+      var mgmtOverlayBox = null;
+
+      function applyMgmtOverlayFrame(on) {
+        try {
+          var doc = frame.contentDocument;
+          if (!doc || !doc.head) return;
+          var style = doc.getElementById("gz-mgmt-overlay-frame");
+          if (!on) {
+            if (style) style.remove();
+            return;
+          }
+          if (!style) {
+            style = doc.createElement("style");
+            style.id = "gz-mgmt-overlay-frame";
+            doc.head.appendChild(style);
+          }
+          var top = mgmtOverlayBox ? Math.round(mgmtOverlayBox.top) : 0;
+          var left = mgmtOverlayBox ? Math.round(mgmtOverlayBox.left) : 0;
+          style.textContent = "html,body,body.embed,body.mod{background:transparent !important;}" +
+            "body.embed{padding:" + top + "px 0 0 " + left + "px !important;box-sizing:border-box !important;}";
+        } catch (err) {}
+      }
+
       function setMgmtOverlayFullscreen(on) {
+        if (on && !frame.classList.contains("is-mgmt-overlay-full")) {
+          var rect = frame.getBoundingClientRect();
+          mgmtOverlayBox = { top: rect.top, left: rect.left };
+        }
         frame.classList.toggle("is-mgmt-overlay-full", !!on);
+        applyMgmtOverlayFrame(!!on);
+        if (!on) mgmtOverlayBox = null;
       }
 
       function managementHasOverlay(doc) {
