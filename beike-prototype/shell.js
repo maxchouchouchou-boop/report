@@ -39,8 +39,10 @@
       var SECONDARY = {
         "教学": [
           { id: "beike", label: "备课" },
-          { id: "task", label: "任务" },
-          { id: "eval", label: "学业评价" },
+          { id: "task-1", label: "任务" },
+          { id: "task-2", label: "任务" },
+          { id: "eval-1", label: "学业评价" },
+          { id: "eval-2", label: "学业评价" },
           { id: "report", label: "报告单" }
         ]
       };
@@ -83,40 +85,6 @@
         } catch (err) {}
       }
 
-      var homeAiObserver = null;
-
-      function setHomeAiFullscreen(on) {
-        frame.classList.toggle("is-home-ai-full", !!on);
-      }
-
-      function syncHomeAiFullscreen() {
-        var on = false;
-        try {
-          if (state.view === "home" || !state.view) {
-            var doc = frame.contentDocument;
-            var ai = doc && doc.getElementById("aiFull");
-            on = !!(ai && ai.classList.contains("is-open"));
-          }
-        } catch (err) {}
-        setHomeAiFullscreen(on);
-      }
-
-      function watchHomeAiFullscreen() {
-        if (homeAiObserver) {
-          homeAiObserver.disconnect();
-          homeAiObserver = null;
-        }
-        syncHomeAiFullscreen();
-        if (state.view && state.view !== "home") return;
-        try {
-          var doc = frame.contentDocument;
-          var ai = doc && doc.getElementById("aiFull");
-          if (!ai || typeof MutationObserver !== "function") return;
-          homeAiObserver = new MutationObserver(syncHomeAiFullscreen);
-          homeAiObserver.observe(ai, { attributes: true, attributeFilter: ["class", "aria-hidden"] });
-        } catch (err) {}
-      }
-
       var pendingMineLesson = null;
 
       function sendMineLesson(payload) {
@@ -129,7 +97,6 @@
 
       frame.addEventListener("load", function () {
         paintFrameWhite();
-        watchHomeAiFullscreen();
         if (state.view === "mine") {
           var scheme = pendingMineScheme || "b";
           pendingMineScheme = scheme;
@@ -147,6 +114,14 @@
             setTimeout(function () { sendMineLesson(pendingMineLesson); }, 240);
           }
         }
+        if (state.view === "analysis") {
+          try {
+            var analysisWin = frame.contentWindow;
+            if (analysisWin && analysisWin.postMessage) {
+              analysisWin.postMessage({ type: "beike-analysis-view", view: state.analysisView || "lead" }, "*");
+            }
+          } catch (err) {}
+        }
       });
 
       function parseHash() {
@@ -156,14 +131,12 @@
       }
 
       function setHash(view) {
-        /* htmlpreview 会插入指向 raw.githubusercontent 的 base。
-           replaceState("#mine") 会按 base 解析成跨源地址并抛错，后面的方案按钮就绑不上。 */
-        try {
-          var url = new URL(location.href);
-          url.hash = view ? view : "";
-          if ((location.hash || "") === (url.hash || "")) return;
-          history.replaceState(null, "", url.href);
-        } catch (err) {}
+        var next = view ? "#" + view : location.pathname + location.search;
+        if (view) {
+          if (location.hash !== "#" + view) history.replaceState(null, "", "#" + view);
+        } else if (location.hash) {
+          history.replaceState(null, "", next);
+        }
       }
 
       function renderPrimary() {
@@ -206,12 +179,8 @@
       }
 
       function renderHeadChrome() {
-        var chromeLabel = "";
-        if (state.view === "mine") chromeLabel = "我的备课";
-        else if (state.view === "resources") chromeLabel = "备课资源";
-        else if (state.view === "collective") chromeLabel = "集体备课";
-        if (chromeLabel) {
-          pageTitle.innerHTML = BACK_ARROW + chromeLabel;
+        if (state.view === "mine" || state.view === "analysis") {
+          pageTitle.innerHTML = BACK_ARROW + (state.view === "analysis" ? "分析报告" : "我的备课");
           pageTitle.setAttribute("title", "返回备课");
           beikeTabs.hidden = true;
         } else {
@@ -319,17 +288,9 @@
           }
         }
 
-        /* 方案按钮只负责切换。拖拽从按钮以外的边距开始，避免轻微移动把点击吃掉。 */
+        /* 整条悬浮条都可拖：含 A/B 按钮；移动超阈值才算拖，否则仍点切换 */
         bar.addEventListener("pointerdown", function (e) {
           if (e.button !== 0) return;
-          var tab = e.target && e.target.closest && e.target.closest(".mine-scheme-tab");
-          if (tab && bar.contains(tab)) {
-            bar.__pressTab = tab;
-            bar.__pressX = e.clientX;
-            bar.__pressY = e.clientY;
-            bar.__suppressClick = false;
-            return;
-          }
           active = true;
           dragging = false;
           bar.__suppressClick = false;
@@ -345,25 +306,8 @@
       function wireHostSchemeFloat() {
         if (!mineSchemeFloat || mineSchemeFloat.__schemeWired) return;
         mineSchemeFloat.__schemeWired = true;
-        mineSchemeFloat.style.touchAction = "manipulation";
         enableHostSchemeFloatDrag(mineSchemeFloat);
-        mineSchemeFloat.addEventListener("pointerup", function (e) {
-          var tab = mineSchemeFloat.__pressTab;
-          mineSchemeFloat.__pressTab = null;
-          if (!tab || !mineSchemeFloat.contains(tab)) return;
-          var dx = Math.abs(e.clientX - mineSchemeFloat.__pressX);
-          var dy = Math.abs(e.clientY - mineSchemeFloat.__pressY);
-          if (dx > 10 || dy > 10) return;
-          mineSchemeFloat.__switchedByPointer = true;
-          requestMineScheme(tab.getAttribute("data-scheme"));
-        });
         mineSchemeFloat.addEventListener("click", function (e) {
-          if (mineSchemeFloat.__switchedByPointer) {
-            mineSchemeFloat.__switchedByPointer = false;
-            e.preventDefault();
-            e.stopPropagation();
-            return;
-          }
           if (mineSchemeFloat.__suppressClick) {
             e.preventDefault();
             e.stopPropagation();
@@ -378,7 +322,6 @@
       }
 
       function renderMain() {
-        setHomeAiFullscreen(false);
         if (inBeike()) {
           var view = MODULES[state.view] ? state.view : "home";
           beikeHead.hidden = view === "management";
@@ -390,7 +333,7 @@
           var mod = MODULES[view];
           frame.title = mod.label;
           loadModule(mod);
-          watchHomeAiFullscreen();
+          setHash(view === "home" ? "" : view);
           setMineSchemeFloatVisible(view === "mine");
           if (view === "mine") {
             wireHostSchemeFloat();
@@ -399,7 +342,6 @@
           } else {
             pendingMineScheme = null;
           }
-          setHash(view === "home" ? "" : view);
         } else {
           beikeHead.hidden = true;
           frame.hidden = true;
@@ -407,7 +349,7 @@
           placeholder.hidden = false;
           setMineSchemeFloatVisible(false);
           pendingMineScheme = null;
-          setHash("");
+          if (location.hash) history.replaceState(null, "", location.pathname + location.search);
         }
       }
 
@@ -457,10 +399,60 @@
         renderMain();
       });
 
+      var analysisDrop = document.getElementById("analysisDrop");
+      var analysisBtn = document.querySelector('#analysisWrap [data-view="analysis"]');
+      state.analysisView = state.analysisView || "lead";
+
+      function closeAnalysisDrop() {
+        if (!analysisDrop) return;
+        analysisDrop.hidden = true;
+        if (analysisBtn) analysisBtn.setAttribute("aria-expanded", "false");
+      }
+
+      function sendAnalysisView() {
+        if (state.view !== "analysis") return;
+        try {
+          var win = frame.contentWindow;
+          if (win && win.postMessage) win.postMessage({ type: "beike-analysis-view", view: state.analysisView || "lead" }, "*");
+        } catch (err) {}
+      }
+
+      function markAnalysisItems() {
+        if (!analysisDrop) return;
+        analysisDrop.querySelectorAll("[data-analysis-view]").forEach(function (btn) {
+          btn.classList.toggle("is-on", state.view === "analysis" && btn.getAttribute("data-analysis-view") === state.analysisView);
+        });
+      }
+
       document.getElementById("beikeTabs").addEventListener("click", function (e) {
+        var analysisItem = e.target.closest("[data-analysis-view]");
+        if (analysisItem) {
+          state.analysisView = analysisItem.getAttribute("data-analysis-view");
+          closeAnalysisDrop();
+          showView("analysis");
+          markAnalysisItems();
+          sendAnalysisView();
+          setTimeout(sendAnalysisView, 80);
+          return;
+        }
         var tab = e.target.closest("[data-view]");
         if (!tab) return;
+        if (tab.getAttribute("data-view") === "analysis") {
+          var open = analysisDrop && analysisDrop.hidden;
+          closeAnalysisDrop();
+          if (analysisDrop) analysisDrop.hidden = !open;
+          if (analysisBtn) analysisBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          markAnalysisItems();
+          return;
+        }
+        closeAnalysisDrop();
         showView(tab.getAttribute("data-view"));
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!analysisDrop || analysisDrop.hidden) return;
+        if (e.target.closest("#analysisWrap")) return;
+        closeAnalysisDrop();
       });
 
       document.getElementById("pageTitle").addEventListener("click", function () {

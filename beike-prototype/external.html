@@ -6,7 +6,7 @@
   <title>备课合并预览 · 果之产研教育教学智能平台</title>
   <script>
     (function () {
-      var base = "https://cdn.jsdelivr.net/gh/maxchouchouchou-boop/report@3df32f393cbbd6b28579c2e742f37ffba80abf65/beike-prototype";
+      var base = "https://cdn.jsdelivr.net/gh/maxchouchouchou-boop/report@b0f1987709a559963cfd7e9940372c8558cbe089/beike-prototype";
       if (location.protocol === "file:" || location.hostname === "127.0.0.1" || location.hostname === "localhost") {
         base = ".";
       }
@@ -126,7 +126,14 @@
       <div class="gz-main-head" id="beikeHead">
         <h1 class="gz-title" id="pageTitle">备课</h1>
         <nav class="gz-mod-btns" id="beikeTabs" role="tablist" aria-label="备课模块">
-          <button type="button" class="gz-mod-btn" role="tab" aria-selected="false" data-view="analysis">分析报告</button>
+          <div class="gz-analysis-wrap" id="analysisWrap">
+          <button type="button" class="gz-mod-btn" role="tab" aria-selected="false" aria-haspopup="menu" aria-expanded="false" data-view="analysis">分析报告 ▾</button>
+          <div class="gz-analysis-drop" id="analysisDrop" hidden role="menu">
+            <button type="button" role="menuitem" data-analysis-view="lead">备课组长视图</button>
+            <button type="button" role="menuitem" data-analysis-view="research">教研组长视图</button>
+            <button type="button" role="menuitem" data-analysis-view="dept">教学部门视图</button>
+          </div>
+        </div>
           <button type="button" class="gz-mod-btn" role="tab" aria-selected="false" data-view="mine">我的备课</button>
           <button type="button" class="gz-mod-btn" role="tab" aria-selected="false" data-view="collective">集体备课</button>
           <button type="button" class="gz-mod-btn is-solid" role="tab" aria-selected="false" data-view="resources">备课资源</button>

@@ -6,13 +6,701 @@
   <title>分析报告 · 果之</title>
   <link rel="stylesheet" href="../shared/tokens.css" />
   <link rel="stylesheet" href="../shared/module.css" />
+  <style>
+    html, body.mod {
+      height: 100%;
+      background: #fff;
+      overflow: auto;
+    }
+
+    .an-page {
+      padding: 8px 20px 28px;
+      background: #fff;
+    }
+
+    .an-tabs {
+      display: flex;
+      gap: 22px;
+      margin: 0 0 14px;
+      border-bottom: 1px solid #e6edf5;
+    }
+
+    .an-tab {
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: #5b6775;
+      font-size: 14px;
+    }
+
+    .an-tab.is-on {
+      color: #2f6fed;
+      border-bottom-color: #2f6fed;
+      font-weight: 650;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .chart-card {
+      padding: 12px 12px 6px;
+      min-width: 0;
+    }
+
+    .chart-card h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .chart-card p {
+      margin: 2px 0 4px;
+      color: #8a96a3;
+      font-size: 12px;
+    }
+
+    .chart-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .chart-svg {
+      display: block;
+      height: 248px;
+      width: auto;
+      max-width: none;
+    }
+
+    .contrib-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .contrib-svg {
+      display: block;
+      height: 360px;
+      width: auto;
+      max-width: none;
+    }
+
+    .detail-card { overflow: hidden; }
+
+    .detail-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid #e6edf5;
+    }
+
+    .detail-bar h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .filters .lbl { color: #5b6775; font-size: 13px; }
+
+    .table-scroll { overflow-x: auto; }
+
+    .an-table th, .an-table td {
+      text-align: center;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .an-table th.left, .an-table td.left { text-align: left; }
+
+    .an-table thead th {
+      background: #f4f7fb;
+      color: #5b6775;
+      font-weight: 600;
+    }
+
+    .an-table tbody tr { cursor: default; }
+
+    .help {
+      display: inline-grid;
+      place-items: center;
+      width: 14px;
+      height: 14px;
+      margin-left: 3px;
+      border-radius: 50%;
+      background: #f0a202;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      vertical-align: 1px;
+    }
+
+    .kpi-head, .block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-head h3, .block-head h3, .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 84px;
+      padding: 14px 16px;
+      border: 1px solid #e6edf5;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .kpi b {
+      display: block;
+      font-size: 28px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .kpi-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      color: #5b6775;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .kpi .help {
+      display: inline-grid;
+      flex: 0 0 14px;
+    }
+
+    .kpi-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+
+    .kpi-ico svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .mid-row {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .donut-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: center;
+    }
+
+    .donut {
+      display: flex;
+      justify-content: center;
+      padding: 6px 0 2px;
+    }
+
+    .donut svg { width: 148px; height: 148px; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px;
+      color: #5b6775;
+      font-size: 12px;
+    }
+
+    .legend i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 5px;
+      border-radius: 2px;
+    }
+
+    .pending {
+      padding: 64px 16px;
+      text-align: center;
+      color: #5b6775;
+    }
+
+    .pending strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #1c2834;
+      font-size: 16px;
+    }
+
+    @media (max-width: 1100px) {
+      .chart-row, .kpi-row, .mid-row, .donut-grid { grid-template-columns: 1fr; }
+      .detail-bar { align-items: flex-start; flex-direction: column; }
+      .filters { justify-content: flex-start; }
+    }
+  </style>
 </head>
 <body class="mod">
-  <div class="mod-page">
-    <div class="card card-pad empty">
-      <strong>分析报告待接入</strong>
-      切换其他页签可继续浏览壳层。
+  <div class="mod-page an-page">
+    <div id="viewPending" class="pending" hidden>
+      <strong id="pendingTitle">该视图稍后接入</strong>
+      当前先开放备课组长视图。
+    </div>
+
+    <div id="viewLead">
+      <div class="an-tabs" role="tablist" aria-label="备课组长分析">
+        <button type="button" class="an-tab is-on" role="tab" aria-selected="true" data-tab="personal">个备分析</button>
+        <button type="button" class="an-tab" role="tab" aria-selected="false" data-tab="collective">集备分析</button>
+      </div>
+
+      <section id="panelPersonal">
+        <div class="chart-row">
+          <article class="card chart-card">
+            <h3>个备完成率</h3>
+            <p>各教师个备完成率</p>
+            <div class="chart-scroll"><svg class="chart-svg" id="chartComplete" role="img" aria-label="个备完成率"></svg></div>
+          </article>
+          <article class="card chart-card">
+            <h3>个人复备率</h3>
+            <p>各教师个人复备率</p>
+            <div class="chart-scroll"><svg class="chart-svg" id="chartReview" role="img" aria-label="个人复备率"></svg></div>
+          </article>
+          <article class="card chart-card">
+            <h3>教学反思数</h3>
+            <p>各教师备课反思数</p>
+            <div class="chart-scroll"><svg class="chart-svg" id="chartReflect" role="img" aria-label="教学反思数"></svg></div>
+          </article>
+        </div>
+
+        <section class="card detail-card">
+          <div class="detail-bar">
+            <h3>数据明细</h3>
+            <div class="filters">
+              <span class="lbl">教师姓名</span>
+              <input class="field search" id="personalSearch" type="search" placeholder="请输入教师姓名" />
+              <span class="lbl">教学周</span>
+              <select class="field" id="weekStart" aria-label="开始周">
+                <option value="">请选择开始周</option>
+                <option>第1周</option>
+                <option>第2周</option>
+              </select>
+              <span class="lbl">至</span>
+              <select class="field" id="weekEnd" aria-label="结束周">
+                <option value="">请选择结束周</option>
+                <option>第1周</option>
+                <option>第2周</option>
+              </select>
+              <button type="button" class="btn" id="personalExport">导出</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="table an-table">
+              <thead>
+                <tr>
+                  <th rowspan="2">序号</th>
+                  <th rowspan="2">教师姓名</th>
+                  <th rowspan="2">应备课课时数</th>
+                  <th rowspan="2">实备课课时数</th>
+                  <th rowspan="2">个备完成率<span class="help" title="实备课课时数 / 应备课课时数">?</span></th>
+                  <th colspan="2">个人复备</th>
+                  <th rowspan="2">备课反思数</th>
+                  <th rowspan="2">操作</th>
+                </tr>
+                <tr>
+                  <th>留痕课时数<span class="help" title="已留下备课痕迹的课时数">?</span></th>
+                  <th>个人复备率<span class="help" title="留痕课时数 / 应备课课时数">?</span></th>
+                </tr>
+              </thead>
+              <tbody id="personalBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="panelCollective" hidden>
+        <div class="kpi-head">
+          <h3>数据预览</h3>
+          <span class="tiny">2022-2023上学期</span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi">
+            <div>
+              <b>2</b>
+              <span class="kpi-label">集备成果数<span class="help" title="本组已形成的集备成果数量">?</span></span>
+            </div>
+            <div class="kpi-ico" style="background:#3d7cf0" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5h10v4.2c0 2.8-2.2 5-5 5s-5-2.2-5-5V4.5Z" stroke="#fff" stroke-width="1.7"/><path d="M9.2 18.5h5.6M12 13.7v4.8M8 8.2H5.8A2.3 2.3 0 0 0 8 11.2M16 8.2h2.2A2.3 2.3 0 0 1 16 11.2" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="kpi">
+            <div>
+              <b>15</b>
+              <span class="kpi-label">成果下载次数<span class="help" title="成果被下载的次数">?</span></span>
+            </div>
+            <div class="kpi-ico" style="background:#6d5ef0" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5v10.2M8.2 11.2 12 15l3.8-3.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 18.5h13" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="kpi">
+            <div>
+              <b>18</b>
+              <span class="kpi-label">集备活动</span>
+            </div>
+            <div class="kpi-ico" style="background:#2f9fbe" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="6" width="15" height="13.5" rx="2" stroke="#fff" stroke-width="1.7"/><path d="M8 4.5v3M16 4.5v3M4.5 10h15" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><path d="M8.5 14h3M8.5 16.6h7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="mid-row">
+          <article class="card card-pad">
+            <div class="block-head">
+              <h3>组集备完成情况<span class="help" title="完成集备活动 / 发起集备活动">?</span></h3>
+            </div>
+            <p class="tiny" style="margin:0 0 4px">完成集备活动：2　发起集备活动：18</p>
+            <div class="donut" id="donutDone"></div>
+          </article>
+          <article class="card card-pad">
+            <div class="block-head">
+              <h3>活动资源来源占比</h3>
+              <div class="legend">
+                <span><i style="background:#5b8def"></i>学科网</span>
+                <span><i style="background:#b7a4e3"></i>校本</span>
+                <span><i style="background:#f0a14a"></i>本地上传</span>
+              </div>
+            </div>
+            <div class="donut-grid">
+              <div class="donut" id="donutXkw"></div>
+              <div class="donut" id="donutSchool"></div>
+              <div class="donut" id="donutLocal"></div>
+            </div>
+          </article>
+        </div>
+
+        <article class="card card-pad" style="margin-bottom:12px">
+          <div class="block-head">
+            <h3>成员贡献资源类型分布<span class="help" title="按组员统计各类型贡献资源数量">?</span></h3>
+            <div class="legend" id="contribLegend"></div>
+          </div>
+          <div class="contrib-scroll">
+            <svg class="contrib-svg" id="chartContrib" role="img" aria-label="成员贡献资源类型分布"></svg>
+          </div>
+        </article>
+
+        <section class="card detail-card">
+          <div class="detail-bar">
+            <h3>组成员备课数据明细</h3>
+            <button type="button" class="btn" id="collectiveExport">导出</button>
+          </div>
+          <div class="table-scroll">
+            <table class="table an-table">
+              <thead>
+                <tr>
+                  <th>序号</th>
+                  <th>组员姓名</th>
+                  <th>所属学科</th>
+                  <th>所属年级</th>
+                  <th>参与活动</th>
+                  <th>主备主题</th>
+                  <th>协备主题</th>
+                  <th>word文档修改处</th>
+                  <th>批注数</th>
+                  <th>视频讨论</th>
+                  <th>贡献资源</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="collectiveBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
     </div>
   </div>
+
+  <div class="modal-mask" id="detailMask" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal-h">
+        <span id="detailTitle">查看详情</span>
+        <button type="button" class="btn btn-ghost" id="detailClose">关闭</button>
+      </div>
+      <div class="modal-b" id="detailBody"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    (function () {
+      var PERSONAL = [
+        { name: "何杨", should: 46, actual: 0, complete: 0, completeText: "0%", trace: 0, review: 0, reviewText: "0%", reflect: 0, latest: "—" },
+        { name: "宏宇", should: 46, actual: 0, complete: 0, completeText: "0%", trace: 0, review: 0, reviewText: "0%", reflect: 0, latest: "—" },
+        { name: "皇老师", should: 46, actual: 0, complete: 0, completeText: "0%", trace: 0, review: 0, reviewText: "0%", reflect: 0, latest: "—" },
+        { name: "李建朗", should: 46, actual: 0, complete: 0, completeText: "0%", trace: 0, review: 0, reviewText: "0%", reflect: 0, latest: "—" },
+        { name: "李捷鑫", should: 46, actual: 1, complete: 2.17, completeText: "2.17%", trace: 3, review: 6.52, reviewText: "6.52%", reflect: 0, latest: "第" },
+        { name: "李宁", should: 46, actual: 1, complete: 2.17, completeText: "2.17%", trace: 0, review: 0, reviewText: "0%", reflect: 0, latest: "第" },
+        { name: "田宓", should: 46, actual: 1, complete: 2.17, completeText: "2.17%", trace: 2, review: 4.35, reviewText: "4.35%", reflect: 0, latest: "第" },
+        { name: "张红", should: 46, actual: 19, complete: 41.3, completeText: "41.3%", trace: 14, review: 30.43, reviewText: "30.43%", reflect: 3, latest: "第" },
+        { name: "周宏宇", should: 46, actual: 1, complete: 2.17, completeText: "2.17%", trace: 1, review: 2.17, reviewText: "2.17%", reflect: 0, latest: "第" }
+      ];
+      var COLLECTIVE = [
+        { name: "张红", subject: "语文,物理", grade: "七年级", join: 18, main: 18, assist: 5, word: 42, note: 17, video: 136, res: 32 },
+        { name: "李宁", subject: "语文,物理", grade: "九年级,七年级,八年级", join: 18, main: "—", assist: 23, word: "—", note: "—", video: 1, res: "—" },
+        { name: "皇老师", subject: "语文", grade: "七年级", join: 18, main: "—", assist: 23, word: "—", note: "—", video: "—", res: "—" },
+        { name: "何杨", subject: "语文,物理", grade: "九年级,七年级", join: 18, main: 1, assist: 22, word: "—", note: "—", video: "—", res: "—" },
+        { name: "李建朗", subject: "语文", grade: "七年级", join: 18, main: 1, assist: 22, word: "—", note: "—", video: "—", res: "—" },
+        { name: "周宏宇", subject: "语文", grade: "七年级", join: 11, main: 1, assist: 15, word: "—", note: "—", video: "—", res: 1 },
+        { name: "田宓", subject: "语文", grade: "七年级", join: 18, main: "—", assist: 23, word: 1, note: "—", video: 3, res: "—" },
+        { name: "宏宇", subject: "语文", grade: "七年级", join: 17, main: "—", assist: 18, word: "—", note: "—", video: "—", res: "—" },
+        { name: "李捷鑫", subject: "语文,物理", grade: "九年级,七年级", join: 13, main: "—", assist: 18, word: "—", note: "—", video: "—", res: "—" }
+      ];
+      var CONTRIB_TYPES = [
+        { key: "教案", color: "#5968c0" },
+        { key: "课件", color: "#92cc76" },
+        { key: "习题", color: "#ffcd2a" },
+        { key: "测试", color: "#f69b9a" },
+        { key: "视频", color: "#7ec8e3" },
+        { key: "素材", color: "#3aa36a" },
+        { key: "自定义", color: "#b6a2de" }
+      ];
+      var CONTRIB = {
+        "张红": { 教案: 15, 课件: 6, 习题: 3, 测试: 1, 视频: 0, 素材: 0, 自定义: 7 },
+        "周宏宇": { 教案: 1, 课件: 0, 习题: 0, 测试: 0, 视频: 0, 素材: 0, 自定义: 0 }
+      };
+
+      var currentView = "lead";
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2200);
+      }
+
+      function filteredPersonal() {
+        var q = document.getElementById("personalSearch").value.trim();
+        if (!q) return PERSONAL.slice();
+        return PERSONAL.filter(function (row) { return row.name.indexOf(q) !== -1; });
+      }
+
+      function drawBars(svg, rows, valueKey, unit, color) {
+        var height = 248;
+        var pad = { l: 42, r: 16, t: 22, b: 48 };
+        var slot = 72;
+        var minWidth = (svg.parentElement && svg.parentElement.clientWidth) || 320;
+        var width = Math.max(minWidth, pad.l + pad.r + Math.max(rows.length, 1) * slot);
+        var rawMax = Math.max.apply(null, rows.map(function (r) { return r[valueKey]; }).concat([0]));
+        var maxVal = unit === "%" ? Math.max(10, Math.ceil(rawMax / 10) * 10) : Math.max(4, Math.ceil(rawMax));
+        var plotW = width - pad.l - pad.r;
+        var plotH = height - pad.t - pad.b;
+        var barW = 28;
+        var ticks = unit === "%" ? 4 : maxVal;
+        var html = "";
+        for (var i = 0; i <= ticks; i++) {
+          var val = maxVal * i / ticks;
+          var y = pad.t + plotH - plotH * i / ticks;
+          html += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (width - pad.r) + '" y2="' + y + '" stroke="#eef2f6"/>';
+          html += '<text x="' + (pad.l - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#8a96a3">' + (unit === "%" ? Math.round(val) : val) + "</text>";
+        }
+        rows.forEach(function (row, idx) {
+          var x = pad.l + slot * idx + (slot - barW) / 2;
+          var h = plotH * (row[valueKey] / maxVal);
+          var y = pad.t + plotH - h;
+          if (row[valueKey]) html += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + Math.max(h, 3) + '" rx="3" fill="' + color + '"/>';
+          html += '<text x="' + (pad.l + slot * idx + slot / 2) + '" y="' + (height - 16) + '" text-anchor="middle" font-size="13" fill="#3d4a5c">' + row.name + "</text>";
+        });
+        svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+        svg.setAttribute("width", String(width));
+        svg.setAttribute("height", String(height));
+        svg.style.width = width + "px";
+        svg.style.height = height + "px";
+        svg.innerHTML = html;
+      }
+
+      function renderPersonal() {
+        var rows = filteredPersonal();
+        drawBars(document.getElementById("chartComplete"), rows, "complete", "%", "#2f6fed");
+        drawBars(document.getElementById("chartReview"), rows, "review", "%", "#1f7a4d");
+        drawBars(document.getElementById("chartReflect"), rows, "reflect", "", "#c9842a");
+        var body = document.getElementById("personalBody");
+        if (!rows.length) {
+          body.innerHTML = '<tr><td colspan="9">没有匹配的教师</td></tr>';
+          return;
+        }
+        body.innerHTML = rows.map(function (row, idx) {
+          return "<tr><td>" + (idx + 1) + "</td><td class='left'>" + row.name + "</td><td>" + row.should + "</td><td>" + row.actual + "</td><td>" + row.completeText + "</td><td>" + row.trace + "</td><td>" + row.reviewText + "</td><td><a href='#' data-personal='" + row.name + "'>" + row.reflect + "</a></td><td><a href='#' data-personal='" + row.name + "'>查看详情</a></td></tr>";
+        }).join("");
+      }
+
+      function donutSvg(percent, label, color) {
+        var r = 48;
+        var c = 2 * Math.PI * r;
+        var filled = c * percent / 100;
+        return '<svg viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="' + r + '" fill="none" stroke="#d5dbe3" stroke-width="16"/><circle cx="74" cy="74" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="16" stroke-dasharray="' + filled + " " + (c - filled) + '" transform="rotate(-90 74 74)"/><text x="74" y="70" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2834">' + percent + '%</text><text x="74" y="90" text-anchor="middle" font-size="12" fill="#8a96a3">' + label + "</text></svg>";
+      }
+
+      function renderCollective() {
+        document.getElementById("donutDone").innerHTML = donutSvg(11, "完成率", "#5dcea6");
+        document.getElementById("donutXkw").innerHTML = donutSvg(0, "学科网资源", "#5b8def");
+        document.getElementById("donutSchool").innerHTML = donutSvg(6, "校本资源", "#b7a4e3");
+        document.getElementById("donutLocal").innerHTML = donutSvg(94, "本地资源", "#f0a14a");
+        document.getElementById("contribLegend").innerHTML = CONTRIB_TYPES.map(function (t) {
+          return '<span><i style="background:' + t.color + '"></i>' + t.key + "</span>";
+        }).join("");
+        var names = COLLECTIVE.map(function (r) { return r.name; });
+        var svg = document.getElementById("chartContrib");
+        var scroll = svg.parentElement;
+        var cardW = (scroll && scroll.clientWidth) || 960;
+        var height = 360;
+        var pad = { l: 44, r: 18, t: 18, b: 46 };
+        var maxVal = 15;
+        var series = CONTRIB_TYPES.length;
+        var gap = 4;
+        var barW = 18;
+        var minSlot = series * barW + (series - 1) * gap + 32;
+        var width = Math.max(cardW, pad.l + pad.r + minSlot * names.length);
+        var plotW = width - pad.l - pad.r;
+        var plotH = height - pad.t - pad.b;
+        var slot = plotW / names.length;
+        var groupW = series * barW + (series - 1) * gap;
+        var html = "";
+        for (var i = 0; i <= 5; i++) {
+          var val = maxVal * i / 5;
+          var y = pad.t + plotH - plotH * i / 5;
+          html += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (width - pad.r) + '" y2="' + y + '" stroke="#eef2f6"/>';
+          html += '<text x="' + (pad.l - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#8a96a3">' + val + "</text>";
+        }
+        names.forEach(function (name, idx) {
+          var data = CONTRIB[name] || {};
+          var start = pad.l + slot * idx + (slot - groupW) / 2;
+          CONTRIB_TYPES.forEach(function (type, tIdx) {
+            var value = data[type.key] || 0;
+            var h = plotH * value / maxVal;
+            if (value) html += '<rect x="' + (start + tIdx * (barW + gap)) + '" y="' + (pad.t + plotH - h) + '" width="' + barW + '" height="' + h + '" rx="2" fill="' + type.color + '"/>';
+          });
+          html += '<text x="' + (pad.l + slot * idx + slot / 2) + '" y="' + (height - 14) + '" text-anchor="middle" font-size="13" fill="#3d4a5c">' + name + "</text>";
+        });
+        svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+        svg.setAttribute("width", String(width));
+        svg.setAttribute("height", String(height));
+        svg.setAttribute("preserveAspectRatio", "xMinYMin meet");
+        svg.style.width = width + "px";
+        svg.style.height = height + "px";
+        svg.innerHTML = html;
+        document.getElementById("collectiveBody").innerHTML = COLLECTIVE.map(function (row, idx) {
+          return "<tr><td>" + (idx + 1) + "</td><td class='left'>" + row.name + "</td><td>" + row.subject + "</td><td class='left'>" + row.grade + "</td><td>" + row.join + "</td><td>" + row.main + "</td><td>" + row.assist + "</td><td>" + row.word + "</td><td>" + row.note + "</td><td>" + row.video + "</td><td>" + row.res + "</td><td><a href='#' data-collective='" + row.name + "'>查看详情</a></td></tr>";
+        }).join("");
+      }
+
+      function openDetail(title, lines) {
+        document.getElementById("detailTitle").textContent = title;
+        document.getElementById("detailBody").innerHTML = lines.map(function (line) {
+          return "<p style='margin:0 0 8px'><span class='muted'>" + line[0] + "：</span>" + line[1] + "</p>";
+        }).join("");
+        document.getElementById("detailMask").hidden = false;
+      }
+
+      function setTab(tab) {
+        document.querySelectorAll(".an-tab").forEach(function (btn) {
+          var on = btn.getAttribute("data-tab") === tab;
+          btn.classList.toggle("is-on", on);
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        document.getElementById("panelPersonal").hidden = tab !== "personal";
+        document.getElementById("panelCollective").hidden = tab !== "collective";
+        if (tab === "collective") renderCollective();
+        if (tab === "personal") renderPersonal();
+      }
+
+      function applyView(view) {
+        currentView = view || "lead";
+        var pending = currentView === "research" || currentView === "dept";
+        document.getElementById("viewPending").hidden = !pending;
+        document.getElementById("viewLead").hidden = pending;
+        document.getElementById("pendingTitle").textContent = currentView === "dept" ? "教学部门视图稍后接入" : "教研组长视图稍后接入";
+        if (!pending) {
+          renderPersonal();
+          renderCollective();
+        }
+      }
+
+      window.__analysisSetView = applyView;
+      window.addEventListener("message", function (event) {
+        var data = event.data || {};
+        if (data.type === "beike-analysis-view") applyView(data.view);
+      });
+
+      document.querySelectorAll(".an-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () { setTab(btn.getAttribute("data-tab")); });
+      });
+      document.getElementById("personalSearch").addEventListener("input", renderPersonal);
+      document.getElementById("personalExport").addEventListener("click", function () { toast("已导出个备数据明细（示意）"); });
+      document.getElementById("collectiveExport").addEventListener("click", function () { toast("已导出集备数据明细（示意）"); });
+      document.getElementById("detailClose").addEventListener("click", function () { document.getElementById("detailMask").hidden = true; });
+      document.getElementById("detailMask").addEventListener("click", function (event) {
+        if (event.target.id === "detailMask") document.getElementById("detailMask").hidden = true;
+      });
+      document.body.addEventListener("click", function (event) {
+        var personal = event.target.closest("[data-personal]");
+        if (personal) {
+          event.preventDefault();
+          var row = PERSONAL.filter(function (item) { return item.name === personal.getAttribute("data-personal"); })[0];
+          openDetail(row.name + " · 个备详情", [["应备课课时数", row.should], ["实备课课时数", row.actual], ["个备完成率", row.completeText], ["留痕课时数", row.trace], ["个人复备率", row.reviewText], ["备课反思数", row.reflect]]);
+          return;
+        }
+        var collective = event.target.closest("[data-collective]");
+        if (collective) {
+          event.preventDefault();
+          var item = COLLECTIVE.filter(function (row) { return row.name === collective.getAttribute("data-collective"); })[0];
+          openDetail(item.name + " · 集备详情", [["所属学科", item.subject], ["所属年级", item.grade], ["参与活动", item.join], ["主备主题", item.main], ["协备主题", item.assist], ["word文档修改处", item.word], ["批注数", item.note], ["视频讨论", item.video], ["贡献资源", item.res]]);
+        }
+      });
+
+      applyView("lead");
+    })();
+  </script>
 </body>
 </html>
