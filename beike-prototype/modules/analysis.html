@@ -70,17 +70,15 @@
       padding: 14px 16px 16px;
     }
 
-    .overview-card .mid-row,
-    .overview-card .contrib-block { margin-bottom: 0; }
-
-    .overview-card .mid-row { margin-bottom: 12px; }
-
     .contrib-block {
+      margin-bottom: 12px;
       padding: 12px;
       border: 1px solid #e6edf5;
       border-radius: 8px;
       background: #fff;
     }
+
+    .chart-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
     .chart-row {
       display: grid;
@@ -362,6 +360,32 @@
             </select>
           </label>
         </div>
+        <div class="chart-row" id="researchGroupCharts" hidden>
+          <article class="card chart-card">
+            <h3>个备完成率</h3>
+            <p>各备课组个备完成率</p>
+            <div class="chart-frame">
+              <svg class="chart-axis" id="axisGroupComplete" aria-hidden="true"></svg>
+              <div class="chart-scroll"><svg class="chart-svg" id="chartGroupComplete" role="img" aria-label="各备课组个备完成率"></svg></div>
+            </div>
+          </article>
+          <article class="card chart-card">
+            <h3>个人复备率</h3>
+            <p>各备课组个人复备率</p>
+            <div class="chart-frame">
+              <svg class="chart-axis" id="axisGroupReview" aria-hidden="true"></svg>
+              <div class="chart-scroll"><svg class="chart-svg" id="chartGroupReview" role="img" aria-label="各备课组个人复备率"></svg></div>
+            </div>
+          </article>
+          <article class="card chart-card">
+            <h3>教学反思数</h3>
+            <p>各备课组备课反思数</p>
+            <div class="chart-frame">
+              <svg class="chart-axis" id="axisGroupReflect" aria-hidden="true"></svg>
+              <div class="chart-scroll"><svg class="chart-svg" id="chartGroupReflect" role="img" aria-label="各备课组教学反思数"></svg></div>
+            </div>
+          </article>
+        </div>
         <div class="chart-row">
           <article class="card chart-card">
             <h3>个备完成率</h3>
@@ -451,6 +475,54 @@
             </select>
           </label>
         </div>
+        <div id="researchCollective" hidden>
+          <div class="chart-row">
+            <article class="card chart-card">
+              <h3>集备成果数</h3>
+              <p>各备课组集备成果数</p>
+              <div class="chart-frame">
+                <svg class="chart-axis" id="axisResults" aria-hidden="true"></svg>
+                <div class="chart-scroll"><svg class="chart-svg" id="chartResults" role="img" aria-label="各备课组集备成果数"></svg></div>
+              </div>
+            </article>
+            <article class="card chart-card">
+              <h3>成果下载次数</h3>
+              <p>各备课组成果下载次数</p>
+              <div class="chart-frame">
+                <svg class="chart-axis" id="axisDownloads" aria-hidden="true"></svg>
+                <div class="chart-scroll"><svg class="chart-svg" id="chartDownloads" role="img" aria-label="各备课组成果下载次数"></svg></div>
+              </div>
+            </article>
+            <article class="card chart-card">
+              <h3>集备活动</h3>
+              <p>各备课组集备活动</p>
+              <div class="chart-frame">
+                <svg class="chart-axis" id="axisActivities" aria-hidden="true"></svg>
+                <div class="chart-scroll"><svg class="chart-svg" id="chartActivities" role="img" aria-label="各备课组集备活动"></svg></div>
+              </div>
+            </article>
+          </div>
+          <div class="chart-row two">
+            <article class="card chart-card">
+              <h3>组集备完成情况</h3>
+              <p>各备课组集备完成率</p>
+              <div class="chart-frame">
+                <svg class="chart-axis" id="axisDone" aria-hidden="true"></svg>
+                <div class="chart-scroll"><svg class="chart-svg" id="chartDone" role="img" aria-label="各备课组集备完成率"></svg></div>
+              </div>
+            </article>
+            <article class="card chart-card">
+              <h3>活动资源来源占比</h3>
+              <p>各备课组资源来源占比</p>
+              <div class="legend" id="sourceLegend" style="margin:6px 0 2px"></div>
+              <div class="chart-frame">
+                <svg class="chart-axis" id="axisSource" aria-hidden="true"></svg>
+                <div class="chart-scroll"><svg class="chart-svg" id="chartSource" role="img" aria-label="各备课组活动资源来源占比"></svg></div>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div id="leadCollective">
         <section class="card overview-card">
         <div class="kpi-head">
           <h3>数据预览</h3>
@@ -484,6 +556,7 @@
             </div>
           </div>
         </div>
+        </section>
 
         <div class="mid-row">
           <article class="card card-pad">
@@ -509,6 +582,7 @@
             </div>
           </article>
         </div>
+        </div>
 
         <div class="contrib-block">
           <div class="block-head">
@@ -519,7 +593,6 @@
             <svg class="contrib-svg" id="chartContrib" role="img" aria-label="成员贡献资源类型分布"></svg>
           </div>
         </div>
-        </section>
 
         <section class="card detail-card">
           <div class="detail-bar">
@@ -576,7 +649,41 @@
         { name: "张红", should: 46, actual: 19, trace: 14, reflect: 3 },
         { name: "周宏宇", should: 46, actual: 1, trace: 1, reflect: 0 }
       ];
-      var GROUP_SHIFT = { "七年级语文备课组": 0, "八年级语文备课组": 3, "九年级语文备课组": -2 };
+      var GROUP_SHIFT = { "七年级语文备课组": 0, "八年级语文备课组": 3, "九年级语文备课组": -2, "七年级数学备课组": 1 };
+      var RESEARCH_GROUPS = ["七年级语文备课组", "八年级语文备课组", "九年级语文备课组", "七年级数学备课组"];
+      var RESEARCH_TEACHERS = {
+        "七年级语文备课组": PERSONAL_BASE,
+        "八年级语文备课组": [
+          { name: "陈晨", should: 42, actual: 26, trace: 11, reflect: 2 },
+          { name: "刘洋", should: 42, actual: 19, trace: 8, reflect: 1 },
+          { name: "赵倩", should: 42, actual: 33, trace: 16, reflect: 4 },
+          { name: "孙浩", should: 42, actual: 14, trace: 5, reflect: 1 },
+          { name: "吴迪", should: 42, actual: 9, trace: 3, reflect: 0 },
+          { name: "郑敏", should: 42, actual: 21, trace: 10, reflect: 2 }
+        ],
+        "九年级语文备课组": [
+          { name: "钱进", should: 40, actual: 18, trace: 7, reflect: 1 },
+          { name: "冯雪", should: 40, actual: 24, trace: 12, reflect: 2 },
+          { name: "蒋涛", should: 40, actual: 11, trace: 4, reflect: 0 },
+          { name: "沈悦", should: 40, actual: 29, trace: 13, reflect: 3 },
+          { name: "韩冰", should: 40, actual: 16, trace: 6, reflect: 1 },
+          { name: "曹阳", should: 40, actual: 8, trace: 2, reflect: 0 }
+        ],
+        "七年级数学备课组": [
+          { name: "高远", should: 44, actual: 27, trace: 12, reflect: 2 },
+          { name: "林晓", should: 44, actual: 20, trace: 9, reflect: 1 },
+          { name: "宋佳", should: 44, actual: 31, trace: 15, reflect: 3 },
+          { name: "唐宁", should: 44, actual: 13, trace: 4, reflect: 1 },
+          { name: "许晴", should: 44, actual: 17, trace: 7, reflect: 0 },
+          { name: "邓凯", should: 44, actual: 10, trace: 3, reflect: 1 }
+        ]
+      };
+      var RESEARCH_COLLECTIVE = {
+        "七年级语文备课组": { results: 2, downloads: 15, activities: 18, done: 11, xkw: 0, school: 6, local: 94 },
+        "八年级语文备课组": { results: 4, downloads: 11, activities: 16, done: 31, xkw: 10, school: 20, local: 70 },
+        "九年级语文备课组": { results: 3, downloads: 18, activities: 14, done: 29, xkw: 5, school: 15, local: 80 },
+        "七年级数学备课组": { results: 1, downloads: 7, activities: 12, done: 25, xkw: 0, school: 8, local: 92 }
+      };
       var TERM_SHIFT = { "2022-2023上学期": 0, "2022-2023下学期": 2, "2023-2024上学期": -1 };
 
       function pct(part, whole) {
@@ -589,7 +696,36 @@
         return (GROUP_SHIFT[document.getElementById(groupId).value] || 0) + (TERM_SHIFT[document.getElementById(termId).value] || 0);
       }
 
+      function decoratePersonal(base, shift) {
+        return base.map(function (row) {
+          var actual = Math.max(1, Math.min(row.should, row.actual + shift));
+          var trace = Math.max(0, Math.min(actual, row.trace + (shift > 0 ? 1 : shift < 0 ? -1 : 0)));
+          var reflect = Math.max(row.reflect ? 1 : 0, row.reflect + (shift > 1 ? 1 : 0));
+          var complete = pct(actual, row.should);
+          var review = pct(trace, row.should);
+          return {
+            name: row.name,
+            should: row.should,
+            actual: actual,
+            complete: complete.value,
+            completeText: complete.text,
+            trace: trace,
+            review: review.value,
+            reviewText: review.text,
+            reflect: reflect
+          };
+        });
+      }
+
       function personalRows() {
+        var group = document.getElementById("personalGroup").value;
+        var termShift = TERM_SHIFT[document.getElementById("personalTerm").value] || 0;
+        if (currentView === "research") {
+          var groups = group === "全部备课组" ? RESEARCH_GROUPS : [group];
+          return groups.reduce(function (list, name) {
+            return list.concat(decoratePersonal(RESEARCH_TEACHERS[name] || [], (GROUP_SHIFT[name] || 0) + termShift));
+          }, []);
+        }
         var shift = scopeShift("personalGroup", "personalTerm");
         return PERSONAL_BASE.map(function (row) {
           var actual = Math.max(1, Math.min(row.should, row.actual + shift));
@@ -632,7 +768,11 @@
       ];
       var CONTRIB = {
         "张红": { 教案: 15, 课件: 6, 习题: 3, 测试: 1, 视频: 0, 素材: 0, 自定义: 7 },
-        "周宏宇": { 教案: 1, 课件: 0, 习题: 0, 测试: 0, 视频: 0, 素材: 0, 自定义: 0 }
+        "周宏宇": { 教案: 1, 课件: 0, 习题: 0, 测试: 0, 视频: 0, 素材: 0, 自定义: 0 },
+        "何杨": { 教案: 4, 课件: 2, 习题: 1, 测试: 0, 视频: 0, 素材: 1, 自定义: 0 },
+        "赵倩": { 教案: 6, 课件: 3, 习题: 2, 测试: 1, 视频: 1, 素材: 0, 自定义: 2 },
+        "沈悦": { 教案: 5, 课件: 2, 习题: 1, 测试: 0, 视频: 0, 素材: 1, 自定义: 1 },
+        "宋佳": { 教案: 3, 课件: 4, 习题: 2, 测试: 1, 视频: 0, 素材: 0, 自定义: 1 }
       };
 
       var currentView = "lead";
@@ -683,20 +823,20 @@
         var height = 248;
         var axisW = 42;
         var pad = { l: 12, r: 16, t: 22, b: 48 };
-        var slot = 72;
+        var slot = rows.some(function (row) { return row.name.length > 4; }) ? 148 : 72;
         var minWidth = (svg.parentElement && svg.parentElement.clientWidth) || 280;
         var width = Math.max(minWidth, pad.l + pad.r + Math.max(rows.length, 1) * slot);
         var rawMax = Math.max.apply(null, rows.map(function (r) { return r[valueKey]; }).concat([0]));
-        var maxVal = unit === "%" ? Math.max(10, Math.ceil(rawMax / 10) * 10) : Math.max(4, Math.ceil(rawMax));
+        var ticks = 4;
+        var maxVal = unit === "%" ? Math.max(10, Math.ceil(rawMax / 10) * 10) : Math.max(ticks, Math.ceil(rawMax / ticks) * ticks);
         var plotH = height - pad.t - pad.b;
-        var barW = 28;
-        var ticks = unit === "%" ? 4 : maxVal;
+        var barW = rows.some(function (row) { return row.name.length > 4; }) ? 36 : 28;
         var axisHtml = "";
         var html = "";
         for (var i = 0; i <= ticks; i++) {
           var val = maxVal * i / ticks;
           var y = pad.t + plotH - plotH * i / ticks;
-          axisHtml += '<text x="' + (axisW - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#8a96a3">' + (unit === "%" ? Math.round(val) : val) + "</text>";
+          axisHtml += '<text x="' + (axisW - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#8a96a3">' + Math.round(val) + "</text>";
           html += '<line x1="0" y1="' + y + '" x2="' + width + '" y2="' + y + '" stroke="#eef2f6"/>';
         }
         rows.forEach(function (row, idx) {
@@ -704,7 +844,7 @@
           var h = plotH * (row[valueKey] / maxVal);
           var y = pad.t + plotH - h;
           if (row[valueKey]) html += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + Math.max(h, 3) + '" rx="3" fill="' + color + '"/>';
-          html += '<text x="' + (pad.l + slot * idx + slot / 2) + '" y="' + (height - 16) + '" text-anchor="middle" font-size="13" fill="#3d4a5c">' + row.name + "</text>";
+          html += '<text x="' + (pad.l + slot * idx + slot / 2) + '" y="' + (height - 16) + '" text-anchor="middle" font-size="' + (row.name.length > 4 ? 12 : 13) + '" fill="#3d4a5c">' + row.name + "</text>";
         });
         axis.setAttribute("viewBox", "0 0 " + axisW + " " + height);
         axis.setAttribute("width", String(axisW));
@@ -718,7 +858,93 @@
         svg.innerHTML = html;
       }
 
+      function groupPersonalRows() {
+        var termShift = TERM_SHIFT[document.getElementById("personalTerm").value] || 0;
+        var selected = document.getElementById("personalGroup").value;
+        var groups = selected === "全部备课组" ? RESEARCH_GROUPS : [selected];
+        return groups.map(function (name) {
+          var rows = decoratePersonal(RESEARCH_TEACHERS[name] || [], (GROUP_SHIFT[name] || 0) + termShift);
+          var complete = rows.reduce(function (sum, row) { return sum + row.complete; }, 0) / (rows.length || 1);
+          var review = rows.reduce(function (sum, row) { return sum + row.review; }, 0) / (rows.length || 1);
+          var reflect = rows.reduce(function (sum, row) { return sum + row.reflect; }, 0);
+          return { name: name, complete: complete, review: review, reflect: reflect };
+        });
+      }
+
+      function researchCollectiveRows() {
+        var termShift = TERM_SHIFT[document.getElementById("collectiveTerm").value] || 0;
+        var selected = document.getElementById("collectiveGroup").value;
+        var groups = selected === "全部备课组" ? RESEARCH_GROUPS : [selected];
+        return groups.map(function (name) {
+          var item = RESEARCH_COLLECTIVE[name];
+          return {
+            name: name,
+            results: Math.max(1, item.results + termShift),
+            downloads: Math.max(1, item.downloads + termShift * 2),
+            activities: Math.max(4, item.activities + termShift),
+            done: Math.max(1, Math.min(100, item.done + termShift * 2)),
+            xkw: item.xkw,
+            school: item.school,
+            local: item.local
+          };
+        });
+      }
+
+      function drawGrouped(axis, svg, rows, keys, unit) {
+        var height = 248;
+        var axisW = 42;
+        var pad = { l: 16, r: 16, t: 22, b: 48 };
+        var slot = 132;
+        var minWidth = (svg.parentElement && svg.parentElement.clientWidth) || 280;
+        var width = Math.max(minWidth, pad.l + pad.r + Math.max(rows.length, 1) * slot);
+        var rawMax = 0;
+        rows.forEach(function (row) {
+          keys.forEach(function (key) { rawMax = Math.max(rawMax, row[key.key] || 0); });
+        });
+        var maxVal = unit === "%" ? 100 : Math.max(4, Math.ceil(rawMax));
+        var plotH = height - pad.t - pad.b;
+        var gap = 4;
+        var barW = 16;
+        var groupW = keys.length * barW + (keys.length - 1) * gap;
+        var ticks = unit === "%" ? 4 : Math.min(maxVal, 5);
+        var axisHtml = "";
+        var html = "";
+        for (var i = 0; i <= ticks; i++) {
+          var val = maxVal * i / ticks;
+          var y = pad.t + plotH - plotH * i / ticks;
+          axisHtml += '<text x="' + (axisW - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#8a96a3">' + Math.round(val) + "</text>";
+          html += '<line x1="0" y1="' + y + '" x2="' + width + '" y2="' + y + '" stroke="#eef2f6"/>';
+        }
+        rows.forEach(function (row, idx) {
+          var start = pad.l + slot * idx + (slot - groupW) / 2;
+          keys.forEach(function (key, kIdx) {
+            var value = row[key.key] || 0;
+            var h = plotH * value / maxVal;
+            if (value) html += '<rect x="' + (start + kIdx * (barW + gap)) + '" y="' + (pad.t + plotH - h) + '" width="' + barW + '" height="' + Math.max(h, 3) + '" rx="2" fill="' + key.color + '"/>';
+          });
+          html += '<text x="' + (pad.l + slot * idx + slot / 2) + '" y="' + (height - 16) + '" text-anchor="middle" font-size="12" fill="#3d4a5c">' + row.name + "</text>";
+        });
+        axis.setAttribute("viewBox", "0 0 " + axisW + " " + height);
+        axis.innerHTML = axisHtml;
+        svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+        svg.setAttribute("width", String(width));
+        svg.setAttribute("height", String(height));
+        svg.style.width = width + "px";
+        svg.style.height = height + "px";
+        svg.innerHTML = html;
+      }
+
+      function renderResearchCharts() {
+        var groups = groupPersonalRows();
+        drawBars(document.getElementById("axisGroupComplete"), document.getElementById("chartGroupComplete"), groups, "complete", "%", "#2f6fed");
+        drawBars(document.getElementById("axisGroupReview"), document.getElementById("chartGroupReview"), groups, "review", "%", "#1f7a4d");
+        drawBars(document.getElementById("axisGroupReflect"), document.getElementById("chartGroupReflect"), groups, "reflect", "", "#c9842a");
+      }
+
       function renderPersonal() {
+        var research = currentView === "research";
+        document.getElementById("researchGroupCharts").hidden = !research;
+        if (research) renderResearchCharts();
         var rows = filteredPersonal();
         drawBars(document.getElementById("axisComplete"), document.getElementById("chartComplete"), rows, "complete", "%", "#2f6fed");
         drawBars(document.getElementById("axisReview"), document.getElementById("chartReview"), rows, "review", "%", "#1f7a4d");
@@ -740,7 +966,34 @@
         return '<svg viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="' + r + '" fill="none" stroke="#d5dbe3" stroke-width="16"/><circle cx="74" cy="74" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="16" stroke-dasharray="' + filled + " " + (c - filled) + '" transform="rotate(-90 74 74)"/><text x="74" y="70" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2834">' + percent + '%</text><text x="74" y="90" text-anchor="middle" font-size="12" fill="#8a96a3">' + label + "</text></svg>";
       }
 
+      function collectiveMembers() {
+        if (currentView !== "research") return COLLECTIVE;
+        var selected = document.getElementById("collectiveGroup").value;
+        var groups = selected === "全部备课组" ? RESEARCH_GROUPS : [selected];
+        return groups.reduce(function (list, name) {
+          return list.concat((RESEARCH_TEACHERS[name] || []).map(function (row) {
+            return { name: row.name, subject: name.indexOf("数学") !== -1 ? "数学" : "语文", grade: name.slice(0, 3), join: 12, main: 1, assist: 8, word: "—", note: "—", video: "—", res: "—" };
+          }));
+        }, []);
+      }
+
       function renderCollective() {
+        var research = currentView === "research";
+        document.getElementById("researchCollective").hidden = !research;
+        document.getElementById("leadCollective").hidden = research;
+        if (research) {
+          var groupRows = researchCollectiveRows();
+          drawBars(document.getElementById("axisResults"), document.getElementById("chartResults"), groupRows, "results", "", "#2f6fed");
+          drawBars(document.getElementById("axisDownloads"), document.getElementById("chartDownloads"), groupRows, "downloads", "", "#6d5ef0");
+          drawBars(document.getElementById("axisActivities"), document.getElementById("chartActivities"), groupRows, "activities", "", "#2f9fbe");
+          drawBars(document.getElementById("axisDone"), document.getElementById("chartDone"), groupRows, "done", "%", "#1f7a4d");
+          document.getElementById("sourceLegend").innerHTML = '<span><i style="background:#5b8def"></i>学科网</span><span><i style="background:#b7a4e3"></i>校本</span><span><i style="background:#f0a14a"></i>本地上传</span>';
+          drawGrouped(document.getElementById("axisSource"), document.getElementById("chartSource"), groupRows, [
+            { key: "xkw", color: "#5b8def" },
+            { key: "school", color: "#b7a4e3" },
+            { key: "local", color: "#f0a14a" }
+          ], "%");
+        }
         var snap = collectiveSnapshot();
         snap.local = Math.max(0, 100 - snap.xkw - snap.school);
         document.getElementById("kpiResults").textContent = String(snap.results);
@@ -754,7 +1007,8 @@
         document.getElementById("contribLegend").innerHTML = CONTRIB_TYPES.map(function (t) {
           return '<span><i style="background:' + t.color + '"></i>' + t.key + "</span>";
         }).join("");
-        var names = COLLECTIVE.map(function (r) { return r.name; });
+        var members = collectiveMembers();
+        var names = members.map(function (r) { return r.name; });
         var svg = document.getElementById("chartContrib");
         var scroll = svg.parentElement;
         var cardW = (scroll && scroll.clientWidth) || 960;
@@ -794,7 +1048,7 @@
         svg.style.width = width + "px";
         svg.style.height = height + "px";
         svg.innerHTML = html;
-        document.getElementById("collectiveBody").innerHTML = COLLECTIVE.map(function (row, idx) {
+        document.getElementById("collectiveBody").innerHTML = members.map(function (row, idx) {
           return "<tr><td>" + (idx + 1) + "</td><td class='left'>" + row.name + "</td><td>" + row.subject + "</td><td class='left'>" + row.grade + "</td><td>" + row.join + "</td><td>" + row.main + "</td><td>" + row.assist + "</td><td>" + row.word + "</td><td>" + row.note + "</td><td>" + row.video + "</td><td>" + row.res + "</td><td><a href='#' data-collective='" + row.name + "'>查看详情</a></td></tr>";
         }).join("");
       }
@@ -819,15 +1073,25 @@
         if (tab === "personal") renderPersonal();
       }
 
+      function setGroupOptions(research) {
+        ["personalGroup", "collectiveGroup"].forEach(function (id) {
+          var select = document.getElementById(id);
+          select.innerHTML = (research ? '<option>全部备课组</option>' : "") + RESEARCH_GROUPS.map(function (name) {
+            return "<option>" + name + "</option>";
+          }).join("");
+          select.value = research ? "全部备课组" : "七年级语文备课组";
+        });
+      }
+
       function applyView(view) {
         currentView = view || "lead";
-        var pending = currentView === "research" || currentView === "dept";
+        var pending = currentView === "dept";
         document.getElementById("viewPending").hidden = !pending;
         document.getElementById("viewLead").hidden = pending;
-        document.getElementById("pendingTitle").textContent = currentView === "dept" ? "教学部门视图稍后接入" : "教研组长视图稍后接入";
+        document.getElementById("pendingTitle").textContent = "教学部门视图稍后接入";
         if (!pending) {
-          renderPersonal();
-          renderCollective();
+          setGroupOptions(currentView === "research");
+          setTab("personal");
         }
       }
 
@@ -870,7 +1134,7 @@
         var collective = event.target.closest("[data-collective]");
         if (collective) {
           event.preventDefault();
-          var item = COLLECTIVE.filter(function (row) { return row.name === collective.getAttribute("data-collective"); })[0];
+          var item = collectiveMembers().filter(function (row) { return row.name === collective.getAttribute("data-collective"); })[0];
           openDetail(item.name + " · 集备详情", [["所属学科", item.subject], ["所属年级", item.grade], ["参与活动", item.join], ["主备主题", item.main], ["协备主题", item.assist], ["word文档修改处", item.word], ["批注数", item.note], ["视频讨论", item.video], ["贡献资源", item.res]]);
         }
       });
