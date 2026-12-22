@@ -454,7 +454,6 @@
         <section class="card overview-card">
         <div class="kpi-head">
           <h3>数据预览</h3>
-          <span class="tiny" id="collectiveTermLabel">2022-2023上学期</span>
         </div>
         <div class="kpi-row">
           <div class="kpi">
@@ -744,7 +743,6 @@
       function renderCollective() {
         var snap = collectiveSnapshot();
         snap.local = Math.max(0, 100 - snap.xkw - snap.school);
-        document.getElementById("collectiveTermLabel").textContent = document.getElementById("collectiveTerm").value;
         document.getElementById("kpiResults").textContent = String(snap.results);
         document.getElementById("kpiDownloads").textContent = String(snap.downloads);
         document.getElementById("kpiActivities").textContent = String(snap.activities);
