@@ -106,7 +106,22 @@
       font-size: 12px;
     }
 
+    .chart-frame {
+      display: flex;
+      align-items: flex-start;
+      min-width: 0;
+    }
+
+    .chart-axis {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 248px;
+      display: block;
+    }
+
     .chart-scroll {
+      flex: 1;
+      min-width: 0;
       overflow-x: auto;
       overflow-y: hidden;
     }
@@ -351,17 +366,26 @@
           <article class="card chart-card">
             <h3>个备完成率</h3>
             <p>各教师个备完成率</p>
-            <div class="chart-scroll"><svg class="chart-svg" id="chartComplete" role="img" aria-label="个备完成率"></svg></div>
+            <div class="chart-frame">
+              <svg class="chart-axis" id="axisComplete" aria-hidden="true"></svg>
+              <div class="chart-scroll"><svg class="chart-svg" id="chartComplete" role="img" aria-label="个备完成率"></svg></div>
+            </div>
           </article>
           <article class="card chart-card">
             <h3>个人复备率</h3>
             <p>各教师个人复备率</p>
-            <div class="chart-scroll"><svg class="chart-svg" id="chartReview" role="img" aria-label="个人复备率"></svg></div>
+            <div class="chart-frame">
+              <svg class="chart-axis" id="axisReview" aria-hidden="true"></svg>
+              <div class="chart-scroll"><svg class="chart-svg" id="chartReview" role="img" aria-label="个人复备率"></svg></div>
+            </div>
           </article>
           <article class="card chart-card">
             <h3>教学反思数</h3>
             <p>各教师备课反思数</p>
-            <div class="chart-scroll"><svg class="chart-svg" id="chartReflect" role="img" aria-label="教学反思数"></svg></div>
+            <div class="chart-frame">
+              <svg class="chart-axis" id="axisReflect" aria-hidden="true"></svg>
+              <div class="chart-scroll"><svg class="chart-svg" id="chartReflect" role="img" aria-label="教学反思数"></svg></div>
+            </div>
           </article>
         </div>
 
@@ -656,24 +680,25 @@
         };
       }
 
-      function drawBars(svg, rows, valueKey, unit, color) {
+      function drawBars(axis, svg, rows, valueKey, unit, color) {
         var height = 248;
-        var pad = { l: 42, r: 16, t: 22, b: 48 };
+        var axisW = 42;
+        var pad = { l: 12, r: 16, t: 22, b: 48 };
         var slot = 72;
-        var minWidth = (svg.parentElement && svg.parentElement.clientWidth) || 320;
+        var minWidth = (svg.parentElement && svg.parentElement.clientWidth) || 280;
         var width = Math.max(minWidth, pad.l + pad.r + Math.max(rows.length, 1) * slot);
         var rawMax = Math.max.apply(null, rows.map(function (r) { return r[valueKey]; }).concat([0]));
         var maxVal = unit === "%" ? Math.max(10, Math.ceil(rawMax / 10) * 10) : Math.max(4, Math.ceil(rawMax));
-        var plotW = width - pad.l - pad.r;
         var plotH = height - pad.t - pad.b;
         var barW = 28;
         var ticks = unit === "%" ? 4 : maxVal;
+        var axisHtml = "";
         var html = "";
         for (var i = 0; i <= ticks; i++) {
           var val = maxVal * i / ticks;
           var y = pad.t + plotH - plotH * i / ticks;
-          html += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (width - pad.r) + '" y2="' + y + '" stroke="#eef2f6"/>';
-          html += '<text x="' + (pad.l - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#8a96a3">' + (unit === "%" ? Math.round(val) : val) + "</text>";
+          axisHtml += '<text x="' + (axisW - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#8a96a3">' + (unit === "%" ? Math.round(val) : val) + "</text>";
+          html += '<line x1="0" y1="' + y + '" x2="' + width + '" y2="' + y + '" stroke="#eef2f6"/>';
         }
         rows.forEach(function (row, idx) {
           var x = pad.l + slot * idx + (slot - barW) / 2;
@@ -682,6 +707,10 @@
           if (row[valueKey]) html += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + Math.max(h, 3) + '" rx="3" fill="' + color + '"/>';
           html += '<text x="' + (pad.l + slot * idx + slot / 2) + '" y="' + (height - 16) + '" text-anchor="middle" font-size="13" fill="#3d4a5c">' + row.name + "</text>";
         });
+        axis.setAttribute("viewBox", "0 0 " + axisW + " " + height);
+        axis.setAttribute("width", String(axisW));
+        axis.setAttribute("height", String(height));
+        axis.innerHTML = axisHtml;
         svg.setAttribute("viewBox", "0 0 " + width + " " + height);
         svg.setAttribute("width", String(width));
         svg.setAttribute("height", String(height));
@@ -692,9 +721,9 @@
 
       function renderPersonal() {
         var rows = filteredPersonal();
-        drawBars(document.getElementById("chartComplete"), rows, "complete", "%", "#2f6fed");
-        drawBars(document.getElementById("chartReview"), rows, "review", "%", "#1f7a4d");
-        drawBars(document.getElementById("chartReflect"), rows, "reflect", "", "#c9842a");
+        drawBars(document.getElementById("axisComplete"), document.getElementById("chartComplete"), rows, "complete", "%", "#2f6fed");
+        drawBars(document.getElementById("axisReview"), document.getElementById("chartReview"), rows, "review", "%", "#1f7a4d");
+        drawBars(document.getElementById("axisReflect"), document.getElementById("chartReflect"), rows, "reflect", "", "#c9842a");
         var body = document.getElementById("personalBody");
         if (!rows.length) {
           body.innerHTML = '<tr><td colspan="9">没有匹配的教师</td></tr>';
