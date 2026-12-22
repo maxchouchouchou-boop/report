@@ -335,6 +335,87 @@
       border-radius: 2px;
     }
 
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .sub-tab {
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid #d5deea;
+      border-radius: 15px;
+      background: #fff;
+      color: #5b6775;
+      font-size: 13px;
+    }
+
+    .sub-tab.is-on {
+      border-color: #2f6fed;
+      background: #eef4ff;
+      color: #2f6fed;
+      font-weight: 650;
+    }
+
+    .source-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 10px;
+    }
+
+    .source-bar h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .source-bar h3 i {
+      width: 3px;
+      height: 14px;
+      border-radius: 2px;
+      background: #2f6fed;
+    }
+
+    .source-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .text-btn {
+      border: 0;
+      background: transparent;
+      color: #2f6fed;
+      font-size: 13px;
+      padding: 0;
+    }
+
+    .detail-btn {
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid #b7d0f8;
+      border-radius: 6px;
+      background: #fff;
+      color: #2f6fed;
+      font-size: 13px;
+    }
+
+    .an-table input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+    }
+
+    .an-table a {
+      color: #2f6fed;
+      text-decoration: none;
+    }
+
     .pending {
       padding: 64px 16px;
       text-align: center;
@@ -360,6 +441,117 @@
     <div id="viewPending" class="pending" hidden>
       <strong id="pendingTitle">该视图稍后接入</strong>
       当前先开放备课组长视图。
+    </div>
+
+    <div id="viewDept" hidden>
+      <div class="an-tabs" role="tablist" aria-label="教学部门分析">
+        <button type="button" class="an-tab is-on" role="tab" aria-selected="true" data-dept-tab="check">个备检查</button>
+        <button type="button" class="an-tab" role="tab" aria-selected="false" data-dept-tab="resource">个备资源</button>
+        <button type="button" class="an-tab" role="tab" aria-selected="false" data-dept-tab="stat">集备统计</button>
+      </div>
+
+      <section id="deptCheck">
+        <section class="card detail-card">
+          <div class="detail-bar">
+            <h3>数据明细</h3>
+            <div class="filters">
+              <span class="lbl">教师姓名</span>
+              <input class="field search" id="deptSearch" type="search" placeholder="请输入教师姓名" />
+              <span class="lbl">教学周</span>
+              <select class="field" id="deptWeekStart" aria-label="开始周">
+                <option value="">请选择开始周</option>
+                <option>第1周</option>
+                <option>第2周</option>
+                <option>第3周</option>
+                <option>第4周</option>
+              </select>
+              <span class="lbl">至</span>
+              <select class="field" id="deptWeekEnd" aria-label="结束周">
+                <option value="">请选择结束周</option>
+                <option>第1周</option>
+                <option>第2周</option>
+                <option>第3周</option>
+                <option>第4周</option>
+              </select>
+              <button type="button" class="btn" id="deptCheckExport">导出</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="table an-table">
+              <thead>
+                <tr>
+                  <th rowspan="2">序号</th>
+                  <th rowspan="2">教师姓名</th>
+                  <th rowspan="2">应备课课时数</th>
+                  <th rowspan="2">实备课课时数</th>
+                  <th rowspan="2">个备完成率<span class="help" title="实备课课时数 / 应备课课时数">?</span></th>
+                  <th colspan="2">个人复备</th>
+                  <th rowspan="2">备课反思数</th>
+                  <th rowspan="2">操作</th>
+                </tr>
+                <tr>
+                  <th>留痕课时数<span class="help" title="已留下备课痕迹的课时数">?</span></th>
+                  <th>个人复备率<span class="help" title="留痕课时数 / 应备课课时数">?</span></th>
+                </tr>
+              </thead>
+              <tbody id="deptCheckBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="deptResource" hidden>
+        <div class="source-bar">
+          <h3><i></i>采集于【协同备课】</h3>
+          <div class="source-actions">
+            <button type="button" class="text-btn" id="deptResourceExport">→ 导出个备情况（CSV）</button>
+            <button type="button" class="text-btn" id="deptSelectAll">全选/取消</button>
+            <button type="button" class="text-btn" id="deptBatchDownload">批量下载（0）</button>
+          </div>
+        </div>
+        <section class="card detail-card">
+          <div class="table-scroll">
+            <table class="table an-table">
+              <thead>
+                <tr>
+                  <th>选择</th>
+                  <th>备课内容</th>
+                  <th>教学周</th>
+                  <th>课时数</th>
+                  <th>学段</th>
+                  <th>备课组</th>
+                  <th>学科</th>
+                  <th>年级</th>
+                  <th>资源数量</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="deptResourceBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="deptStat" hidden>
+        <div class="sub-tabs" role="tablist" aria-label="集备统计维度">
+          <button type="button" class="sub-tab is-on" role="tab" aria-selected="true" data-stat-tab="person">按个人</button>
+          <button type="button" class="sub-tab" role="tab" aria-selected="false" data-stat-tab="group">按备课组</button>
+          <button type="button" class="sub-tab" role="tab" aria-selected="false" data-stat-tab="subject">按学科</button>
+          <button type="button" class="sub-tab" role="tab" aria-selected="false" data-stat-tab="grade">按年级</button>
+        </div>
+        <div class="source-bar" id="deptStatSource" hidden>
+          <h3><i></i>采集于【校本协同备课】</h3>
+          <button type="button" class="text-btn" id="deptStatExport">→ 导出统计表（CSV）</button>
+        </div>
+        <section class="card detail-card">
+          <div class="table-scroll">
+            <table class="table an-table">
+              <thead id="deptStatHead"></thead>
+              <tbody id="deptStatBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
     </div>
 
     <div id="viewLead">
@@ -816,7 +1008,61 @@
         "宋佳": { 教案: 3, 课件: 4, 习题: 2, 测试: 1, 视频: 0, 素材: 0, 自定义: 1 }
       };
 
+      var DEPT_RESOURCES = [
+        { title: "语文天地", week: 3, hours: 1, stage: "小学", group: "小学语文备课组", subject: "语文", grade: "四年级", count: 1 },
+        { title: "火红的枫叶", week: 2, hours: 1, stage: "小学", group: "小学语文备课组", subject: "语文", grade: "四年级", count: 1 },
+        { title: "秋天到", week: 1, hours: 1, stage: "小学", group: "小学语文备课组", subject: "语文", grade: "四年级", count: 1 },
+        { title: "邓稼先", week: 1, hours: 1, stage: "初中", group: "初一语文备课组", subject: "语文", grade: "七年级", count: 1 },
+        { title: "新闻阅读", week: 1, hours: 1, stage: "初中", group: "初二语文备课组", subject: "语文", grade: "八年级", count: 1 },
+        { title: "有理数", week: 2, hours: 1, stage: "初中", group: "初一数学备课组", subject: "数学", grade: "七年级", count: 1 },
+        { title: "第一单元·四时景物·单元教学设计", week: 12, hours: 2, stage: "初中", group: "初一语文备课组", subject: "语文", grade: "七年级", count: 1 }
+      ];
+      var DEPT_STATS = {
+        person: {
+          label: "个人",
+          rows: [
+            { name: "陈老师", main: 1, join: 0, edit: 0, note: 0, video: 0 },
+            { name: "李老师", main: 0, join: 1, edit: 0, note: 0, video: 0 },
+            { name: "王老师", main: 0, join: 1, edit: 0, note: 0, video: 0 },
+            { name: "赵老师", main: 0, join: 1, edit: 0, note: 0, video: 0 },
+            { name: "李老师", main: 1, join: 0, edit: 2, note: 1, video: 1 },
+            { name: "王老师", main: 0, join: 1, edit: 0, note: 0, video: 0 },
+            { name: "周老师", main: 1, join: 0, edit: 2, note: 1, video: 1 },
+            { name: "吴老师", main: 0, join: 1, edit: 0, note: 0, video: 0 },
+            { name: "林老师", main: 1, join: 0, edit: 2, note: 1, video: 1 },
+            { name: "许老师", main: 0, join: 1, edit: 0, note: 0, video: 0 }
+          ]
+        },
+        group: {
+          label: "备课组",
+          rows: [
+            { name: "初一语文备课组", main: 1, join: 3, edit: 0, note: 0, video: 0 },
+            { name: "初二语文备课组", main: 1, join: 1, edit: 2, note: 1, video: 1 },
+            { name: "初一数学备课组", main: 1, join: 1, edit: 2, note: 1, video: 1 },
+            { name: "小学语文备课组", main: 1, join: 1, edit: 2, note: 1, video: 1 }
+          ]
+        },
+        subject: {
+          label: "学科",
+          rows: [
+            { name: "语文", main: 3, join: 5, edit: 4, note: 2, video: 2 },
+            { name: "数学", main: 1, join: 1, edit: 2, note: 1, video: 1 }
+          ]
+        },
+        grade: {
+          label: "年级",
+          rows: [
+            { name: "七年级", main: 2, join: 4, edit: 2, note: 1, video: 1 },
+            { name: "八年级", main: 1, join: 1, edit: 2, note: 1, video: 1 },
+            { name: "四年级", main: 1, join: 1, edit: 2, note: 1, video: 1 }
+          ]
+        }
+      };
+
       var currentView = "lead";
+      var deptTab = "check";
+      var deptStatTab = "person";
+      var deptSelected = {};
       var toastEl = document.getElementById("toast");
       var toastTimer = null;
 
@@ -1104,8 +1350,73 @@
         document.getElementById("detailMask").hidden = false;
       }
 
+      function deptCheckRows() {
+        var q = document.getElementById("deptSearch").value.trim();
+        var rows = decoratePersonal(PERSONAL_BASE, 0);
+        if (!q) return rows;
+        return rows.filter(function (row) { return row.name.indexOf(q) !== -1; });
+      }
+
+      function renderDeptCheck() {
+        var rows = deptCheckRows();
+        var body = document.getElementById("deptCheckBody");
+        if (!rows.length) {
+          body.innerHTML = '<tr><td colspan="9">没有匹配的教师</td></tr>';
+          return;
+        }
+        body.innerHTML = rows.map(function (row, idx) {
+          return "<tr><td>" + (idx + 1) + "</td><td class='left'>" + row.name + "</td><td>" + row.should + "</td><td>" + row.actual + "</td><td>" + row.completeText + "</td><td>" + row.trace + "</td><td>" + row.reviewText + "</td><td><a href='#' data-dept-check='" + row.name + "'>" + row.reflect + "</a></td><td><a href='#' data-dept-check='" + row.name + "'>查看详情</a></td></tr>";
+        }).join("");
+      }
+
+      function selectedResourceCount() {
+        return Object.keys(deptSelected).filter(function (key) { return deptSelected[key]; }).length;
+      }
+
+      function renderDeptResources() {
+        document.getElementById("deptBatchDownload").textContent = "批量下载（" + selectedResourceCount() + "）";
+        document.getElementById("deptResourceBody").innerHTML = DEPT_RESOURCES.map(function (row, idx) {
+          return "<tr><td><input type='checkbox' data-resource='" + idx + "'" + (deptSelected[idx] ? " checked" : "") + " aria-label='选择" + row.title + "' /></td><td class='left'>" + row.title + "</td><td>" + row.week + "</td><td>" + row.hours + "</td><td>" + row.stage + "</td><td>" + row.group + "</td><td>" + row.subject + "</td><td>" + row.grade + "</td><td>" + row.count + "</td><td><button type='button' class='detail-btn' data-dept-resource='" + idx + "'>查看详情</button></td></tr>";
+        }).join("");
+      }
+
+      function renderDeptStat() {
+        var pack = DEPT_STATS[deptStatTab];
+        var showSource = deptStatTab === "subject" || deptStatTab === "grade";
+        document.getElementById("deptStatSource").hidden = !showSource;
+        document.getElementById("deptStatHead").innerHTML = "<tr><th>序号</th><th>" + pack.label + "</th><th>主备备课/活动数</th><th>参与备课/人次</th><th>文档修改数</th><th>批注条数</th><th>视频讨论</th><th>操作</th></tr>";
+        document.getElementById("deptStatBody").innerHTML = pack.rows.map(function (row, idx) {
+          return "<tr><td>" + (idx + 1) + "</td><td class='left'>" + row.name + "</td><td>" + row.main + "</td><td>" + row.join + "</td><td>" + row.edit + "</td><td>" + row.note + "</td><td>" + row.video + "</td><td><a href='#' data-dept-stat='" + deptStatTab + ":" + idx + "'>查看详情</a></td></tr>";
+        }).join("");
+      }
+
+      function setDeptTab(tab) {
+        deptTab = tab;
+        document.querySelectorAll("[data-dept-tab]").forEach(function (btn) {
+          var on = btn.getAttribute("data-dept-tab") === tab;
+          btn.classList.toggle("is-on", on);
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        document.getElementById("deptCheck").hidden = tab !== "check";
+        document.getElementById("deptResource").hidden = tab !== "resource";
+        document.getElementById("deptStat").hidden = tab !== "stat";
+        if (tab === "check") renderDeptCheck();
+        if (tab === "resource") renderDeptResources();
+        if (tab === "stat") renderDeptStat();
+      }
+
+      function setStatTab(tab) {
+        deptStatTab = tab;
+        document.querySelectorAll("[data-stat-tab]").forEach(function (btn) {
+          var on = btn.getAttribute("data-stat-tab") === tab;
+          btn.classList.toggle("is-on", on);
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        renderDeptStat();
+      }
+
       function setTab(tab) {
-        document.querySelectorAll(".an-tab").forEach(function (btn) {
+        document.querySelectorAll("#viewLead .an-tab").forEach(function (btn) {
           var on = btn.getAttribute("data-tab") === tab;
           btn.classList.toggle("is-on", on);
           btn.setAttribute("aria-selected", on ? "true" : "false");
@@ -1128,14 +1439,16 @@
 
       function applyView(view) {
         currentView = view || "lead";
-        var pending = currentView === "dept";
-        document.getElementById("viewPending").hidden = !pending;
-        document.getElementById("viewLead").hidden = pending;
-        document.getElementById("pendingTitle").textContent = "教学部门视图稍后接入";
-        if (!pending) {
-          setGroupOptions(currentView === "research");
-          setTab("personal");
+        var dept = currentView === "dept";
+        document.getElementById("viewPending").hidden = true;
+        document.getElementById("viewDept").hidden = !dept;
+        document.getElementById("viewLead").hidden = dept;
+        if (dept) {
+          setDeptTab("check");
+          return;
         }
+        setGroupOptions(currentView === "research");
+        setTab("personal");
       }
 
       window.__analysisSetView = applyView;
@@ -1144,8 +1457,34 @@
         if (data.type === "beike-analysis-view") applyView(data.view);
       });
 
-      document.querySelectorAll(".an-tab").forEach(function (btn) {
+      document.querySelectorAll("#viewLead .an-tab").forEach(function (btn) {
         btn.addEventListener("click", function () { setTab(btn.getAttribute("data-tab")); });
+      });
+      document.querySelectorAll("[data-dept-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () { setDeptTab(btn.getAttribute("data-dept-tab")); });
+      });
+      document.querySelectorAll("[data-stat-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () { setStatTab(btn.getAttribute("data-stat-tab")); });
+      });
+      document.getElementById("deptSearch").addEventListener("input", renderDeptCheck);
+      document.getElementById("deptCheckExport").addEventListener("click", function () { toast("已导出个备检查明细（示意）"); });
+      document.getElementById("deptResourceExport").addEventListener("click", function () { toast("已导出个备情况（CSV）"); });
+      document.getElementById("deptStatExport").addEventListener("click", function () { toast("已导出统计表（CSV）"); });
+      document.getElementById("deptSelectAll").addEventListener("click", function () {
+        var allOn = selectedResourceCount() === DEPT_RESOURCES.length;
+        deptSelected = {};
+        if (!allOn) DEPT_RESOURCES.forEach(function (_, idx) { deptSelected[idx] = true; });
+        renderDeptResources();
+      });
+      document.getElementById("deptBatchDownload").addEventListener("click", function () {
+        var count = selectedResourceCount();
+        toast(count ? "已开始批量下载 " + count + " 项（示意）" : "请先选择要下载的备课");
+      });
+      document.getElementById("deptResourceBody").addEventListener("change", function (event) {
+        var box = event.target.closest("[data-resource]");
+        if (!box) return;
+        deptSelected[box.getAttribute("data-resource")] = box.checked;
+        document.getElementById("deptBatchDownload").textContent = "批量下载（" + selectedResourceCount() + "）";
       });
       document.getElementById("personalSearch").addEventListener("input", renderPersonal);
       ["personalGroup", "personalTerm"].forEach(function (id) {
@@ -1179,6 +1518,27 @@
           event.preventDefault();
           var item = collectiveMembers().filter(function (row) { return row.name === collective.getAttribute("data-collective"); })[0];
           openDetail(item.name + " · 集备详情", [["所属学科", item.subject], ["所属年级", item.grade], ["参与活动", item.join], ["主备主题", item.main], ["协备主题", item.assist], ["word文档修改处", item.word], ["批注数", item.note], ["视频讨论", item.video], ["贡献资源", item.res]]);
+          return;
+        }
+        var deptCheck = event.target.closest("[data-dept-check]");
+        if (deptCheck) {
+          event.preventDefault();
+          var checkRow = decoratePersonal(PERSONAL_BASE, 0).filter(function (row) { return row.name === deptCheck.getAttribute("data-dept-check"); })[0];
+          openDetail(checkRow.name + " · 个备详情", [["应备课课时数", checkRow.should], ["实备课课时数", checkRow.actual], ["个备完成率", checkRow.completeText], ["留痕课时数", checkRow.trace], ["个人复备率", checkRow.reviewText], ["备课反思数", checkRow.reflect]]);
+          return;
+        }
+        var deptResource = event.target.closest("[data-dept-resource]");
+        if (deptResource) {
+          var resource = DEPT_RESOURCES[Number(deptResource.getAttribute("data-dept-resource"))];
+          openDetail(resource.title + " · 个备资源", [["教学周", resource.week], ["课时数", resource.hours], ["学段", resource.stage], ["备课组", resource.group], ["学科", resource.subject], ["年级", resource.grade], ["资源数量", resource.count]]);
+          return;
+        }
+        var deptStat = event.target.closest("[data-dept-stat]");
+        if (deptStat) {
+          event.preventDefault();
+          var parts = deptStat.getAttribute("data-dept-stat").split(":");
+          var statRow = DEPT_STATS[parts[0]].rows[Number(parts[1])];
+          openDetail(statRow.name + " · 集备统计", [[DEPT_STATS[parts[0]].label, statRow.name], ["主备备课/活动数", statRow.main], ["参与备课/人次", statRow.join], ["文档修改数", statRow.edit], ["批注条数", statRow.note], ["视频讨论", statRow.video]]);
         }
       });
 
