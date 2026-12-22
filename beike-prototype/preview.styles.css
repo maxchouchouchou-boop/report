@@ -423,7 +423,7 @@ a { color: var(--gz-blue); text-decoration: none; }
 
     /* 个人备课的 AI 备课页在模块 iframe 里。iframe 铺满窗口后，页内全屏层才能盖住壳层顶栏和一二级导航。 */
     #moduleFrame.is-home-ai-full,
-    #moduleFrame.is-mgmt-scheme-full {
+    #moduleFrame.is-mgmt-overlay-full {
       position: fixed;
       inset: 0;
       z-index: 240;

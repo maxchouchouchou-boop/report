@@ -117,40 +117,52 @@
         } catch (err) {}
       }
 
-      var mgmtSchemeObserver = null;
+      var mgmtOverlayObserver = null;
 
-      function setMgmtSchemeFullscreen(on) {
-        frame.classList.toggle("is-mgmt-scheme-full", !!on);
+      function setMgmtOverlayFullscreen(on) {
+        frame.classList.toggle("is-mgmt-overlay-full", !!on);
       }
 
-      function syncMgmtSchemeFullscreen() {
+      function managementHasOverlay(doc) {
+        if (!doc || !doc.querySelectorAll) return false;
+        var nodes = doc.querySelectorAll(".mask, .modal-mask, .ca-dlg-mask, .ca-detail-mask, .drawer.is-open, .ppd");
+        for (var i = 0; i < nodes.length; i++) {
+          var el = nodes[i];
+          if ((el.classList.contains("ca-dlg-mask") || el.classList.contains("ca-detail-mask")) && !el.classList.contains("is-open")) continue;
+          if (el.hidden) continue;
+          if (el.getAttribute("aria-hidden") === "true" && !el.classList.contains("is-open")) continue;
+          var view = doc.defaultView;
+          var style = view && view.getComputedStyle(el);
+          if (style && style.display === "none") continue;
+          return true;
+        }
+        return false;
+      }
+
+      function syncMgmtOverlayFullscreen() {
         var on = false;
         try {
-          if (state.view === "management") {
-            var doc = frame.contentDocument;
-            var mask = doc && doc.getElementById("schemeMask");
-            var drawer = doc && doc.getElementById("schemeDrawer");
-            on = !!(mask && !mask.hidden) || !!(drawer && drawer.classList.contains("is-open"));
-          }
+          if (state.view === "management") on = managementHasOverlay(frame.contentDocument);
         } catch (err) {}
-        setMgmtSchemeFullscreen(on);
+        setMgmtOverlayFullscreen(on);
       }
 
-      function watchMgmtSchemeFullscreen() {
-        if (mgmtSchemeObserver) {
-          mgmtSchemeObserver.disconnect();
-          mgmtSchemeObserver = null;
+      function watchMgmtOverlayFullscreen() {
+        if (mgmtOverlayObserver) {
+          mgmtOverlayObserver.disconnect();
+          mgmtOverlayObserver = null;
         }
-        syncMgmtSchemeFullscreen();
+        syncMgmtOverlayFullscreen();
         if (state.view !== "management") return;
         try {
           var doc = frame.contentDocument;
-          var mask = doc && doc.getElementById("schemeMask");
-          var drawer = doc && doc.getElementById("schemeDrawer");
-          if ((!mask && !drawer) || typeof MutationObserver !== "function") return;
-          mgmtSchemeObserver = new MutationObserver(syncMgmtSchemeFullscreen);
-          if (mask) mgmtSchemeObserver.observe(mask, { attributes: true, attributeFilter: ["hidden"] });
-          if (drawer) mgmtSchemeObserver.observe(drawer, { attributes: true, attributeFilter: ["class", "aria-hidden"] });
+          if (!doc || !doc.documentElement || typeof MutationObserver !== "function") return;
+          mgmtOverlayObserver = new MutationObserver(syncMgmtOverlayFullscreen);
+          mgmtOverlayObserver.observe(doc.documentElement, {
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["hidden", "class", "aria-hidden", "style"]
+          });
         } catch (err) {}
       }
 
@@ -167,7 +179,7 @@
       frame.addEventListener("load", function () {
         paintFrameWhite();
         watchHomeAiFullscreen();
-        watchMgmtSchemeFullscreen();
+        watchMgmtOverlayFullscreen();
         if (state.view === "mine") {
           var scheme = pendingMineScheme || "b";
           pendingMineScheme = scheme;
@@ -426,7 +438,7 @@
 
       function renderMain() {
         setHomeAiFullscreen(false);
-        setMgmtSchemeFullscreen(false);
+        setMgmtOverlayFullscreen(false);
         if (inBeike()) {
           var view = MODULES[state.view] ? state.view : "home";
           beikeHead.hidden = view === "management";
@@ -439,7 +451,7 @@
           frame.title = mod.label;
           loadModule(mod);
           watchHomeAiFullscreen();
-          watchMgmtSchemeFullscreen();
+          watchMgmtOverlayFullscreen();
           setMineSchemeFloatVisible(view === "mine");
           if (view === "mine") {
             wireHostSchemeFloat();
