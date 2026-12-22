@@ -2490,6 +2490,119 @@ a { color: var(--gz-blue); text-decoration: none; }
         simulateAiReply(first, true);
       }
 
+      function historyHours(item) {
+        var n = parseInt(item && item.meta, 10);
+        return n > 0 ? n : 1;
+      }
+
+      function findUnitNodeByTitle(title) {
+        var exact = null;
+        var prefix = null;
+        SCHEME.tree.forEach(function (node) {
+          if (node.name === title) exact = node;
+          else if (!prefix && title.indexOf(node.name) === 0) prefix = node;
+        });
+        return exact || prefix;
+      }
+
+      function findLessonPathByTitle(title) {
+        var hit = null;
+        function walk(nodes, path) {
+          for (var i = 0; i < (nodes || []).length; i++) {
+            var node = nodes[i];
+            var next = path.concat([node.id]);
+            if (isLeaf(node) && node.name === title) {
+              hit = next;
+              return true;
+            }
+            if (walk(node.children, next)) return true;
+          }
+          return false;
+        }
+        walk(SCHEME.tree, []);
+        return hit;
+      }
+
+      function showAiPage() {
+        aiFollowupSent = false;
+        aiBusy = false;
+        aiChat.innerHTML = "";
+        aiInput.value = "";
+        aiPromptMenu.hidden = true;
+        closePeriodMenus();
+        aiFull.classList.add("is-open");
+        aiFull.classList.remove("is-doc-only");
+        document.getElementById("aiDocRestore").hidden = true;
+        document.getElementById("aiDocExpand").hidden = false;
+        aiFull.setAttribute("aria-hidden", "false");
+      }
+
+      function openHistoryAi(item) {
+        var hours = historyHours(item);
+        if (item.kind === "unit") {
+          var unit = findUnitNodeByTitle(item.title);
+          var leaf = firstUnitLeaf(unit && unit.children);
+          setMode("unit");
+          if (unit) {
+            unitId = unit.id;
+            unitLabel.textContent = unit.name;
+            unitLabel.classList.remove("is-ph");
+            syncUnitHours();
+            renderUnitMenu();
+          }
+          aiSession = {
+            mode: "unit",
+            kind: "unit",
+            period: 1,
+            byPeriod: false,
+            hours: leaf ? sumHours(leaf) : hours,
+            unitHours: hours,
+            unitId: unit ? unit.id : "",
+            unitName: item.title,
+            leafId: leaf ? leaf.id : "",
+            leafName: leaf ? leaf.name : item.title,
+            type: "",
+            revised: false
+          };
+          showAiPage();
+          document.getElementById("aiFullTitle").textContent = "AI备课 · " + item.title;
+          syncAiSwitchChrome();
+          setAiKind("unit");
+          renderPeriodMenus();
+        } else {
+          var path = findLessonPathByTitle(item.title);
+          setMode("lesson");
+          if (path) {
+            pathIds = path;
+            syncContentLabel();
+          }
+          if (!selectedType) {
+            selectedType = "新授课";
+            typeLabel.textContent = selectedType;
+            typeLabel.classList.remove("is-ph");
+            renderTypeMenu();
+          }
+          aiSession = {
+            mode: "lesson",
+            kind: "lesson",
+            period: 1,
+            byPeriod: false,
+            hours: hours,
+            leafName: item.title,
+            type: selectedType,
+            revised: false
+          };
+          showAiPage();
+          document.getElementById("aiFullTitle").textContent = "AI备课 · " + (path ? pathLabels().join(" / ") : item.title);
+          syncAiSwitchChrome();
+          setAiKind("lesson");
+          renderPeriodMenus();
+        }
+        appendChat("user", "打开历史记录：" + (item.kind === "unit" ? "单元" : "课时") + " · " + item.title + " · " + item.meta);
+        renderDoc();
+        appendChat("ai", "已打开该历史备课。你可以继续提出修改建议，或下载 / 导出上传。");
+      }
+
       function closeLessonAiPage() {
         aiFull.classList.remove("is-open");
         aiFull.setAttribute("aria-hidden", "true");
@@ -2896,6 +3009,7 @@ a { color: var(--gz-blue); text-decoration: none; }
             histList.querySelectorAll(".hist-item").forEach(function (el) {
               el.classList.toggle("is-on", el.dataset.id === histActiveId);
             });
+            openHistoryAi(item);
           });
           histList.appendChild(btn);
         });
