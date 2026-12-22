@@ -396,16 +396,6 @@
       padding: 0;
     }
 
-    .detail-btn {
-      height: 28px;
-      padding: 0 10px;
-      border: 1px solid #b7d0f8;
-      border-radius: 6px;
-      background: #fff;
-      color: #2f6fed;
-      font-size: 13px;
-    }
-
     .an-table input[type="checkbox"] {
       width: 14px;
       height: 14px;
@@ -1376,7 +1366,7 @@
       function renderDeptResources() {
         document.getElementById("deptBatchDownload").textContent = "批量下载（" + selectedResourceCount() + "）";
         document.getElementById("deptResourceBody").innerHTML = DEPT_RESOURCES.map(function (row, idx) {
-          return "<tr><td><input type='checkbox' data-resource='" + idx + "'" + (deptSelected[idx] ? " checked" : "") + " aria-label='选择" + row.title + "' /></td><td class='left'>" + row.title + "</td><td>" + row.week + "</td><td>" + row.hours + "</td><td>" + row.stage + "</td><td>" + row.group + "</td><td>" + row.subject + "</td><td>" + row.grade + "</td><td>" + row.count + "</td><td><button type='button' class='detail-btn' data-dept-resource='" + idx + "'>查看详情</button></td></tr>";
+          return "<tr><td><input type='checkbox' data-resource='" + idx + "'" + (deptSelected[idx] ? " checked" : "") + " aria-label='选择" + row.title + "' /></td><td class='left'>" + row.title + "</td><td>" + row.week + "</td><td>" + row.hours + "</td><td>" + row.stage + "</td><td>" + row.group + "</td><td>" + row.subject + "</td><td>" + row.grade + "</td><td>" + row.count + "</td><td><a href='#' data-dept-resource='" + idx + "'>查看详情</a></td></tr>";
         }).join("");
       }
 
@@ -1529,6 +1519,7 @@
         }
         var deptResource = event.target.closest("[data-dept-resource]");
         if (deptResource) {
+          event.preventDefault();
           var resource = DEPT_RESOURCES[Number(deptResource.getAttribute("data-dept-resource"))];
           openDetail(resource.title + " · 个备资源", [["教学周", resource.week], ["课时数", resource.hours], ["学段", resource.stage], ["备课组", resource.group], ["学科", resource.subject], ["年级", resource.grade], ["资源数量", resource.count]]);
           return;
