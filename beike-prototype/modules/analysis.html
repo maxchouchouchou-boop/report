@@ -80,6 +80,37 @@
 
     .chart-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
+    .analysis-block { margin: 0 0 22px; }
+
+    .analysis-block[hidden],
+    .block-title[hidden] { display: none; }
+
+    .block-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 4px 0 12px;
+      padding: 0 0 0 10px;
+      border-left: 3px solid #2f6fed;
+    }
+
+    .block-title h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1.2;
+      color: #1c2834;
+    }
+
+    .block-title p {
+      margin: 0;
+      color: #8a96a3;
+      font-size: 12px;
+    }
+
+    .analysis-block .chart-row:last-child { margin-bottom: 0; }
+
     .chart-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -360,7 +391,12 @@
             </select>
           </label>
         </div>
-        <div class="chart-row" id="researchGroupCharts" hidden>
+        <div class="analysis-block" id="researchGroupBlock" hidden>
+          <div class="block-title">
+            <h2>备课组分析</h2>
+            <p>按备课组对比个备完成率、个人复备率和教学反思数</p>
+          </div>
+        <div class="chart-row" id="researchGroupCharts">
           <article class="card chart-card">
             <h3>个备完成率</h3>
             <p>各备课组个备完成率</p>
@@ -386,6 +422,12 @@
             </div>
           </article>
         </div>
+        </div>
+        <div class="analysis-block" id="teacherPersonalBlock">
+          <div class="block-title" id="teacherPersonalTitle" hidden>
+            <h2>教师分析</h2>
+            <p>按教师查看个备完成率、个人复备率和教学反思数</p>
+          </div>
         <div class="chart-row">
           <article class="card chart-card">
             <h3>个备完成率</h3>
@@ -411,6 +453,7 @@
               <div class="chart-scroll"><svg class="chart-svg" id="chartReflect" role="img" aria-label="教学反思数"></svg></div>
             </div>
           </article>
+        </div>
         </div>
 
         <section class="card detail-card">
@@ -475,7 +518,11 @@
             </select>
           </label>
         </div>
-        <div id="researchCollective" hidden>
+        <div class="analysis-block" id="researchCollective" hidden>
+          <div class="block-title">
+            <h2>备课组分析</h2>
+            <p>按备课组对比集备成果、下载、活动、完成情况和资源来源</p>
+          </div>
           <div class="chart-row">
             <article class="card chart-card">
               <h3>集备成果数</h3>
@@ -584,6 +631,10 @@
         </div>
         </div>
 
+        <div class="block-title" id="contribSectionTitle" hidden>
+          <h2>教师分析</h2>
+          <p>按教师查看成员贡献资源类型分布</p>
+        </div>
         <div class="contrib-block">
           <div class="block-head">
             <h3>成员贡献资源类型分布<span class="help" title="按组员统计各类型贡献资源数量">?</span></h3>
@@ -943,7 +994,8 @@
 
       function renderPersonal() {
         var research = currentView === "research";
-        document.getElementById("researchGroupCharts").hidden = !research;
+        document.getElementById("researchGroupBlock").hidden = !research;
+        document.getElementById("teacherPersonalTitle").hidden = !research;
         if (research) renderResearchCharts();
         var rows = filteredPersonal();
         drawBars(document.getElementById("axisComplete"), document.getElementById("chartComplete"), rows, "complete", "%", "#2f6fed");
@@ -981,6 +1033,7 @@
         var research = currentView === "research";
         document.getElementById("researchCollective").hidden = !research;
         document.getElementById("leadCollective").hidden = research;
+        document.getElementById("contribSectionTitle").hidden = !research;
         if (research) {
           var groupRows = researchCollectiveRows();
           drawBars(document.getElementById("axisResults"), document.getElementById("chartResults"), groupRows, "results", "", "#2f6fed");
