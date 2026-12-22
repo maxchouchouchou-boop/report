@@ -783,6 +783,34 @@ body.mod {
       border-color: #2563e0;
     }
 
+    .gz-analysis-wrap { position: relative; }
+    .gz-analysis-drop {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 20;
+      min-width: 148px;
+      padding: 6px;
+      border: 1px solid #e4ebf3;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(28, 40, 52, 0.12);
+    }
+    .gz-analysis-drop button {
+      display: block;
+      width: 100%;
+      height: 34px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #3d4a5c;
+      text-align: left;
+      font-size: 13px;
+    }
+    .gz-analysis-drop button:hover,
+    .gz-analysis-drop button.is-on { background: #f3f7fd; color: #2f6fed; }
+
     .gz-frame-wrap {
       flex: 1;
       min-height: 0;
@@ -1068,7 +1096,14 @@ body.mod {
       <div class="gz-main-head" id="beikeHead">
         <h1 class="gz-title" id="pageTitle">备课</h1>
         <nav class="gz-mod-btns" id="beikeTabs" role="tablist" aria-label="备课模块">
-          <button type="button" class="gz-mod-btn" role="tab" aria-selected="false" data-view="analysis">分析报告</button>
+          <div class="gz-analysis-wrap" id="analysisWrap">
+          <button type="button" class="gz-mod-btn" role="tab" aria-selected="false" aria-haspopup="menu" aria-expanded="false" data-view="analysis">分析报告 ▾</button>
+          <div class="gz-analysis-drop" id="analysisDrop" hidden role="menu">
+            <button type="button" role="menuitem" data-analysis-view="lead">备课组长视图</button>
+            <button type="button" role="menuitem" data-analysis-view="research">教研组长视图</button>
+            <button type="button" role="menuitem" data-analysis-view="dept">教学部门视图</button>
+          </div>
+        </div>
           <button type="button" class="gz-mod-btn" role="tab" aria-selected="false" data-view="mine">我的备课</button>
           <button type="button" class="gz-mod-btn" role="tab" aria-selected="false" data-view="collective">集体备课</button>
           <button type="button" class="gz-mod-btn is-solid" role="tab" aria-selected="false" data-view="resources">备课资源</button>
@@ -1287,6 +1322,14 @@ body.mod {
             setTimeout(function () { sendMineLesson(pendingMineLesson); }, 240);
           }
         }
+        if (state.view === "analysis") {
+          try {
+            var analysisWin = frame.contentWindow;
+            if (analysisWin && analysisWin.postMessage) {
+              analysisWin.postMessage({ type: "beike-analysis-view", view: state.analysisView || "lead" }, "*");
+            }
+          } catch (err) {}
+        }
       });
 
       function parseHash() {
@@ -1350,6 +1393,7 @@ body.mod {
         if (state.view === "mine") chromeLabel = "我的备课";
         else if (state.view === "resources") chromeLabel = "备课资源";
         else if (state.view === "collective") chromeLabel = "集体备课";
+        else if (state.view === "analysis") chromeLabel = "分析报告";
         if (chromeLabel) {
           pageTitle.innerHTML = BACK_ARROW + chromeLabel;
           pageTitle.setAttribute("title", "返回备课");
@@ -1597,10 +1641,60 @@ body.mod {
         renderMain();
       });
 
+      var analysisDrop = document.getElementById("analysisDrop");
+      var analysisBtn = document.querySelector('#analysisWrap [data-view="analysis"]');
+      state.analysisView = state.analysisView || "lead";
+
+      function closeAnalysisDrop() {
+        if (!analysisDrop) return;
+        analysisDrop.hidden = true;
+        if (analysisBtn) analysisBtn.setAttribute("aria-expanded", "false");
+      }
+
+      function sendAnalysisView() {
+        if (state.view !== "analysis") return;
+        try {
+          var win = frame.contentWindow;
+          if (win && win.postMessage) win.postMessage({ type: "beike-analysis-view", view: state.analysisView || "lead" }, "*");
+        } catch (err) {}
+      }
+
+      function markAnalysisItems() {
+        if (!analysisDrop) return;
+        analysisDrop.querySelectorAll("[data-analysis-view]").forEach(function (btn) {
+          btn.classList.toggle("is-on", state.view === "analysis" && btn.getAttribute("data-analysis-view") === state.analysisView);
+        });
+      }
+
       document.getElementById("beikeTabs").addEventListener("click", function (e) {
+        var analysisItem = e.target.closest("[data-analysis-view]");
+        if (analysisItem) {
+          state.analysisView = analysisItem.getAttribute("data-analysis-view");
+          closeAnalysisDrop();
+          showView("analysis");
+          markAnalysisItems();
+          sendAnalysisView();
+          setTimeout(sendAnalysisView, 80);
+          return;
+        }
         var tab = e.target.closest("[data-view]");
         if (!tab) return;
+        if (tab.getAttribute("data-view") === "analysis") {
+          var open = analysisDrop && analysisDrop.hidden;
+          closeAnalysisDrop();
+          if (analysisDrop) analysisDrop.hidden = !open;
+          if (analysisBtn) analysisBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          markAnalysisItems();
+          return;
+        }
+        closeAnalysisDrop();
         showView(tab.getAttribute("data-view"));
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!analysisDrop || analysisDrop.hidden) return;
+        if (e.target.closest("#analysisWrap")) return;
+        closeAnalysisDrop();
       });
 
       document.getElementById("pageTitle").addEventListener("click", function () {

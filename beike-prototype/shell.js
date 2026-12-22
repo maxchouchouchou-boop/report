@@ -147,6 +147,14 @@
             setTimeout(function () { sendMineLesson(pendingMineLesson); }, 240);
           }
         }
+        if (state.view === "analysis") {
+          try {
+            var analysisWin = frame.contentWindow;
+            if (analysisWin && analysisWin.postMessage) {
+              analysisWin.postMessage({ type: "beike-analysis-view", view: state.analysisView || "lead" }, "*");
+            }
+          } catch (err) {}
+        }
       });
 
       function parseHash() {
@@ -210,6 +218,7 @@
         if (state.view === "mine") chromeLabel = "我的备课";
         else if (state.view === "resources") chromeLabel = "备课资源";
         else if (state.view === "collective") chromeLabel = "集体备课";
+        else if (state.view === "analysis") chromeLabel = "分析报告";
         if (chromeLabel) {
           pageTitle.innerHTML = BACK_ARROW + chromeLabel;
           pageTitle.setAttribute("title", "返回备课");
@@ -457,10 +466,60 @@
         renderMain();
       });
 
+      var analysisDrop = document.getElementById("analysisDrop");
+      var analysisBtn = document.querySelector('#analysisWrap [data-view="analysis"]');
+      state.analysisView = state.analysisView || "lead";
+
+      function closeAnalysisDrop() {
+        if (!analysisDrop) return;
+        analysisDrop.hidden = true;
+        if (analysisBtn) analysisBtn.setAttribute("aria-expanded", "false");
+      }
+
+      function sendAnalysisView() {
+        if (state.view !== "analysis") return;
+        try {
+          var win = frame.contentWindow;
+          if (win && win.postMessage) win.postMessage({ type: "beike-analysis-view", view: state.analysisView || "lead" }, "*");
+        } catch (err) {}
+      }
+
+      function markAnalysisItems() {
+        if (!analysisDrop) return;
+        analysisDrop.querySelectorAll("[data-analysis-view]").forEach(function (btn) {
+          btn.classList.toggle("is-on", state.view === "analysis" && btn.getAttribute("data-analysis-view") === state.analysisView);
+        });
+      }
+
       document.getElementById("beikeTabs").addEventListener("click", function (e) {
+        var analysisItem = e.target.closest("[data-analysis-view]");
+        if (analysisItem) {
+          state.analysisView = analysisItem.getAttribute("data-analysis-view");
+          closeAnalysisDrop();
+          showView("analysis");
+          markAnalysisItems();
+          sendAnalysisView();
+          setTimeout(sendAnalysisView, 80);
+          return;
+        }
         var tab = e.target.closest("[data-view]");
         if (!tab) return;
+        if (tab.getAttribute("data-view") === "analysis") {
+          var open = analysisDrop && analysisDrop.hidden;
+          closeAnalysisDrop();
+          if (analysisDrop) analysisDrop.hidden = !open;
+          if (analysisBtn) analysisBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          markAnalysisItems();
+          return;
+        }
+        closeAnalysisDrop();
         showView(tab.getAttribute("data-view"));
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!analysisDrop || analysisDrop.hidden) return;
+        if (e.target.closest("#analysisWrap")) return;
+        closeAnalysisDrop();
       });
 
       document.getElementById("pageTitle").addEventListener("click", function () {
