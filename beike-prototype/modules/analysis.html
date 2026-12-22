@@ -47,6 +47,41 @@
       font-weight: 650;
     }
 
+    .scope-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      margin: 0 0 12px;
+    }
+
+    .scope-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #5b6775;
+      font-size: 13px;
+    }
+
+    .scope-bar .field { min-width: 168px; }
+
+    .overview-card {
+      margin-bottom: 12px;
+      padding: 14px 16px 16px;
+    }
+
+    .overview-card .mid-row,
+    .overview-card .contrib-block { margin-bottom: 0; }
+
+    .overview-card .mid-row { margin-bottom: 12px; }
+
+    .contrib-block {
+      padding: 12px;
+      border: 1px solid #e6edf5;
+      border-radius: 8px;
+      background: #fff;
+    }
+
     .chart-row {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -296,6 +331,22 @@
       </div>
 
       <section id="panelPersonal">
+        <div class="scope-bar">
+          <label>备课组
+            <select class="field" id="personalGroup" aria-label="备课组筛选">
+              <option>七年级语文备课组</option>
+              <option>八年级语文备课组</option>
+              <option>九年级语文备课组</option>
+            </select>
+          </label>
+          <label>学期
+            <select class="field" id="personalTerm" aria-label="学期筛选">
+              <option>2022-2023上学期</option>
+              <option>2022-2023下学期</option>
+              <option>2023-2024上学期</option>
+            </select>
+          </label>
+        </div>
         <div class="chart-row">
           <article class="card chart-card">
             <h3>个备完成率</h3>
@@ -360,14 +411,31 @@
       </section>
 
       <section id="panelCollective" hidden>
+        <div class="scope-bar">
+          <label>备课组
+            <select class="field" id="collectiveGroup" aria-label="备课组筛选">
+              <option>七年级语文备课组</option>
+              <option>八年级语文备课组</option>
+              <option>九年级语文备课组</option>
+            </select>
+          </label>
+          <label>学期
+            <select class="field" id="collectiveTerm" aria-label="学期筛选">
+              <option>2022-2023上学期</option>
+              <option>2022-2023下学期</option>
+              <option>2023-2024上学期</option>
+            </select>
+          </label>
+        </div>
+        <section class="card overview-card">
         <div class="kpi-head">
           <h3>数据预览</h3>
-          <span class="tiny">2022-2023上学期</span>
+          <span class="tiny" id="collectiveTermLabel">2022-2023上学期</span>
         </div>
         <div class="kpi-row">
           <div class="kpi">
             <div>
-              <b>2</b>
+              <b id="kpiResults">2</b>
               <span class="kpi-label">集备成果数<span class="help" title="本组已形成的集备成果数量">?</span></span>
             </div>
             <div class="kpi-ico" style="background:#3d7cf0" aria-hidden="true">
@@ -376,7 +444,7 @@
           </div>
           <div class="kpi">
             <div>
-              <b>15</b>
+              <b id="kpiDownloads">15</b>
               <span class="kpi-label">成果下载次数<span class="help" title="成果被下载的次数">?</span></span>
             </div>
             <div class="kpi-ico" style="background:#6d5ef0" aria-hidden="true">
@@ -385,7 +453,7 @@
           </div>
           <div class="kpi">
             <div>
-              <b>18</b>
+              <b id="kpiActivities">18</b>
               <span class="kpi-label">集备活动</span>
             </div>
             <div class="kpi-ico" style="background:#2f9fbe" aria-hidden="true">
@@ -399,7 +467,7 @@
             <div class="block-head">
               <h3>组集备完成情况<span class="help" title="完成集备活动 / 发起集备活动">?</span></h3>
             </div>
-            <p class="tiny" style="margin:0 0 4px">完成集备活动：2　发起集备活动：18</p>
+            <p class="tiny" id="doneSummary" style="margin:0 0 4px">完成集备活动：2　发起集备活动：18</p>
             <div class="donut" id="donutDone"></div>
           </article>
           <article class="card card-pad">
@@ -419,7 +487,7 @@
           </article>
         </div>
 
-        <article class="card card-pad" style="margin-bottom:12px">
+        <div class="contrib-block">
           <div class="block-head">
             <h3>成员贡献资源类型分布<span class="help" title="按组员统计各类型贡献资源数量">?</span></h3>
             <div class="legend" id="contribLegend"></div>
@@ -427,7 +495,8 @@
           <div class="contrib-scroll">
             <svg class="contrib-svg" id="chartContrib" role="img" aria-label="成员贡献资源类型分布"></svg>
           </div>
-        </article>
+        </div>
+        </section>
 
         <section class="card detail-card">
           <div class="detail-bar">
@@ -473,17 +542,51 @@
 
   <script>
     (function () {
-      var PERSONAL = [
-        { name: "何杨", should: 46, actual: 0, complete: 0, completeText: "0%", trace: 0, review: 0, reviewText: "0%", reflect: 0, latest: "—" },
-        { name: "宏宇", should: 46, actual: 0, complete: 0, completeText: "0%", trace: 0, review: 0, reviewText: "0%", reflect: 0, latest: "—" },
-        { name: "皇老师", should: 46, actual: 0, complete: 0, completeText: "0%", trace: 0, review: 0, reviewText: "0%", reflect: 0, latest: "—" },
-        { name: "李建朗", should: 46, actual: 0, complete: 0, completeText: "0%", trace: 0, review: 0, reviewText: "0%", reflect: 0, latest: "—" },
-        { name: "李捷鑫", should: 46, actual: 1, complete: 2.17, completeText: "2.17%", trace: 3, review: 6.52, reviewText: "6.52%", reflect: 0, latest: "第" },
-        { name: "李宁", should: 46, actual: 1, complete: 2.17, completeText: "2.17%", trace: 0, review: 0, reviewText: "0%", reflect: 0, latest: "第" },
-        { name: "田宓", should: 46, actual: 1, complete: 2.17, completeText: "2.17%", trace: 2, review: 4.35, reviewText: "4.35%", reflect: 0, latest: "第" },
-        { name: "张红", should: 46, actual: 19, complete: 41.3, completeText: "41.3%", trace: 14, review: 30.43, reviewText: "30.43%", reflect: 3, latest: "第" },
-        { name: "周宏宇", should: 46, actual: 1, complete: 2.17, completeText: "2.17%", trace: 1, review: 2.17, reviewText: "2.17%", reflect: 0, latest: "第" }
+      var PERSONAL_BASE = [
+        { name: "何杨", should: 46, actual: 28, trace: 12, reflect: 2 },
+        { name: "宏宇", should: 46, actual: 22, trace: 9, reflect: 1 },
+        { name: "皇老师", should: 46, actual: 31, trace: 15, reflect: 3 },
+        { name: "李建朗", should: 46, actual: 18, trace: 7, reflect: 1 },
+        { name: "李捷鑫", should: 46, actual: 1, trace: 3, reflect: 0 },
+        { name: "李宁", should: 46, actual: 1, trace: 0, reflect: 0 },
+        { name: "田宓", should: 46, actual: 1, trace: 2, reflect: 0 },
+        { name: "张红", should: 46, actual: 19, trace: 14, reflect: 3 },
+        { name: "周宏宇", should: 46, actual: 1, trace: 1, reflect: 0 }
       ];
+      var GROUP_SHIFT = { "七年级语文备课组": 0, "八年级语文备课组": 3, "九年级语文备课组": -2 };
+      var TERM_SHIFT = { "2022-2023上学期": 0, "2022-2023下学期": 2, "2023-2024上学期": -1 };
+
+      function pct(part, whole) {
+        var value = whole ? part / whole * 100 : 0;
+        var text = (Math.round(value * 100) / 100).toString();
+        return { value: value, text: text + "%" };
+      }
+
+      function scopeShift(groupId, termId) {
+        return (GROUP_SHIFT[document.getElementById(groupId).value] || 0) + (TERM_SHIFT[document.getElementById(termId).value] || 0);
+      }
+
+      function personalRows() {
+        var shift = scopeShift("personalGroup", "personalTerm");
+        return PERSONAL_BASE.map(function (row) {
+          var actual = Math.max(1, Math.min(row.should, row.actual + shift));
+          var trace = Math.max(0, Math.min(actual, row.trace + (shift > 0 ? 1 : shift < 0 ? -1 : 0)));
+          var reflect = Math.max(row.reflect ? 1 : 0, row.reflect + (shift > 1 ? 1 : 0));
+          var complete = pct(actual, row.should);
+          var review = pct(trace, row.should);
+          return {
+            name: row.name,
+            should: row.should,
+            actual: actual,
+            complete: complete.value,
+            completeText: complete.text,
+            trace: trace,
+            review: review.value,
+            reviewText: review.text,
+            reflect: reflect
+          };
+        });
+      }
       var COLLECTIVE = [
         { name: "张红", subject: "语文,物理", grade: "七年级", join: 18, main: 18, assist: 5, word: 42, note: 17, video: 136, res: 32 },
         { name: "李宁", subject: "语文,物理", grade: "九年级,七年级,八年级", join: 18, main: "—", assist: 23, word: "—", note: "—", video: 1, res: "—" },
@@ -521,9 +624,36 @@
       }
 
       function filteredPersonal() {
+        var rows = personalRows();
         var q = document.getElementById("personalSearch").value.trim();
-        if (!q) return PERSONAL.slice();
-        return PERSONAL.filter(function (row) { return row.name.indexOf(q) !== -1; });
+        if (!q) return rows;
+        return rows.filter(function (row) { return row.name.indexOf(q) !== -1; });
+      }
+
+      function syncScope(fromPersonal) {
+        var group = document.getElementById(fromPersonal ? "personalGroup" : "collectiveGroup").value;
+        var term = document.getElementById(fromPersonal ? "personalTerm" : "collectiveTerm").value;
+        document.getElementById("personalGroup").value = group;
+        document.getElementById("collectiveGroup").value = group;
+        document.getElementById("personalTerm").value = term;
+        document.getElementById("collectiveTerm").value = term;
+      }
+
+      function collectiveSnapshot() {
+        var shift = scopeShift("collectiveGroup", "collectiveTerm");
+        var started = Math.max(8, 18 + shift);
+        var done = Math.max(1, Math.min(started, 2 + Math.max(shift, 0)));
+        var rate = Math.round(done / started * 100);
+        return {
+          results: Math.max(1, 2 + shift),
+          downloads: Math.max(3, 15 + shift * 2),
+          activities: started,
+          done: done,
+          rate: rate,
+          xkw: shift > 0 ? 8 : 0,
+          school: Math.max(2, 6 + shift),
+          local: 0
+        };
       }
 
       function drawBars(svg, rows, valueKey, unit, color) {
@@ -583,10 +713,17 @@
       }
 
       function renderCollective() {
-        document.getElementById("donutDone").innerHTML = donutSvg(11, "完成率", "#5dcea6");
-        document.getElementById("donutXkw").innerHTML = donutSvg(0, "学科网资源", "#5b8def");
-        document.getElementById("donutSchool").innerHTML = donutSvg(6, "校本资源", "#b7a4e3");
-        document.getElementById("donutLocal").innerHTML = donutSvg(94, "本地资源", "#f0a14a");
+        var snap = collectiveSnapshot();
+        snap.local = Math.max(0, 100 - snap.xkw - snap.school);
+        document.getElementById("collectiveTermLabel").textContent = document.getElementById("collectiveTerm").value;
+        document.getElementById("kpiResults").textContent = String(snap.results);
+        document.getElementById("kpiDownloads").textContent = String(snap.downloads);
+        document.getElementById("kpiActivities").textContent = String(snap.activities);
+        document.getElementById("doneSummary").textContent = "完成集备活动：" + snap.done + "　发起集备活动：" + snap.activities;
+        document.getElementById("donutDone").innerHTML = donutSvg(snap.rate, "完成率", "#5dcea6");
+        document.getElementById("donutXkw").innerHTML = donutSvg(snap.xkw, "学科网资源", "#5b8def");
+        document.getElementById("donutSchool").innerHTML = donutSvg(snap.school, "校本资源", "#b7a4e3");
+        document.getElementById("donutLocal").innerHTML = donutSvg(snap.local, "本地资源", "#f0a14a");
         document.getElementById("contribLegend").innerHTML = CONTRIB_TYPES.map(function (t) {
           return '<span><i style="background:' + t.color + '"></i>' + t.key + "</span>";
         }).join("");
@@ -677,6 +814,18 @@
         btn.addEventListener("click", function () { setTab(btn.getAttribute("data-tab")); });
       });
       document.getElementById("personalSearch").addEventListener("input", renderPersonal);
+      ["personalGroup", "personalTerm"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", function () {
+          syncScope(true);
+          renderPersonal();
+        });
+      });
+      ["collectiveGroup", "collectiveTerm"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", function () {
+          syncScope(false);
+          renderCollective();
+        });
+      });
       document.getElementById("personalExport").addEventListener("click", function () { toast("已导出个备数据明细（示意）"); });
       document.getElementById("collectiveExport").addEventListener("click", function () { toast("已导出集备数据明细（示意）"); });
       document.getElementById("detailClose").addEventListener("click", function () { document.getElementById("detailMask").hidden = true; });
@@ -687,7 +836,7 @@
         var personal = event.target.closest("[data-personal]");
         if (personal) {
           event.preventDefault();
-          var row = PERSONAL.filter(function (item) { return item.name === personal.getAttribute("data-personal"); })[0];
+          var row = personalRows().filter(function (item) { return item.name === personal.getAttribute("data-personal"); })[0];
           openDetail(row.name + " · 个备详情", [["应备课课时数", row.should], ["实备课课时数", row.actual], ["个备完成率", row.completeText], ["留痕课时数", row.trace], ["个人复备率", row.reviewText], ["备课反思数", row.reflect]]);
           return;
         }
