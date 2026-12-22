@@ -1213,9 +1213,9 @@
 
       function renderResearchCharts() {
         var groups = groupPersonalRows();
-        drawBars(document.getElementById("axisGroupComplete"), document.getElementById("chartGroupComplete"), groups, "complete", "%", "#2f6fed");
-        drawBars(document.getElementById("axisGroupReview"), document.getElementById("chartGroupReview"), groups, "review", "%", "#1f7a4d");
-        drawBars(document.getElementById("axisGroupReflect"), document.getElementById("chartGroupReflect"), groups, "reflect", "", "#c9842a");
+        drawBars(document.getElementById("axisGroupComplete"), document.getElementById("chartGroupComplete"), groups, "complete", "%", "#4C9BFF");
+        drawBars(document.getElementById("axisGroupReview"), document.getElementById("chartGroupReview"), groups, "review", "%", "#2FCF7A");
+        drawBars(document.getElementById("axisGroupReflect"), document.getElementById("chartGroupReflect"), groups, "reflect", "", "#FFC233");
       }
 
       function renderPersonal() {
@@ -1224,9 +1224,9 @@
         document.getElementById("teacherPersonalTitle").hidden = !research;
         if (research) renderResearchCharts();
         var rows = filteredPersonal();
-        drawBars(document.getElementById("axisComplete"), document.getElementById("chartComplete"), rows, "complete", "%", "#2f6fed");
-        drawBars(document.getElementById("axisReview"), document.getElementById("chartReview"), rows, "review", "%", "#1f7a4d");
-        drawBars(document.getElementById("axisReflect"), document.getElementById("chartReflect"), rows, "reflect", "", "#c9842a");
+        drawBars(document.getElementById("axisComplete"), document.getElementById("chartComplete"), rows, "complete", "%", "#4C9BFF");
+        drawBars(document.getElementById("axisReview"), document.getElementById("chartReview"), rows, "review", "%", "#2FCF7A");
+        drawBars(document.getElementById("axisReflect"), document.getElementById("chartReflect"), rows, "reflect", "", "#FFC233");
         var body = document.getElementById("personalBody");
         if (!rows.length) {
           body.innerHTML = '<tr><td colspan="9">没有匹配的教师</td></tr>';
@@ -1262,15 +1262,15 @@
         document.getElementById("contribSectionTitle").hidden = !research;
         if (research) {
           var groupRows = researchCollectiveRows();
-          drawBars(document.getElementById("axisResults"), document.getElementById("chartResults"), groupRows, "results", "", "#2f6fed");
-          drawBars(document.getElementById("axisDownloads"), document.getElementById("chartDownloads"), groupRows, "downloads", "", "#6d5ef0");
-          drawBars(document.getElementById("axisActivities"), document.getElementById("chartActivities"), groupRows, "activities", "", "#2f9fbe");
-          drawBars(document.getElementById("axisDone"), document.getElementById("chartDone"), groupRows, "done", "%", "#1f7a4d");
-          document.getElementById("sourceLegend").innerHTML = '<span><i style="background:#5b8def"></i>学科网</span><span><i style="background:#b7a4e3"></i>校本</span><span><i style="background:#f0a14a"></i>本地上传</span>';
+          drawBars(document.getElementById("axisResults"), document.getElementById("chartResults"), groupRows, "results", "", "#4C9BFF");
+          drawBars(document.getElementById("axisDownloads"), document.getElementById("chartDownloads"), groupRows, "downloads", "", "#8B7CFF");
+          drawBars(document.getElementById("axisActivities"), document.getElementById("chartActivities"), groupRows, "activities", "", "#3DCEE8");
+          drawBars(document.getElementById("axisDone"), document.getElementById("chartDone"), groupRows, "done", "%", "#2FCF7A");
+          document.getElementById("sourceLegend").innerHTML = '<span><i style="background:#6AA8FF"></i>学科网</span><span><i style="background:#C9B6F2"></i>校本</span><span><i style="background:#FFBE55"></i>本地上传</span>';
           drawGrouped(document.getElementById("axisSource"), document.getElementById("chartSource"), groupRows, [
-            { key: "xkw", color: "#5b8def" },
-            { key: "school", color: "#b7a4e3" },
-            { key: "local", color: "#f0a14a" }
+            { key: "xkw", color: "#6AA8FF" },
+            { key: "school", color: "#C9B6F2" },
+            { key: "local", color: "#FFBE55" }
           ], "%");
         }
         var snap = collectiveSnapshot();
