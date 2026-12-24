@@ -1073,7 +1073,56 @@
     .step1-actions {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;
     }
-    .step1-actions-btns { display: flex; justify-content: flex-end; gap: 8px; }
+    .step1-actions-btns { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+    .btn-ai-plan {
+      height: 32px; padding: 0 12px; border-radius: 6px;
+      border: 1px solid #c9d8ff; background: #f4f7ff; color: var(--ref-blue);
+      font-weight: 650;
+    }
+    .btn-ai-plan:hover { background: #e8f0ff; }
+    .ai-plan-mask {
+      position: fixed; inset: 0; z-index: 240;
+      width: 100vw; height: 100vh;
+      background: rgba(28, 40, 52, 0.46);
+      display: grid; place-items: center; padding: 20px;
+    }
+    .ai-plan {
+      width: min(560px, 100%);
+      height: min(640px, calc(100vh - 40px));
+      background: #fff; border-radius: 12px;
+      border: 1px solid var(--ref-line);
+      box-shadow: 0 18px 48px rgba(28,40,52,.2);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .ai-plan-h {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--ref-line);
+    }
+    .ai-plan-h h2 { margin: 0; font-size: 16px; }
+    .ai-plan-meta { margin-top: 2px; font-size: 12px; color: #667085; font-weight: 400; }
+    .ai-plan-b { flex: 1; min-height: 0; overflow: auto; padding: 16px; background: #f7f9fc; }
+    .ai-msg { display: flex; margin-bottom: 12px; }
+    .ai-msg.is-user { justify-content: flex-end; }
+    .ai-bubble {
+      max-width: 86%; padding: 10px 12px; border-radius: 10px;
+      font-size: 13px; line-height: 1.55; color: #1f2937; background: #fff;
+      border: 1px solid #e8edf5;
+    }
+    .ai-msg.is-user .ai-bubble { background: #e8f0ff; border-color: #d5e4ff; }
+    .ai-think { color: #667085; }
+    .ai-plan-tree { margin: 8px 0 0; padding: 0; list-style: none; }
+    .ai-plan-tree li { padding: 2px 0; }
+    .ai-plan-tree .ai-unit { font-weight: 650; margin-top: 6px; }
+    .ai-plan-tree .ai-leaf { padding-left: 14px; color: #344054; }
+    .ai-plan-tree .ai-sub { padding-left: 28px; color: #344054; }
+    .ai-plan-f {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+      padding: 12px 16px; border-top: 1px solid var(--ref-line);
+    }
+    .ai-plan-f input {
+      flex: 1; height: 32px; border: 1px solid #d0d5dd; border-radius: 6px; padding: 0 10px;
+    }
+    .ai-plan-f input:focus { outline: none; border-color: #a8c0ff; }
     .tree-hours-sum {
       flex: 0 0 auto; margin-right: 4px; font-size: 12px; color: #98a2b3; white-space: nowrap;
     }
@@ -1984,12 +2033,13 @@
         <div class="step1-actions">
           <div class="scheme-total">共计 <strong id="draftTotalHours">0</strong> 课时</div>
           <div class="step1-actions-btns">
+            <button type="button" class="btn-ai-plan" id="btnAiPlan">AI 制定</button>
             <button type="button" class="btn btn-ghost" id="btnRefBook">引用教材</button>
             <button type="button" class="btn btn-ghost" id="btnAddDir">新增目录</button>
           </div>
         </div>
         <div class="tree-box" id="contentTreeBox">
-          <div class="tree-empty" id="contentTreeEmpty">暂无目录，请引用教材或新增目录</div>
+          <div class="tree-empty" id="contentTreeEmpty">暂无目录，可用 AI 制定、引用教材或新增目录</div>
           <div class="tree-list" id="contentTree" hidden></div>
         </div>
         <div class="inline-add" id="inlineAddRow" hidden>
@@ -2004,6 +2054,27 @@
       <button type="button" class="btn btn-primary" id="schemeSync" disabled>同步给教师</button>
     </div>
   </aside>
+
+  <!-- AI 制定备课方案 -->
+  <div class="ai-plan-mask" id="aiPlanMask" hidden>
+    <div class="ai-plan" role="dialog" aria-modal="true" aria-labelledby="aiPlanTitle">
+      <div class="ai-plan-h">
+        <div>
+          <h2 id="aiPlanTitle">AI 制定备课方案</h2>
+          <div class="ai-plan-meta" id="aiPlanMeta">一年级 · 语文</div>
+        </div>
+        <button type="button" class="icon-btn" id="aiPlanClose" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="ai-plan-b" id="aiPlanBody"></div>
+      <div class="ai-plan-f">
+        <input type="text" id="aiPlanInput" placeholder="可补充要求，例如习作改为 3 课时" />
+        <button type="button" class="btn" id="aiPlanSend">发送</button>
+        <button type="button" class="btn btn-primary" id="aiPlanUse" hidden>使用该方案</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 引用教材目录弹窗 图1/图2 -->
   <div class="modal-mask" id="bookModal" hidden>
@@ -3517,6 +3588,7 @@
         draft = null;
         openMenuId = null;
         closeBookModal();
+        closeAiPlan();
       }
 
       function renderContentTree() {
@@ -3825,6 +3897,179 @@
         switchTab("scheme");
       }
 
+      /* AI 制定备课方案 */
+      var aiPlanMask = document.getElementById("aiPlanMask");
+      var aiPlanBody = document.getElementById("aiPlanBody");
+      var aiPlanMeta = document.getElementById("aiPlanMeta");
+      var aiPlanInput = document.getElementById("aiPlanInput");
+      var aiPlanUse = document.getElementById("aiPlanUse");
+      var aiPlanTimer = null;
+      var aiPlanDraft = null;
+
+      function currentGroupMeta() {
+        var groupEl = document.getElementById("schemeGroupFilter");
+        var group = (groupEl && groupEl.value) || "一年级语文备课组";
+        var matched = group.match(/(.+?年级)(.+?)备课组/);
+        return {
+          group: group,
+          grade: matched ? matched[1] : "一年级",
+          subject: matched ? matched[2] : "语文"
+        };
+      }
+
+      function aiLeaf(name, hours) {
+        return { id: nid(), name: name, open: true, children: [], hours: hours };
+      }
+
+      function aiUnit(name, children) {
+        return { id: nid(), name: name, open: true, children: children };
+      }
+
+      function buildAiPlan(meta, extra) {
+        var tree;
+        var bookName;
+        if (meta.subject === "数学") {
+          bookName = meta.grade + "数学上册";
+          tree = [
+            aiUnit("第一单元 大数的认识", [aiLeaf("亿以内数的认识", 3), aiLeaf("数的产生和十进制计数法", 2), aiLeaf("练习课", 1)]),
+            aiUnit("第二单元 公顷和平方千米", [aiLeaf("公顷的认识", 2), aiLeaf("平方千米的认识", 2)]),
+            aiUnit("第三单元 角的度量", [aiLeaf("线段、直线、射线", 1), aiLeaf("角的度量", 2), aiLeaf("角的分类", 2)])
+          ];
+        } else if (meta.grade === "六年级") {
+          bookName = "六年级语文上册";
+          tree = [
+            aiUnit("第一单元", [
+              aiLeaf("1 草原", 2),
+              aiLeaf("2 丁香结", 2),
+              aiUnit("3 古诗词三首", [aiLeaf("宿建德江", 1), aiLeaf("六月二十七日望湖楼醉书", 1), aiLeaf("西江月·夜行黄沙道中", 1)]),
+              aiLeaf("习作 变形记", 2),
+              aiLeaf("语文园地", 1)
+            ]),
+            aiUnit("第二单元", [aiLeaf("4 花之歌", 2), aiLeaf("5 青山不老", 2)])
+          ];
+        } else if (meta.grade === "二年级") {
+          bookName = "二年级语文上册";
+          tree = [
+            aiUnit("第一单元", [aiLeaf("1 小蝌蚪找妈妈", 2), aiLeaf("2 我是什么", 2), aiLeaf("3 植物妈妈有办法", 2), aiLeaf("语文园地一", 1)]),
+            aiUnit("第二单元", [aiLeaf("识字 1 场景歌", 1), aiLeaf("识字 2 树之歌", 1), aiLeaf("识字 3 拍手歌", 1), aiLeaf("语文园地二", 1)])
+          ];
+        } else {
+          bookName = meta.grade + "语文上册";
+          tree = [
+            aiUnit("第一单元 识字", [aiLeaf("1 天地人", 1), aiLeaf("2 金木水火土", 1), aiLeaf("3 口耳目", 1), aiLeaf("4 日月水火", 1), aiLeaf("语文园地一", 1)]),
+            aiUnit("第二单元 汉语拼音", [aiLeaf("1 a o e", 2), aiLeaf("2 i u ü", 2), aiLeaf("3 b p m f", 2), aiLeaf("语文园地二", 1)]),
+            aiUnit("第三单元 课文", [aiLeaf("1 秋天", 2), aiLeaf("2 小小的船", 2), aiLeaf("3 江南", 1), aiLeaf("4 四季", 2)])
+          ];
+        }
+        if (extra && /习作|作文/.test(extra)) {
+          walk(tree, function (n) {
+            if ((!n.children || !n.children.length) && /习作|写作/.test(n.name)) n.hours = 3;
+          });
+        }
+        return { bookName: bookName, tree: tree };
+      }
+
+      function aiPlanHours(nodes) {
+        var total = 0;
+        (nodes || []).forEach(function (n) { total += sumHours(n); });
+        return total;
+      }
+
+      function renderAiPlanTree(nodes, depth) {
+        return (nodes || []).map(function (n) {
+          var leaf = !n.children || !n.children.length;
+          var cls = depth === 0 ? "ai-unit" : (depth === 1 ? "ai-leaf" : "ai-sub");
+          var line = '<li class="' + cls + '">' + escapeAi(n.name) + (leaf ? "　建议 " + (n.hours || 1) + " 课时" : "") + "</li>";
+          return line + (leaf ? "" : renderAiPlanTree(n.children, depth + 1));
+        }).join("");
+      }
+
+      function escapeAi(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function appendAiMsg(role, html) {
+        var wrap = document.createElement("div");
+        wrap.className = "ai-msg" + (role === "user" ? " is-user" : "");
+        wrap.innerHTML = '<div class="ai-bubble">' + html + "</div>";
+        aiPlanBody.appendChild(wrap);
+        aiPlanBody.scrollTop = aiPlanBody.scrollHeight;
+        return wrap;
+      }
+
+      function runAiPlanReply(meta, extra) {
+        aiPlanUse.hidden = true;
+        var thinking = appendAiMsg("ai", '<span class="ai-think">正在深度思考：匹配' + escapeAi(meta.grade + meta.subject) + "教材目录，查阅教师教学用书，并估算各课建议课时…</span>");
+        clearTimeout(aiPlanTimer);
+        aiPlanTimer = setTimeout(function () {
+          if (!aiPlanMask || aiPlanMask.hidden) return;
+          aiPlanDraft = buildAiPlan(meta, extra);
+          var intro = extra
+            ? "已按你的补充重新整理。仍依据" + escapeAi(meta.grade + meta.subject) + "教材目录和教参，建议课时如下，填入后可以再改。"
+            : "已根据" + escapeAi(meta.grade) + "、" + escapeAi(meta.subject) + "，对照" + escapeAi(aiPlanDraft.bookName) + "目录和教师教学用书整理备课方案。下面是目录和每课建议课时，确认后可填入当前页面。";
+          thinking.querySelector(".ai-bubble").innerHTML = intro + '<ul class="ai-plan-tree">' + renderAiPlanTree(aiPlanDraft.tree, 0) + "</ul><div>建议合计 " + aiPlanHours(aiPlanDraft.tree) + " 课时。</div>";
+          aiPlanUse.hidden = false;
+          aiPlanBody.scrollTop = aiPlanBody.scrollHeight;
+        }, 900);
+      }
+
+      function openAiPlan() {
+        if (!draft || !aiPlanMask) return;
+        var meta = currentGroupMeta();
+        aiPlanDraft = null;
+        aiPlanBody.innerHTML = "";
+        aiPlanInput.value = "";
+        aiPlanUse.hidden = true;
+        aiPlanMeta.textContent = meta.grade + " · " + meta.subject;
+        aiPlanMask.hidden = false;
+        appendAiMsg("user", "请根据" + escapeAi(meta.grade) + "、" + escapeAi(meta.subject) + "制定本学期备课方案。");
+        runAiPlanReply(meta, "");
+        setTimeout(function () { aiPlanInput.focus(); }, 0);
+      }
+
+      function closeAiPlan() {
+        clearTimeout(aiPlanTimer);
+        aiPlanTimer = null;
+        if (aiPlanMask) aiPlanMask.hidden = true;
+      }
+
+      function sendAiPlanFollowup() {
+        var text = (aiPlanInput.value || "").trim();
+        if (!text) { toast("请输入补充要求"); return; }
+        var meta = currentGroupMeta();
+        appendAiMsg("user", escapeAi(text));
+        aiPlanInput.value = "";
+        runAiPlanReply(meta, text);
+      }
+
+      function useAiPlan() {
+        if (!draft || !aiPlanDraft) return;
+        if (draft.tree && draft.tree.length && !window.confirm("当前目录将被 AI 方案替换，是否继续？")) return;
+        draft.tree = deepClone(aiPlanDraft.tree);
+        draft.subject = currentGroupMeta().subject;
+        draft.stage = "小学";
+        draft.bookName = aiPlanDraft.bookName;
+        closeAiPlan();
+        renderContentTree();
+        toast("已填入 AI 方案，可继续调整课时");
+      }
+
+      document.getElementById("aiPlanClose").addEventListener("click", closeAiPlan);
+      document.getElementById("aiPlanSend").addEventListener("click", sendAiPlanFollowup);
+      aiPlanUse.addEventListener("click", useAiPlan);
+      aiPlanInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") sendAiPlanFollowup();
+      });
+      aiPlanMask.addEventListener("click", function (e) {
+        if (e.target === aiPlanMask) closeAiPlan();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && aiPlanMask && !aiPlanMask.hidden) {
+          e.stopPropagation();
+          closeAiPlan();
+        }
+      });
+
       /* 引用教材弹窗 */
       var bookModal = document.getElementById("bookModal");
       var selStage = document.getElementById("selStage");
@@ -4002,6 +4247,7 @@
       document.getElementById("schemeDrawerClose").addEventListener("click", closeDrawer);
       btnSync.addEventListener("click", syncToTeachers);
       document.getElementById("btnRefBook").addEventListener("click", openBookModal);
+      document.getElementById("btnAiPlan").addEventListener("click", openAiPlan);
       document.getElementById("btnAddDir").addEventListener("click", function () {
         addParentId = null;
         showInlineAdd();
