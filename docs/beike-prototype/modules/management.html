@@ -1002,7 +1002,7 @@
     .bar > i { display: block; height: 100%; background: var(--ref-blue); }
 
 
-    /* —— 备课方案：右侧半弹窗 / 引用教材 —— */
+    /* —— 备课内容：右侧半弹窗 / 引用教材 —— */
     .mask {
       position: fixed; inset: 0; z-index: 200;
       width: 100vw; height: 100vh;
@@ -1838,13 +1838,13 @@
       </div>
 
       <div class="tabs" role="tablist">
-        <button type="button" class="tab is-on" role="tab" aria-selected="true" data-tab="scheme">备课方案</button>
+        <button type="button" class="tab is-on" role="tab" aria-selected="true" data-tab="scheme">备课内容</button>
         <button type="button" class="tab" role="tab" aria-selected="false" data-tab="personal">个备进度跟进</button>
         <button type="button" class="tab" role="tab" aria-selected="false" data-tab="collective">集备活动跟进</button>
         <button type="button" class="tab" role="tab" aria-selected="false" data-tab="resource">资源类型管理</button>
       </div>
 
-      <!-- 备课方案：对齐截图「搜索 + 新增 + 表头 + 暂无数据」 -->
+      <!-- 备课内容：对齐截图「搜索 + 新增 + 表头 + 暂无数据」 -->
       <section class="panel is-on" data-panel="scheme" role="tabpanel">
         <div class="toolbar">
           <div class="scheme-toolbar-left">
@@ -1856,7 +1856,7 @@
               <option value="四年级数学备课组">四年级数学备课组</option>
             </select>
           </div>
-          <button type="button" class="btn-primary" data-action="add-scheme">+ 新增备课方案</button>
+          <button type="button" class="btn-primary" data-action="add-scheme">+ 新增备课内容</button>
         </div>
         <div class="table-card">
           <table class="list-tree" data-table="scheme">
@@ -1874,7 +1874,7 @@
 
       <section class="panel" data-panel="personal" role="tabpanel" hidden>
         <div class="pp-layout">
-          <aside class="pp-left" aria-label="备课方案目录树">
+          <aside class="pp-left" aria-label="备课内容目录树">
             <div class="pp-search">
               <select class="pp-group" id="ppGroupFilter" aria-label="备课组">
                 <option value="一年级语文备课组" selected>一年级语文</option>
@@ -2022,11 +2022,11 @@
   </div>
 
 
-  <!-- 备课方案右侧半弹窗 -->
+  <!-- 备课内容右侧半弹窗 -->
   <div class="mask" id="schemeMask" hidden></div>
   <aside class="drawer" id="schemeDrawer" aria-hidden="true">
     <div class="drawer-h">
-      <h2 id="schemeDrawerTitle">新增备课方案</h2>
+      <h2 id="schemeDrawerTitle">新增备课内容</h2>
       <button type="button" class="icon-btn" id="schemeDrawerClose" aria-label="关闭">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
@@ -2066,12 +2066,12 @@
     </div>
   </aside>
 
-  <!-- AI 制定备课方案 -->
+  <!-- AI 制定备课内容 -->
   <div class="ai-plan-mask" id="aiPlanMask" hidden>
     <div class="ai-plan" role="dialog" aria-modal="true" aria-labelledby="aiPlanTitle">
       <div class="ai-plan-h">
         <div>
-          <h2 id="aiPlanTitle">AI 制定备课方案</h2>
+          <h2 id="aiPlanTitle">AI 制定备课内容</h2>
           <div class="ai-plan-meta" id="aiPlanMeta">一年级 · 语文</div>
         </div>
         <button type="button" class="icon-btn" id="aiPlanClose" aria-label="关闭">
@@ -2587,7 +2587,7 @@
         return n ? String(n) : "—";
       }
       function caThemeSourceLabel(item) {
-        return item.themeSource === "custom" ? "自定义主题" : "从备课方案选主题";
+        return item.themeSource === "custom" ? "自定义主题" : "从备课内容选主题";
       }
       function caFilteredActivities() {
         var group = ((document.getElementById("caFilterGroup") || {}).value || "");
@@ -3479,7 +3479,7 @@
         if (e.key === "Escape" && ppDetailEl && !ppDetailEl.hidden) closePpDetail();
       });
 
-      /* —— 备课方案数据与抽屉 —— */
+      /* —— 备课内容数据与抽屉 —— */
       var schemes = [];
       var uid = 1;
       function nid() { return "n" + (uid++); }
@@ -3583,7 +3583,7 @@
           bookName: scheme ? (scheme.bookName || "") : "",
           published: scheme ? !!scheme.published : false
         };
-        drawerTitle.textContent = mode === "edit" ? "编辑备课方案" : "新增备课方案";
+        drawerTitle.textContent = mode === "edit" ? "编辑备课内容" : "新增备课内容";
         openMenuId = null;
         inlineAddRow.hidden = true;
         renderContentTree();
@@ -3803,10 +3803,10 @@
       function updatePrimaryBtn() {
         var published = schemes.some(function (s) { return s.published; });
         if (published) {
-          addSchemeBtn.textContent = "编辑备课方案";
+          addSchemeBtn.textContent = "编辑备课内容";
           addSchemeBtn.setAttribute("data-mode", "edit");
         } else {
-          addSchemeBtn.textContent = "+ 新增备课方案";
+          addSchemeBtn.textContent = "+ 新增备课内容";
           addSchemeBtn.setAttribute("data-mode", "create");
         }
       }
@@ -3888,7 +3888,7 @@
       function syncToTeachers() {
         if (!draft || !countLeaves(draft.tree)) { toast("请先引用教材或新增目录"); return; }
         ensureHours(draft.tree);
-        var autoName = (draft.bookName || "") || ((draft.stage || "小学") + (draft.subject || "语文") + "备课方案");
+        var autoName = (draft.bookName || "") || ((draft.stage || "小学") + (draft.subject || "语文") + "备课内容");
         var payload = {
           id: draft.id || ("s" + Date.now()),
           name: autoName,
@@ -3908,7 +3908,7 @@
         switchTab("scheme");
       }
 
-      /* AI 制定备课方案 */
+      /* AI 制定备课内容 */
       var aiPlanMask = document.getElementById("aiPlanMask");
       var aiPlanBody = document.getElementById("aiPlanBody");
       var aiPlanMeta = document.getElementById("aiPlanMeta");
@@ -4017,7 +4017,7 @@
           aiPlanDraft = buildAiPlan(meta, extra);
           var intro = extra
             ? "已按你的补充重新整理。仍依据" + escapeAi(meta.grade + meta.subject) + "教材目录和教参，建议课时如下，填入后可以再改。"
-            : "已根据" + escapeAi(meta.grade) + "、" + escapeAi(meta.subject) + "，对照" + escapeAi(aiPlanDraft.bookName) + "目录和教师教学用书整理备课方案。下面是目录和每课建议课时，确认后可填入当前页面。";
+            : "已根据" + escapeAi(meta.grade) + "、" + escapeAi(meta.subject) + "，对照" + escapeAi(aiPlanDraft.bookName) + "目录和教师教学用书整理备课内容。下面是目录和每课建议课时，确认后可填入当前页面。";
           thinking.querySelector(".ai-bubble").innerHTML = intro + '<ul class="ai-plan-tree">' + renderAiPlanTree(aiPlanDraft.tree, 0) + "</ul><div>建议合计 " + aiPlanHours(aiPlanDraft.tree) + " 课时。</div>";
           aiPlanUse.hidden = false;
           aiPlanBody.scrollTop = aiPlanBody.scrollHeight;
@@ -4033,7 +4033,7 @@
         aiPlanUse.hidden = true;
         aiPlanMeta.textContent = meta.grade + " · " + meta.subject;
         aiPlanMask.hidden = false;
-        appendAiMsg("user", "请根据" + escapeAi(meta.grade) + "、" + escapeAi(meta.subject) + "制定本学期备课方案。");
+        appendAiMsg("user", "请根据" + escapeAi(meta.grade) + "、" + escapeAi(meta.subject) + "制定本学期备课内容。");
         runAiPlanReply(meta, "");
         setTimeout(function () { aiPlanInput.focus(); }, 0);
       }
