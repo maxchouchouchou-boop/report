@@ -1075,11 +1075,14 @@
     }
     .step1-actions-btns { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
     .btn-ai-plan {
-      height: 32px; padding: 0 12px; border-radius: 6px;
-      border: 1px solid #c9d8ff; background: #f4f7ff; color: var(--ref-blue);
-      font-weight: 650;
+      height: 32px; padding: 0 12px 0 10px; border-radius: 16px;
+      border: 0; color: #fff; font-weight: 700; font-size: 13px;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: linear-gradient(135deg, #7c5cff 0%, #3d7bff 55%, #2f6bff 100%);
+      box-shadow: 0 4px 12px rgba(79, 92, 255, 0.28);
     }
-    .btn-ai-plan:hover { background: #e8f0ff; }
+    .btn-ai-plan svg { width: 15px; height: 15px; flex: 0 0 auto; }
+    .btn-ai-plan:hover { filter: brightness(1.06); box-shadow: 0 6px 16px rgba(79, 92, 255, 0.36); }
     .ai-plan-mask {
       position: fixed; inset: 0; z-index: 240;
       width: 100vw; height: 100vh;
@@ -2033,7 +2036,15 @@
         <div class="step1-actions">
           <div class="scheme-total">共计 <strong id="draftTotalHours">0</strong> 课时</div>
           <div class="step1-actions-btns">
-            <button type="button" class="btn-ai-plan" id="btnAiPlan">AI 制定</button>
+            <button type="button" class="btn-ai-plan" id="btnAiPlan">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14.2 4.2l1.1 2.4 2.4 1.1-2.4 1.1-1.1 2.4-1.1-2.4-2.4-1.1 2.4-1.1 1.1-2.4Z" fill="currentColor"/>
+                <path d="M5.2 14.6 14.8 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M4.4 18.8c.7-2.2 1.6-3.2 3.2-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M18.6 13.2l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6.6-1.3Z" fill="currentColor"/>
+              </svg>
+              AI 制定
+            </button>
             <button type="button" class="btn btn-ghost" id="btnRefBook">引用教材</button>
             <button type="button" class="btn btn-ghost" id="btnAddDir">新增目录</button>
           </div>
