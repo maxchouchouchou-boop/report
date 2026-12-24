@@ -2036,6 +2036,8 @@
         <div class="step1-actions">
           <div class="scheme-total">共计 <strong id="draftTotalHours">0</strong> 课时</div>
           <div class="step1-actions-btns">
+            <button type="button" class="btn btn-ghost" id="btnAddDir">新增目录</button>
+            <button type="button" class="btn btn-ghost" id="btnRefBook">引用教材</button>
             <button type="button" class="btn-ai-plan" id="btnAiPlan">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M14.2 4.2l1.1 2.4 2.4 1.1-2.4 1.1-1.1 2.4-1.1-2.4-2.4-1.1 2.4-1.1 1.1-2.4Z" fill="currentColor"/>
@@ -2045,12 +2047,10 @@
               </svg>
               AI 制定
             </button>
-            <button type="button" class="btn btn-ghost" id="btnRefBook">引用教材</button>
-            <button type="button" class="btn btn-ghost" id="btnAddDir">新增目录</button>
           </div>
         </div>
         <div class="tree-box" id="contentTreeBox">
-          <div class="tree-empty" id="contentTreeEmpty">暂无目录，可用 AI 制定、引用教材或新增目录</div>
+          <div class="tree-empty" id="contentTreeEmpty">暂无目录，可新增目录、引用教材或用 AI 制定</div>
           <div class="tree-list" id="contentTree" hidden></div>
         </div>
         <div class="inline-add" id="inlineAddRow" hidden>
