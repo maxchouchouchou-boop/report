@@ -1282,9 +1282,30 @@
       font-weight: 600;
     }
 
-    .detail-done {
+    .detail-actions {
       flex-shrink: 0;
       margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .detail-sync {
+      height: 34px;
+      padding: 0 14px;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      background: #fff;
+      color: #344054;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .detail-sync:hover { background: #f8fafc; }
+
+    .detail-done {
+      flex-shrink: 0;
       height: 34px;
       padding: 0 14px;
       border: 0;
@@ -1664,6 +1685,19 @@
       color: #1c2834;
       line-height: 1.5;
     }
+    .detail-empty-title[hidden] { display: none !important; }
+
+    .dlg.sync { width: min(480px, 100%); }
+    .sync-table-wrap {
+      border: 1px solid var(--gz-line);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .sync-table th.chk-col,
+    .sync-table td.chk-col {
+      width: 48px;
+      text-align: center;
+    }
 
     .detail-empty-desc {
       margin: 0;
@@ -2019,7 +2053,10 @@
             <span class="detail-avatars" id="detailAvatars" aria-hidden="true"></span>
           </span>
         </div>
-        <button type="button" class="detail-done" id="btnDetailDone" disabled aria-disabled="true">完成集备活动</button>
+        <div class="detail-actions">
+          <button type="button" class="detail-sync" id="btnDetailSync">资源同步</button>
+          <button type="button" class="detail-done" id="btnDetailDone" disabled aria-disabled="true">完成集备活动</button>
+        </div>
       </header>
       <div class="detail-body">
         <div class="detail-main">
@@ -2045,7 +2082,7 @@
                 <rect x="78" y="88" width="42" height="26" rx="6" fill="#185DCC"/>
                 <path d="M90 97h18M90 105h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
               </svg>
-              <p class="detail-empty-title" id="detailEmptyTitle">您是主备教师，快添加资源吧</p>
+              <p class="detail-empty-title" id="detailEmptyTitle" hidden></p>
               <p class="detail-empty-desc" id="detailEmptyDesc">添加资源后，即可对内容进行集备</p>
               <div class="detail-draft-wrap" id="detailDraftWrap">
                 <button type="button" class="detail-draft-btn" id="btnDetailDraft" aria-haspopup="menu" aria-expanded="false">
@@ -2290,6 +2327,34 @@
           <button type="button" class="collab-tab" role="tab" aria-selected="false" data-collab-tab="video">视频讨论(1)</button>
         </div>
         <div id="collabPane"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 资源同步 -->
+  <div class="dlg-mask" id="dlgSync" aria-hidden="true">
+    <div class="dlg sync" role="dialog" aria-modal="true" aria-labelledby="dlgSyncTitle">
+      <div class="dlg-h">
+        <span id="dlgSyncTitle">资源同步</span>
+        <button type="button" class="xbtn" data-close="dlgSync" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <div class="sync-table-wrap">
+          <table class="data-table sync-table">
+            <thead>
+              <tr>
+                <th style="width:72px">序号</th>
+                <th>教师姓名</th>
+                <th class="chk-col"><input type="checkbox" class="chk" id="syncCheckAll" aria-label="全选" /></th>
+              </tr>
+            </thead>
+            <tbody id="syncTeacherBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn" data-close="dlgSync">取消</button>
+        <button type="button" class="btn btn-primary" id="btnSyncTeachers">同步给教师</button>
       </div>
     </div>
   </div>
@@ -2690,10 +2755,12 @@
         var isLead = item && item.lead === ME;
         var tab = activeDetailTab || "教案";
         if (isLead) {
-          titleEl.textContent = "您是主备教师，快添加资源吧";
+          titleEl.hidden = true;
+          titleEl.textContent = "";
           descEl.textContent = "添加资源后，即可对内容进行集备";
           if (draftWrap) draftWrap.hidden = false;
         } else {
+          titleEl.hidden = false;
           titleEl.textContent = "主备教师尚未添加「" + tab + "」资源";
           descEl.textContent = "添加资源后，即可参与集备讨论与协作";
           if (draftWrap) draftWrap.hidden = true;
@@ -2825,6 +2892,56 @@
         closeResDlg("dlgCollab");
       }
 
+      function syncTeacherNames(item) {
+        return ((item && item.assist) || []).filter(Boolean);
+      }
+
+      function syncRowChecks() {
+        var root = findEl("dlgSync") || document.getElementById("dlgSync");
+        if (!root) return [];
+        return Array.prototype.slice.call(root.querySelectorAll("#syncTeacherBody input[type=checkbox]"));
+      }
+
+      function refreshSyncCheckAll() {
+        var all = findEl("syncCheckAll") || document.getElementById("syncCheckAll");
+        if (!all) return;
+        var boxes = syncRowChecks();
+        var checked = boxes.filter(function (c) { return c.checked; }).length;
+        all.checked = boxes.length > 0 && checked === boxes.length;
+        all.indeterminate = checked > 0 && checked < boxes.length;
+      }
+
+      function fillSyncTeachers() {
+        var body = findEl("syncTeacherBody") || document.getElementById("syncTeacherBody");
+        var all = findEl("syncCheckAll") || document.getElementById("syncCheckAll");
+        if (!body) return;
+        var names = syncTeacherNames(currentDetailItem());
+        if (!names.length) {
+          body.innerHTML = '<tr><td colspan="3" style="color:#7a8796;text-align:center">暂无可同步的教师</td></tr>';
+        } else {
+          body.innerHTML = names.map(function (name, idx) {
+            return '<tr data-teacher="' + escapeHtml(name) + '">' +
+              "<td>" + (idx + 1) + "</td>" +
+              "<td>" + escapeHtml(name) + "</td>" +
+              '<td class="chk-col"><input type="checkbox" class="chk" data-sync-teacher="' + escapeHtml(name) + '" aria-label="选择' + escapeHtml(name) + '" /></td>' +
+            "</tr>";
+          }).join("");
+        }
+        if (all) {
+          all.checked = false;
+          all.indeterminate = false;
+          all.disabled = !names.length;
+        }
+      }
+
+      function openSyncDlg() {
+        openResDlg("dlgSync");
+      }
+
+      function closeSyncDlg() {
+        closeResDlg("dlgSync");
+      }
+
       function toggleDetailSide(kind) {
         var side = findEl("detailSide") || document.getElementById("detailSide");
         var title = findEl("detailSideTitle") || document.getElementById("detailSideTitle");
@@ -2887,6 +3004,7 @@
         var el = findEl("dlgDetail");
         if (!el || !el.classList.contains("is-open")) return;
         closeCollabDlg();
+        closeSyncDlg();
         closeDetailDraftMenu();
         closeDetailSide();
         el.classList.remove("is-open");
@@ -2975,6 +3093,7 @@
         }
         if (id === "dlgMineRes") fillMineRes();
         if (id === "dlgCiteMine") fillCiteMine();
+        if (id === "dlgSync") fillSyncTeachers();
         if (id === "dlgUpload") {
           finderPick = "";
           finderType = "doc";
@@ -3040,7 +3159,7 @@
       function ensureOverlayStyles() {
         if (!canUseParentOverlay()) return;
         var pdoc = window.parent.document;
-        var styleId = "beike-collective-overlay-style-v3";
+        var styleId = "beike-collective-overlay-style-v4";
         var hostCss =
           "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;width:100%;height:100%;pointer-events:none;}" +
           "#beikeOverlayHost .dlg-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
@@ -3056,7 +3175,7 @@
           return;
         }
         /* 清掉旧版 style，避免 display/蒙层规则卡住 */
-        ["beike-collective-overlay-style", "beike-collective-overlay-style-v2"].forEach(function (lid) {
+        ["beike-collective-overlay-style", "beike-collective-overlay-style-v2", "beike-collective-overlay-style-v3"].forEach(function (lid) {
           var legacy = pdoc.getElementById(lid);
           if (legacy && legacy.parentNode) legacy.parentNode.removeChild(legacy);
         });
@@ -3631,6 +3750,10 @@
             closeDetail();
             return;
           }
+          if (t.closest && t.closest("#btnDetailSync")) {
+            openSyncDlg();
+            return;
+          }
           if (t.closest && t.closest("#btnDetailDone")) {
             var doneBtn = findEl("btnDetailDone");
             if (doneBtn && doneBtn.disabled) return;
@@ -3812,6 +3935,35 @@
           closeResDlg("dlgUpload");
         });
 
+        wireOk("btnSyncTeachers", function () {
+          var picked = syncRowChecks().filter(function (c) { return c.checked; }).map(function (c) {
+            return c.getAttribute("data-sync-teacher") || "";
+          }).filter(Boolean);
+          if (!picked.length) {
+            toast("请先选择要同步的教师");
+            return;
+          }
+          toast("已同步给 " + picked.length + " 位教师（示意）");
+          closeSyncDlg();
+        });
+
+        function onSyncChange(e) {
+          var t = e.target;
+          if (!t) return;
+          if (t.id === "syncCheckAll") {
+            var on = t.checked;
+            syncRowChecks().forEach(function (c) { c.checked = on; });
+            t.indeterminate = false;
+            return;
+          }
+          if (t.closest && t.closest("#syncTeacherBody")) refreshSyncCheckAll();
+        }
+        var syncRoot = document.getElementById("dlgSync");
+        if (syncRoot && !syncRoot.__colSyncWired) {
+          syncRoot.__colSyncWired = true;
+          syncRoot.addEventListener("change", onSyncChange);
+        }
+
         wireOk("btnNewDocOk", function () {
           var titleEl = findEl("newDocTitle") || document.getElementById("newDocTitle");
           var title = (titleEl && titleEl.value.trim()) || ("未命名" + newDocType);
@@ -3931,7 +4083,18 @@
       } catch (err) {}
 
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") closeDetail();
+        if (e.key !== "Escape") return;
+        var sync = findEl("dlgSync");
+        if (sync && sync.classList.contains("is-open")) {
+          closeSyncDlg();
+          return;
+        }
+        var collab = findEl("dlgCollab");
+        if (collab && collab.classList.contains("is-open")) {
+          closeCollabDlg();
+          return;
+        }
+        closeDetail();
       });
 
       renderList();

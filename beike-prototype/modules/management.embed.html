@@ -756,7 +756,7 @@
     .ppd {
       position: fixed;
       inset: 0;
-      z-index: 80;
+      z-index: 230;
       display: flex;
       flex-direction: column;
       background: #fff;
@@ -1006,12 +1006,13 @@
 
     /* —— 备课方案：右侧半弹窗 / 引用教材 —— */
     .mask {
-      position: fixed; inset: 0; z-index: 40;
-      background: rgba(28, 40, 52, 0.36);
+      position: fixed; inset: 0; z-index: 200;
+      width: 100vw; height: 100vh;
+      background: rgba(28, 40, 52, 0.46);
     }
     .drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; z-index: 50;
-      width: min(560px, 92vw);
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 210;
+      width: min(620px, 94vw);
       background: #fff;
       box-shadow: -8px 0 32px rgba(28,40,52,.14);
       display: flex; flex-direction: column;
@@ -1071,7 +1072,65 @@
     }
     .btn-ghost { border-color: transparent; background: transparent; color: var(--ref-blue); }
     .btn-ghost:hover { background: var(--ref-blue-soft); }
-    .step1-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+    .step1-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;
+    }
+    .step1-actions-btns { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+    .btn-ai-plan {
+      height: 32px; padding: 0 12px 0 10px; border-radius: 16px;
+      border: 0; color: #fff; font-weight: 700; font-size: 13px;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: linear-gradient(135deg, #7c5cff 0%, #3d7bff 55%, #2f6bff 100%);
+      box-shadow: 0 4px 12px rgba(79, 92, 255, 0.28);
+    }
+    .btn-ai-plan svg { width: 15px; height: 15px; flex: 0 0 auto; }
+    .btn-ai-plan:hover { filter: brightness(1.06); box-shadow: 0 6px 16px rgba(79, 92, 255, 0.36); }
+    .ai-plan-mask {
+      position: fixed; inset: 0; z-index: 240;
+      width: 100vw; height: 100vh;
+      background: rgba(28, 40, 52, 0.46);
+      display: grid; place-items: center; padding: 20px;
+    }
+    .ai-plan {
+      width: min(560px, 100%);
+      height: min(640px, calc(100vh - 40px));
+      background: #fff; border-radius: 12px;
+      border: 1px solid var(--ref-line);
+      box-shadow: 0 18px 48px rgba(28,40,52,.2);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .ai-plan-h {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--ref-line);
+    }
+    .ai-plan-h h2 { margin: 0; font-size: 16px; }
+    .ai-plan-meta { margin-top: 2px; font-size: 12px; color: #667085; font-weight: 400; }
+    .ai-plan-b { flex: 1; min-height: 0; overflow: auto; padding: 16px; background: #f7f9fc; }
+    .ai-msg { display: flex; margin-bottom: 12px; }
+    .ai-msg.is-user { justify-content: flex-end; }
+    .ai-bubble {
+      max-width: 86%; padding: 10px 12px; border-radius: 10px;
+      font-size: 13px; line-height: 1.55; color: #1f2937; background: #fff;
+      border: 1px solid #e8edf5;
+    }
+    .ai-msg.is-user .ai-bubble { background: #e8f0ff; border-color: #d5e4ff; }
+    .ai-think { color: #667085; }
+    .ai-plan-tree { margin: 8px 0 0; padding: 0; list-style: none; }
+    .ai-plan-tree li { padding: 2px 0; }
+    .ai-plan-tree .ai-unit { font-weight: 650; margin-top: 6px; }
+    .ai-plan-tree .ai-leaf { padding-left: 14px; color: #344054; }
+    .ai-plan-tree .ai-sub { padding-left: 28px; color: #344054; }
+    .ai-plan-f {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+      padding: 12px 16px; border-top: 1px solid var(--ref-line);
+    }
+    .ai-plan-f input {
+      flex: 1; height: 32px; border: 1px solid #d0d5dd; border-radius: 6px; padding: 0 10px;
+    }
+    .ai-plan-f input:focus { outline: none; border-color: #a8c0ff; }
+    .tree-hours-sum {
+      flex: 0 0 auto; margin-right: 4px; font-size: 12px; color: #98a2b3; white-space: nowrap;
+    }
     .scheme-toolbar-left {
       display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0;
     }
@@ -1173,8 +1232,9 @@
     .inline-add .link:hover { color: var(--ref-blue); }
 
     .modal-mask {
-      position: fixed; inset: 0; z-index: 60;
-      background: rgba(28,40,52,.36);
+      position: fixed; inset: 0; z-index: 230;
+      width: 100vw; height: 100vh;
+      background: rgba(28,40,52,.46);
       display: grid; place-items: center; padding: 20px;
     }
     .modal {
@@ -1354,9 +1414,10 @@
 
     /* —— 集备活动跟进：编辑弹窗 + 二级详情 —— */
     .ca-dlg-mask {
-      position: fixed; inset: 0; z-index: 70;
+      position: fixed; inset: 0; z-index: 230;
+      width: 100vw; height: 100vh;
       display: none; place-items: center; padding: 20px;
-      background: rgba(28, 40, 52, 0.42);
+      background: rgba(28, 40, 52, 0.46);
     }
     .ca-dlg-mask.is-open { display: grid; }
     .ca-dlg {
@@ -1420,7 +1481,8 @@
     .ca-assist-table th { background: var(--ref-table-h); color: #667085; font-weight: 600; font-size: 12px; }
 
     .ca-detail-mask {
-      position: fixed; inset: 0; z-index: 80;
+      position: fixed; inset: 0; z-index: 230;
+      width: 100vw; height: 100vh;
       display: none; flex-direction: column; background: #f3f6fa;
     }
     .ca-detail-mask.is-open { display: flex; }
@@ -1645,7 +1707,7 @@
       position: fixed;
       right: 20px;
       bottom: 20px;
-      z-index: 90;
+      z-index: 250;
       min-width: 200px;
       padding: 10px 12px;
       border-radius: 8px;
@@ -1872,19 +1934,26 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <div class="steps" aria-label="步骤">
-      <div class="step is-on" data-step-label="1"><span class="step-num">1</span>设置内容</div>
-      <div class="step-line"></div>
-      <div class="step" data-step-label="2"><span class="step-num">2</span>确定课时数</div>
-    </div>
     <div class="drawer-b">
       <div id="schemeStep1">
         <div class="step1-actions">
-          <button type="button" class="btn btn-ghost" id="btnRefBook">引用教材</button>
-          <button type="button" class="btn btn-ghost" id="btnAddDir">新增目录</button>
+          <div class="scheme-total">共计 <strong id="draftTotalHours">0</strong> 课时</div>
+          <div class="step1-actions-btns">
+            <button type="button" class="btn btn-ghost" id="btnAddDir">新增目录</button>
+            <button type="button" class="btn btn-ghost" id="btnRefBook">引用教材</button>
+            <button type="button" class="btn-ai-plan" id="btnAiPlan">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M14.2 4.2l1.1 2.4 2.4 1.1-2.4 1.1-1.1 2.4-1.1-2.4-2.4-1.1 2.4-1.1 1.1-2.4Z" fill="currentColor"/>
+                <path d="M5.2 14.6 14.8 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M4.4 18.8c.7-2.2 1.6-3.2 3.2-3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M18.6 13.2l.6 1.3 1.3.6-1.3.6-.6 1.3-.6-1.3-1.3-.6 1.3-.6.6-1.3Z" fill="currentColor"/>
+              </svg>
+              AI 制定
+            </button>
+          </div>
         </div>
         <div class="tree-box" id="contentTreeBox">
-          <div class="tree-empty" id="contentTreeEmpty">暂无目录，请引用教材或新增目录</div>
+          <div class="tree-empty" id="contentTreeEmpty">暂无目录，可新增目录、引用教材或用 AI 制定</div>
           <div class="tree-list" id="contentTree" hidden></div>
         </div>
         <div class="inline-add" id="inlineAddRow" hidden>
@@ -1893,20 +1962,33 @@
           <button type="button" class="link" id="inlineAddSave">保存</button>
         </div>
       </div>
-
-      <div id="schemeStep2" hidden>
-        <div class="tree-box">
-          <div class="tree-list" id="hoursTree"></div>
-        </div>
-      </div>
     </div>
     <div class="drawer-f">
       <button type="button" class="btn" id="schemeCancel">取消</button>
-      <button type="button" class="btn" id="schemePrev" hidden>上一步</button>
-      <button type="button" class="btn btn-primary" id="schemeNext">下一步</button>
-      <button type="button" class="btn btn-primary" id="schemeSync" hidden>同步给教师</button>
+      <button type="button" class="btn btn-primary" id="schemeSync" disabled>同步给教师</button>
     </div>
   </aside>
+
+  <!-- AI 制定备课方案 -->
+  <div class="ai-plan-mask" id="aiPlanMask" hidden>
+    <div class="ai-plan" role="dialog" aria-modal="true" aria-labelledby="aiPlanTitle">
+      <div class="ai-plan-h">
+        <div>
+          <h2 id="aiPlanTitle">AI 制定备课方案</h2>
+          <div class="ai-plan-meta" id="aiPlanMeta">一年级 · 语文</div>
+        </div>
+        <button type="button" class="icon-btn" id="aiPlanClose" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="ai-plan-b" id="aiPlanBody"></div>
+      <div class="ai-plan-f">
+        <input type="text" id="aiPlanInput" placeholder="可补充要求，例如习作改为 3 课时" />
+        <button type="button" class="btn" id="aiPlanSend">发送</button>
+        <button type="button" class="btn btn-primary" id="aiPlanUse" hidden>使用该方案</button>
+      </div>
+    </div>
+  </div>
 
   <!-- 引用教材目录弹窗 图1/图2 -->
   <div class="modal-mask" id="bookModal" hidden>
@@ -3315,14 +3397,10 @@
       var mask = document.getElementById("schemeMask");
       var drawer = document.getElementById("schemeDrawer");
       var drawerTitle = document.getElementById("schemeDrawerTitle");
-      var step1 = document.getElementById("schemeStep1");
-      var step2 = document.getElementById("schemeStep2");
-      var btnPrev = document.getElementById("schemePrev");
-      var btnNext = document.getElementById("schemeNext");
       var btnSync = document.getElementById("schemeSync");
       var contentTree = document.getElementById("contentTree");
       var contentTreeEmpty = document.getElementById("contentTreeEmpty");
-      var hoursTree = document.getElementById("hoursTree");
+      var draftTotalHours = document.getElementById("draftTotalHours");
       var inlineAddRow = document.getElementById("inlineAddRow");
       var inlineAddInput = document.getElementById("inlineAddInput");
       var addSchemeBtn = document.querySelector('[data-action="add-scheme"]');
@@ -3359,26 +3437,27 @@
         return c;
       }
 
-      function setStepUI(step) {
-        [].slice.call(document.querySelectorAll("[data-step-label]")).forEach(function (el) {
-          var s = Number(el.getAttribute("data-step-label"));
-          el.classList.toggle("is-on", s === step);
-          el.classList.toggle("is-done", s < step);
+      function draftHoursTotal() {
+        if (!draft) return 0;
+        var total = 0;
+        (draft.tree || []).forEach(function (n) { total += sumHours(n); });
+        return total;
+      }
+
+      function refreshDraftHours() {
+        if (draftTotalHours) draftTotalHours.textContent = String(draftHoursTotal());
+        if (btnSync) btnSync.disabled = !draft || countLeaves(draft.tree) === 0;
+        if (!contentTree) return;
+        [].slice.call(contentTree.querySelectorAll("[data-sum-id]")).forEach(function (el) {
+          var hit = draft && findNode(draft.tree, el.getAttribute("data-sum-id"));
+          if (hit) el.textContent = sumHours(hit.node) + " 课时";
         });
-        var stepsEl = document.querySelector(".steps");
-        if (stepsEl) stepsEl.classList.toggle("has-step2", step === 2);
-        step1.hidden = step !== 1;
-        step2.hidden = step !== 2;
-        btnPrev.hidden = step !== 2;
-        btnNext.hidden = step !== 1;
-        btnSync.hidden = step !== 2;
       }
 
       function openDrawer(mode, scheme) {
         draft = {
           id: scheme ? scheme.id : null,
           mode: mode, // create | edit
-          step: 1,
           name: scheme ? scheme.name : "",
           tree: scheme ? deepClone(scheme.tree) : [],
           stage: scheme ? scheme.stage : "",
@@ -3389,7 +3468,6 @@
         drawerTitle.textContent = mode === "edit" ? "编辑备课方案" : "新增备课方案";
         openMenuId = null;
         inlineAddRow.hidden = true;
-        setStepUI(1);
         renderContentTree();
         mask.hidden = false;
         drawer.classList.add("is-open");
@@ -3403,20 +3481,24 @@
         draft = null;
         openMenuId = null;
         closeBookModal();
+        closeAiPlan();
       }
 
       function renderContentTree() {
         var tree = draft ? draft.tree : [];
         contentTree.innerHTML = "";
+        if (draft) ensureHours(tree);
         if (!tree.length) {
           openMenuId = null;
           contentTree.hidden = true;
           contentTreeEmpty.hidden = false;
+          refreshDraftHours();
           return;
         }
         contentTreeEmpty.hidden = true;
         contentTree.hidden = false;
         contentTree.appendChild(buildContentNodes(tree, 0));
+        refreshDraftHours();
       }
 
       function buildContentNodes(nodes, depth) {
@@ -3459,6 +3541,33 @@
 
           row.appendChild(toggle);
           row.appendChild(name);
+          if (isLeaf(n)) {
+            var hours = document.createElement("label");
+            hours.className = "tree-hours";
+            hours.innerHTML = '课时 <input type="number" min="1" step="1" value="' + (n.hours == null ? 1 : n.hours) + '" />';
+            var input = hours.querySelector("input");
+            input.addEventListener("click", function (e) { e.stopPropagation(); });
+            input.addEventListener("input", function () {
+              var v = parseInt(input.value, 10);
+              if (!v || v < 1) return;
+              n.hours = v;
+              refreshDraftHours();
+            });
+            input.addEventListener("change", function () {
+              var v = parseInt(input.value, 10);
+              if (!v || v < 1) v = 1;
+              n.hours = v;
+              input.value = v;
+              refreshDraftHours();
+            });
+            row.appendChild(hours);
+          } else {
+            var sum = document.createElement("span");
+            sum.className = "tree-hours-sum";
+            sum.setAttribute("data-sum-id", n.id);
+            sum.textContent = sumHours(n) + " 课时";
+            row.appendChild(sum);
+          }
           row.appendChild(more);
           row.appendChild(drag);
 
@@ -3554,52 +3663,6 @@
         }
         hideInlineAdd();
         renderContentTree();
-      }
-
-      function renderHoursTree() {
-        ensureHours(draft.tree);
-        hoursTree.innerHTML = "";
-        hoursTree.appendChild(buildHoursNodes(draft.tree, 0));
-      }
-
-      function buildHoursNodes(nodes, depth) {
-        var frag = document.createDocumentFragment();
-        nodes.forEach(function (n) {
-          var row = document.createElement("div");
-          row.className = "tree-row";
-          row.style.paddingLeft = (10 + depth * 18) + "px";
-
-          var toggle = document.createElement("span");
-          toggle.className = "tree-toggle" + (isLeaf(n) ? " is-leaf" : "");
-          toggle.textContent = isLeaf(n) ? "" : (n.open === false ? "▸" : "▾");
-
-          var name = document.createElement("div");
-          name.className = "tree-name";
-          name.textContent = n.name;
-
-          row.appendChild(toggle);
-          row.appendChild(name);
-
-          if (isLeaf(n)) {
-            var hours = document.createElement("label");
-            hours.className = "tree-hours";
-            hours.innerHTML = '课时 <input type="number" min="1" step="1" value="' + (n.hours == null ? 1 : n.hours) + '" />';
-            var input = hours.querySelector("input");
-            input.addEventListener("change", function () {
-              var v = parseInt(input.value, 10);
-              if (!v || v < 1) v = 1;
-              n.hours = v;
-              input.value = v;
-            });
-            row.appendChild(hours);
-          }
-
-          frag.appendChild(row);
-          if (!isLeaf(n) && n.open !== false) {
-            frag.appendChild(buildHoursNodes(n.children, depth + 1));
-          }
-        });
-        return frag;
       }
 
       var listOpen = {}; // id -> bool, default open for parents
@@ -3704,20 +3767,8 @@
         updatePrimaryBtn();
       }
 
-      function goNext() {
-        if (!draft.tree.length) { toast("请先引用教材或新增目录"); return; }
-        draft.step = 2;
-        setStepUI(2);
-        renderHoursTree();
-      }
-
-      function goPrev() {
-        draft.step = 1;
-        setStepUI(1);
-        renderContentTree();
-      }
-
       function syncToTeachers() {
+        if (!draft || !countLeaves(draft.tree)) { toast("请先引用教材或新增目录"); return; }
         ensureHours(draft.tree);
         var autoName = (draft.bookName || "") || ((draft.stage || "小学") + (draft.subject || "语文") + "备课方案");
         var payload = {
@@ -3738,6 +3789,179 @@
         toast("已同步给教师");
         switchTab("scheme");
       }
+
+      /* AI 制定备课方案 */
+      var aiPlanMask = document.getElementById("aiPlanMask");
+      var aiPlanBody = document.getElementById("aiPlanBody");
+      var aiPlanMeta = document.getElementById("aiPlanMeta");
+      var aiPlanInput = document.getElementById("aiPlanInput");
+      var aiPlanUse = document.getElementById("aiPlanUse");
+      var aiPlanTimer = null;
+      var aiPlanDraft = null;
+
+      function currentGroupMeta() {
+        var groupEl = document.getElementById("schemeGroupFilter");
+        var group = (groupEl && groupEl.value) || "一年级语文备课组";
+        var matched = group.match(/(.+?年级)(.+?)备课组/);
+        return {
+          group: group,
+          grade: matched ? matched[1] : "一年级",
+          subject: matched ? matched[2] : "语文"
+        };
+      }
+
+      function aiLeaf(name, hours) {
+        return { id: nid(), name: name, open: true, children: [], hours: hours };
+      }
+
+      function aiUnit(name, children) {
+        return { id: nid(), name: name, open: true, children: children };
+      }
+
+      function buildAiPlan(meta, extra) {
+        var tree;
+        var bookName;
+        if (meta.subject === "数学") {
+          bookName = meta.grade + "数学上册";
+          tree = [
+            aiUnit("第一单元 大数的认识", [aiLeaf("亿以内数的认识", 3), aiLeaf("数的产生和十进制计数法", 2), aiLeaf("练习课", 1)]),
+            aiUnit("第二单元 公顷和平方千米", [aiLeaf("公顷的认识", 2), aiLeaf("平方千米的认识", 2)]),
+            aiUnit("第三单元 角的度量", [aiLeaf("线段、直线、射线", 1), aiLeaf("角的度量", 2), aiLeaf("角的分类", 2)])
+          ];
+        } else if (meta.grade === "六年级") {
+          bookName = "六年级语文上册";
+          tree = [
+            aiUnit("第一单元", [
+              aiLeaf("1 草原", 2),
+              aiLeaf("2 丁香结", 2),
+              aiUnit("3 古诗词三首", [aiLeaf("宿建德江", 1), aiLeaf("六月二十七日望湖楼醉书", 1), aiLeaf("西江月·夜行黄沙道中", 1)]),
+              aiLeaf("习作 变形记", 2),
+              aiLeaf("语文园地", 1)
+            ]),
+            aiUnit("第二单元", [aiLeaf("4 花之歌", 2), aiLeaf("5 青山不老", 2)])
+          ];
+        } else if (meta.grade === "二年级") {
+          bookName = "二年级语文上册";
+          tree = [
+            aiUnit("第一单元", [aiLeaf("1 小蝌蚪找妈妈", 2), aiLeaf("2 我是什么", 2), aiLeaf("3 植物妈妈有办法", 2), aiLeaf("语文园地一", 1)]),
+            aiUnit("第二单元", [aiLeaf("识字 1 场景歌", 1), aiLeaf("识字 2 树之歌", 1), aiLeaf("识字 3 拍手歌", 1), aiLeaf("语文园地二", 1)])
+          ];
+        } else {
+          bookName = meta.grade + "语文上册";
+          tree = [
+            aiUnit("第一单元 识字", [aiLeaf("1 天地人", 1), aiLeaf("2 金木水火土", 1), aiLeaf("3 口耳目", 1), aiLeaf("4 日月水火", 1), aiLeaf("语文园地一", 1)]),
+            aiUnit("第二单元 汉语拼音", [aiLeaf("1 a o e", 2), aiLeaf("2 i u ü", 2), aiLeaf("3 b p m f", 2), aiLeaf("语文园地二", 1)]),
+            aiUnit("第三单元 课文", [aiLeaf("1 秋天", 2), aiLeaf("2 小小的船", 2), aiLeaf("3 江南", 1), aiLeaf("4 四季", 2)])
+          ];
+        }
+        if (extra && /习作|作文/.test(extra)) {
+          walk(tree, function (n) {
+            if ((!n.children || !n.children.length) && /习作|写作/.test(n.name)) n.hours = 3;
+          });
+        }
+        return { bookName: bookName, tree: tree };
+      }
+
+      function aiPlanHours(nodes) {
+        var total = 0;
+        (nodes || []).forEach(function (n) { total += sumHours(n); });
+        return total;
+      }
+
+      function renderAiPlanTree(nodes, depth) {
+        return (nodes || []).map(function (n) {
+          var leaf = !n.children || !n.children.length;
+          var cls = depth === 0 ? "ai-unit" : (depth === 1 ? "ai-leaf" : "ai-sub");
+          var line = '<li class="' + cls + '">' + escapeAi(n.name) + (leaf ? "　建议 " + (n.hours || 1) + " 课时" : "") + "</li>";
+          return line + (leaf ? "" : renderAiPlanTree(n.children, depth + 1));
+        }).join("");
+      }
+
+      function escapeAi(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function appendAiMsg(role, html) {
+        var wrap = document.createElement("div");
+        wrap.className = "ai-msg" + (role === "user" ? " is-user" : "");
+        wrap.innerHTML = '<div class="ai-bubble">' + html + "</div>";
+        aiPlanBody.appendChild(wrap);
+        aiPlanBody.scrollTop = aiPlanBody.scrollHeight;
+        return wrap;
+      }
+
+      function runAiPlanReply(meta, extra) {
+        aiPlanUse.hidden = true;
+        var thinking = appendAiMsg("ai", '<span class="ai-think">正在深度思考：匹配' + escapeAi(meta.grade + meta.subject) + "教材目录，查阅教师教学用书，并估算各课建议课时…</span>");
+        clearTimeout(aiPlanTimer);
+        aiPlanTimer = setTimeout(function () {
+          if (!aiPlanMask || aiPlanMask.hidden) return;
+          aiPlanDraft = buildAiPlan(meta, extra);
+          var intro = extra
+            ? "已按你的补充重新整理。仍依据" + escapeAi(meta.grade + meta.subject) + "教材目录和教参，建议课时如下，填入后可以再改。"
+            : "已根据" + escapeAi(meta.grade) + "、" + escapeAi(meta.subject) + "，对照" + escapeAi(aiPlanDraft.bookName) + "目录和教师教学用书整理备课方案。下面是目录和每课建议课时，确认后可填入当前页面。";
+          thinking.querySelector(".ai-bubble").innerHTML = intro + '<ul class="ai-plan-tree">' + renderAiPlanTree(aiPlanDraft.tree, 0) + "</ul><div>建议合计 " + aiPlanHours(aiPlanDraft.tree) + " 课时。</div>";
+          aiPlanUse.hidden = false;
+          aiPlanBody.scrollTop = aiPlanBody.scrollHeight;
+        }, 900);
+      }
+
+      function openAiPlan() {
+        if (!draft || !aiPlanMask) return;
+        var meta = currentGroupMeta();
+        aiPlanDraft = null;
+        aiPlanBody.innerHTML = "";
+        aiPlanInput.value = "";
+        aiPlanUse.hidden = true;
+        aiPlanMeta.textContent = meta.grade + " · " + meta.subject;
+        aiPlanMask.hidden = false;
+        appendAiMsg("user", "请根据" + escapeAi(meta.grade) + "、" + escapeAi(meta.subject) + "制定本学期备课方案。");
+        runAiPlanReply(meta, "");
+        setTimeout(function () { aiPlanInput.focus(); }, 0);
+      }
+
+      function closeAiPlan() {
+        clearTimeout(aiPlanTimer);
+        aiPlanTimer = null;
+        if (aiPlanMask) aiPlanMask.hidden = true;
+      }
+
+      function sendAiPlanFollowup() {
+        var text = (aiPlanInput.value || "").trim();
+        if (!text) { toast("请输入补充要求"); return; }
+        var meta = currentGroupMeta();
+        appendAiMsg("user", escapeAi(text));
+        aiPlanInput.value = "";
+        runAiPlanReply(meta, text);
+      }
+
+      function useAiPlan() {
+        if (!draft || !aiPlanDraft) return;
+        if (draft.tree && draft.tree.length && !window.confirm("当前目录将被 AI 方案替换，是否继续？")) return;
+        draft.tree = deepClone(aiPlanDraft.tree);
+        draft.subject = currentGroupMeta().subject;
+        draft.stage = "小学";
+        draft.bookName = aiPlanDraft.bookName;
+        closeAiPlan();
+        renderContentTree();
+        toast("已填入 AI 方案，可继续调整课时");
+      }
+
+      document.getElementById("aiPlanClose").addEventListener("click", closeAiPlan);
+      document.getElementById("aiPlanSend").addEventListener("click", sendAiPlanFollowup);
+      aiPlanUse.addEventListener("click", useAiPlan);
+      aiPlanInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") sendAiPlanFollowup();
+      });
+      aiPlanMask.addEventListener("click", function (e) {
+        if (e.target === aiPlanMask) closeAiPlan();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && aiPlanMask && !aiPlanMask.hidden) {
+          e.stopPropagation();
+          closeAiPlan();
+        }
+      });
 
       /* 引用教材弹窗 */
       var bookModal = document.getElementById("bookModal");
@@ -3914,10 +4138,9 @@
       document.getElementById("schemeCancel").addEventListener("click", closeDrawer);
       mask.addEventListener("click", closeDrawer);
       document.getElementById("schemeDrawerClose").addEventListener("click", closeDrawer);
-      btnNext.addEventListener("click", goNext);
-      btnPrev.addEventListener("click", goPrev);
       btnSync.addEventListener("click", syncToTeachers);
       document.getElementById("btnRefBook").addEventListener("click", openBookModal);
+      document.getElementById("btnAiPlan").addEventListener("click", openAiPlan);
       document.getElementById("btnAddDir").addEventListener("click", function () {
         addParentId = null;
         showInlineAdd();
@@ -4006,7 +4229,7 @@
         // close context menu when clicking outside
         if (!e.target.closest(".tree-more") && !e.target.closest(".ctx-menu") && openMenuId) {
           openMenuId = null;
-          if (draft && draft.step === 1) renderContentTree();
+          if (draft) renderContentTree();
         }
       });
 

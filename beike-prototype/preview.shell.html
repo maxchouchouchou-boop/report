@@ -873,7 +873,7 @@
 
       function managementHasOverlay(doc) {
         if (!doc || !doc.querySelectorAll) return false;
-        var nodes = doc.querySelectorAll(".mask, .modal-mask, .ca-dlg-mask, .ca-detail-mask, .drawer.is-open, .ppd");
+        var nodes = doc.querySelectorAll(".mask, .modal-mask, .ai-plan-mask, .ca-dlg-mask, .ca-detail-mask, .drawer.is-open, .ppd");
         for (var i = 0; i < nodes.length; i++) {
           var el = nodes[i];
           if ((el.classList.contains("ca-dlg-mask") || el.classList.contains("ca-detail-mask")) && !el.classList.contains("is-open")) continue;
