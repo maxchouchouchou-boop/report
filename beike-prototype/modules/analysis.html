@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>分析报告 · 果之</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/module.css" />
+  <style>
+    html, body.mod {
+      height: 100%;
+      background: #fff;
+      overflow: auto;
+    }
+
+    .an-page {
+      padding: 8px 20px 28px;
+      background: #fff;
+    }
+
+    .an-tabs {
+      display: flex;
+      gap: 22px;
+      margin: 0 0 14px;
+      border-bottom: 1px solid #e6edf5;
+    }
+
+    .an-tab {
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: #5b6775;
+      font-size: 14px;
+    }
+
+    .an-tab.is-on {
+      color: #2f6fed;
+      border-bottom-color: #2f6fed;
+      font-weight: 650;
+    }
+
+    .panel-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 650;
+    }
+
+    .scope-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      margin: 0 0 12px;
+    }
+
+    .scope-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #5b6775;
+      font-size: 13px;
+    }
+
+    .scope-bar .field { min-width: 168px; }
+
+    .overview-card {
+      margin-bottom: 12px;
+      padding: 14px 16px 16px;
+    }
+
+    .contrib-block {
+      margin-bottom: 12px;
+      padding: 12px;
+      border: 1px solid #e6edf5;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .chart-row.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .analysis-block { margin: 0 0 22px; }
+
+    .analysis-block[hidden],
+    .block-title[hidden] { display: none; }
+
+    .block-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 4px 0 12px;
+      padding: 0 0 0 10px;
+      border-left: 3px solid #2f6fed;
+    }
+
+    .block-title h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      line-height: 1.2;
+      color: #1c2834;
+    }
+
+    .analysis-block .chart-row:last-child { margin-bottom: 0; }
+
+    .chart-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .chart-card {
+      padding: 12px 12px 6px;
+      min-width: 0;
+    }
+
+    .chart-card h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .chart-card p {
+      margin: 2px 0 4px;
+      color: #8a96a3;
+      font-size: 12px;
+    }
+
+    .chart-frame {
+      display: flex;
+      align-items: flex-start;
+      min-width: 0;
+    }
+
+    .chart-axis {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 248px;
+      display: block;
+    }
+
+    .chart-scroll {
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .chart-svg {
+      display: block;
+      height: 248px;
+      width: auto;
+      max-width: none;
+    }
+
+    .contrib-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .contrib-svg {
+      display: block;
+      height: 360px;
+      width: auto;
+      max-width: none;
+    }
+
+    .detail-card { overflow: hidden; }
+
+    .detail-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid #e6edf5;
+    }
+
+    .detail-bar h3 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .filters .lbl { color: #5b6775; font-size: 13px; }
+
+    .table-scroll { overflow-x: auto; }
+
+    .an-table th, .an-table td {
+      text-align: center;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    .an-table th.left, .an-table td.left { text-align: left; }
+
+    .an-table thead th {
+      background: #f4f7fb;
+      color: #5b6775;
+      font-weight: 600;
+    }
+
+    .an-table tbody tr { cursor: default; }
+
+    .help {
+      display: inline-grid;
+      place-items: center;
+      width: 14px;
+      height: 14px;
+      margin-left: 3px;
+      border-radius: 50%;
+      background: #f0a202;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      vertical-align: 1px;
+    }
+
+    .kpi-head, .block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-head h3, .block-head h3, .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .kpi {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 84px;
+      padding: 14px 16px;
+      border: 1px solid #e6edf5;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .kpi b {
+      display: block;
+      font-size: 28px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .kpi-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      color: #5b6775;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .kpi .help {
+      display: inline-grid;
+      flex: 0 0 14px;
+    }
+
+    .kpi-ico {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+    }
+
+    .kpi-ico svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    .mid-row {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .donut-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: center;
+    }
+
+    .donut {
+      display: flex;
+      justify-content: center;
+      padding: 6px 0 2px;
+    }
+
+    .donut svg { width: 148px; height: 148px; }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px;
+      color: #5b6775;
+      font-size: 12px;
+    }
+
+    .legend i {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 5px;
+      border-radius: 2px;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .sub-tab {
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid #d5deea;
+      border-radius: 15px;
+      background: #fff;
+      color: #5b6775;
+      font-size: 13px;
+    }
+
+    .sub-tab.is-on {
+      border-color: #2f6fed;
+      background: #eef4ff;
+      color: #2f6fed;
+      font-weight: 650;
+    }
+
+    .source-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 10px;
+    }
+
+    .source-bar h3 {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .source-bar h3 i {
+      width: 3px;
+      height: 14px;
+      border-radius: 2px;
+      background: #2f6fed;
+    }
+
+    .source-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .text-btn {
+      border: 0;
+      background: transparent;
+      color: #2f6fed;
+      font-size: 13px;
+      padding: 0;
+    }
+
+    .an-table input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+    }
+
+    .an-table a {
+      color: #2f6fed;
+      text-decoration: none;
+    }
+
+    .pending {
+      padding: 64px 16px;
+      text-align: center;
+      color: #5b6775;
+    }
+
+    .pending strong {
+      display: block;
+      margin-bottom: 6px;
+      color: #1c2834;
+      font-size: 16px;
+    }
+
+    @media (max-width: 1100px) {
+      .chart-row, .kpi-row, .mid-row, .donut-grid { grid-template-columns: 1fr; }
+      .detail-bar { align-items: flex-start; flex-direction: column; }
+      .filters { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body class="mod">
+  <div class="mod-page an-page">
+    <div id="viewPending" class="pending" hidden>
+      <strong id="pendingTitle">该视图稍后接入</strong>
+      当前先开放备课组长视图。
+    </div>
+
+    <div id="viewDept" hidden>
+      <div class="an-tabs" role="tablist" aria-label="教学部门分析">
+        <button type="button" class="an-tab is-on" role="tab" aria-selected="true" data-dept-tab="check">个备检查</button>
+        <button type="button" class="an-tab" role="tab" aria-selected="false" data-dept-tab="resource">个备资源</button>
+        <button type="button" class="an-tab" role="tab" aria-selected="false" data-dept-tab="stat">集备统计</button>
+      </div>
+
+      <section id="deptCheck">
+        <section class="card detail-card">
+          <div class="detail-bar">
+            <h3>数据明细</h3>
+            <div class="filters">
+              <span class="lbl">教师姓名</span>
+              <input class="field search" id="deptSearch" type="search" placeholder="请输入教师姓名" />
+              <span class="lbl">教学周</span>
+              <select class="field" id="deptWeekStart" aria-label="开始周">
+                <option value="">请选择开始周</option>
+                <option>第1周</option>
+                <option>第2周</option>
+                <option>第3周</option>
+                <option>第4周</option>
+              </select>
+              <span class="lbl">至</span>
+              <select class="field" id="deptWeekEnd" aria-label="结束周">
+                <option value="">请选择结束周</option>
+                <option>第1周</option>
+                <option>第2周</option>
+                <option>第3周</option>
+                <option>第4周</option>
+              </select>
+              <button type="button" class="btn" id="deptCheckExport">导出</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="table an-table">
+              <thead>
+                <tr>
+                  <th rowspan="2">序号</th>
+                  <th rowspan="2">教师姓名</th>
+                  <th rowspan="2">应备课课时数</th>
+                  <th rowspan="2">实备课课时数</th>
+                  <th rowspan="2">个备完成率<span class="help" title="实备课课时数 / 应备课课时数">?</span></th>
+                  <th colspan="2">个人复备</th>
+                  <th rowspan="2">备课反思数</th>
+                  <th rowspan="2">操作</th>
+                </tr>
+                <tr>
+                  <th>留痕课时数<span class="help" title="已留下备课痕迹的课时数">?</span></th>
+                  <th>个人复备率<span class="help" title="留痕课时数 / 应备课课时数">?</span></th>
+                </tr>
+              </thead>
+              <tbody id="deptCheckBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="deptResource" hidden>
+        <div class="source-bar">
+          <h3><i></i>采集于【协同备课】</h3>
+          <div class="source-actions">
+            <button type="button" class="text-btn" id="deptResourceExport">→ 导出个备情况（CSV）</button>
+            <button type="button" class="text-btn" id="deptSelectAll">全选/取消</button>
+            <button type="button" class="text-btn" id="deptBatchDownload">批量下载（0）</button>
+          </div>
+        </div>
+        <section class="card detail-card">
+          <div class="table-scroll">
+            <table class="table an-table">
+              <thead>
+                <tr>
+                  <th>选择</th>
+                  <th>备课内容</th>
+                  <th>教学周</th>
+                  <th>课时数</th>
+                  <th>学段</th>
+                  <th>备课组</th>
+                  <th>学科</th>
+                  <th>年级</th>
+                  <th>资源数量</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="deptResourceBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="deptStat" hidden>
+        <div class="sub-tabs" role="tablist" aria-label="集备统计维度">
+          <button type="button" class="sub-tab is-on" role="tab" aria-selected="true" data-stat-tab="person">按个人</button>
+          <button type="button" class="sub-tab" role="tab" aria-selected="false" data-stat-tab="group">按备课组</button>
+          <button type="button" class="sub-tab" role="tab" aria-selected="false" data-stat-tab="subject">按学科</button>
+          <button type="button" class="sub-tab" role="tab" aria-selected="false" data-stat-tab="grade">按年级</button>
+        </div>
+        <div class="source-bar" id="deptStatSource" hidden>
+          <h3><i></i>采集于【校本协同备课】</h3>
+          <button type="button" class="text-btn" id="deptStatExport">→ 导出统计表（CSV）</button>
+        </div>
+        <section class="card detail-card">
+          <div class="table-scroll">
+            <table class="table an-table">
+              <thead id="deptStatHead"></thead>
+              <tbody id="deptStatBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <div id="viewLead">
+      <div class="an-tabs" role="tablist" aria-label="备课组长分析">
+        <button type="button" class="an-tab is-on" role="tab" aria-selected="true" data-tab="personal">个备分析</button>
+        <button type="button" class="an-tab" role="tab" aria-selected="false" data-tab="collective">集备分析</button>
+      </div>
+
+      <section id="panelPersonal">
+        <div class="scope-bar">
+          <label>备课组
+            <select class="field" id="personalGroup" aria-label="备课组筛选">
+              <option>七年级语文备课组</option>
+              <option>八年级语文备课组</option>
+              <option>九年级语文备课组</option>
+            </select>
+          </label>
+          <label>学期
+            <select class="field" id="personalTerm" aria-label="学期筛选">
+              <option>2022-2023上学期</option>
+              <option>2022-2023下学期</option>
+              <option>2023-2024上学期</option>
+            </select>
+          </label>
+        </div>
+        <div class="analysis-block" id="researchGroupBlock" hidden>
+          <div class="block-title">
+            <h2>备课组分析</h2>
+          </div>
+        <div class="chart-row" id="researchGroupCharts">
+          <article class="card chart-card">
+            <h3>个备完成率</h3>
+            <p>各备课组个备完成率</p>
+            <div class="chart-frame">
+              <svg class="chart-axis" id="axisGroupComplete" aria-hidden="true"></svg>
+              <div class="chart-scroll"><svg class="chart-svg" id="chartGroupComplete" role="img" aria-label="各备课组个备完成率"></svg></div>
+            </div>
+          </article>
+          <article class="card chart-card">
+            <h3>个人复备率</h3>
+            <p>各备课组个人复备率</p>
+            <div class="chart-frame">
+              <svg class="chart-axis" id="axisGroupReview" aria-hidden="true"></svg>
+              <div class="chart-scroll"><svg class="chart-svg" id="chartGroupReview" role="img" aria-label="各备课组个人复备率"></svg></div>
+            </div>
+          </article>
+          <article class="card chart-card">
+            <h3>教学反思数</h3>
+            <p>各备课组备课反思数</p>
+            <div class="chart-frame">
+              <svg class="chart-axis" id="axisGroupReflect" aria-hidden="true"></svg>
+              <div class="chart-scroll"><svg class="chart-svg" id="chartGroupReflect" role="img" aria-label="各备课组教学反思数"></svg></div>
+            </div>
+          </article>
+        </div>
+        </div>
+        <div class="analysis-block" id="teacherPersonalBlock">
+          <div class="block-title" id="teacherPersonalTitle" hidden>
+            <h2>教师分析</h2>
+          </div>
+        <div class="chart-row">
+          <article class="card chart-card">
+            <h3>个备完成率</h3>
+            <p>各教师个备完成率</p>
+            <div class="chart-frame">
+              <svg class="chart-axis" id="axisComplete" aria-hidden="true"></svg>
+              <div class="chart-scroll"><svg class="chart-svg" id="chartComplete" role="img" aria-label="个备完成率"></svg></div>
+            </div>
+          </article>
+          <article class="card chart-card">
+            <h3>个人复备率</h3>
+            <p>各教师个人复备率</p>
+            <div class="chart-frame">
+              <svg class="chart-axis" id="axisReview" aria-hidden="true"></svg>
+              <div class="chart-scroll"><svg class="chart-svg" id="chartReview" role="img" aria-label="个人复备率"></svg></div>
+            </div>
+          </article>
+          <article class="card chart-card">
+            <h3>教学反思数</h3>
+            <p>各教师备课反思数</p>
+            <div class="chart-frame">
+              <svg class="chart-axis" id="axisReflect" aria-hidden="true"></svg>
+              <div class="chart-scroll"><svg class="chart-svg" id="chartReflect" role="img" aria-label="教学反思数"></svg></div>
+            </div>
+          </article>
+        </div>
+        </div>
+
+        <section class="card detail-card">
+          <div class="detail-bar">
+            <h3>数据明细</h3>
+            <div class="filters">
+              <span class="lbl">教师姓名</span>
+              <input class="field search" id="personalSearch" type="search" placeholder="请输入教师姓名" />
+              <span class="lbl">教学周</span>
+              <select class="field" id="weekStart" aria-label="开始周">
+                <option value="">请选择开始周</option>
+                <option>第1周</option>
+                <option>第2周</option>
+              </select>
+              <span class="lbl">至</span>
+              <select class="field" id="weekEnd" aria-label="结束周">
+                <option value="">请选择结束周</option>
+                <option>第1周</option>
+                <option>第2周</option>
+              </select>
+              <button type="button" class="btn" id="personalExport">导出</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="table an-table">
+              <thead>
+                <tr>
+                  <th rowspan="2">序号</th>
+                  <th rowspan="2">教师姓名</th>
+                  <th rowspan="2">应备课课时数</th>
+                  <th rowspan="2">实备课课时数</th>
+                  <th rowspan="2">个备完成率<span class="help" title="实备课课时数 / 应备课课时数">?</span></th>
+                  <th colspan="2">个人复备</th>
+                  <th rowspan="2">备课反思数</th>
+                  <th rowspan="2">操作</th>
+                </tr>
+                <tr>
+                  <th>留痕课时数<span class="help" title="已留下备课痕迹的课时数">?</span></th>
+                  <th>个人复备率<span class="help" title="留痕课时数 / 应备课课时数">?</span></th>
+                </tr>
+              </thead>
+              <tbody id="personalBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section id="panelCollective" hidden>
+        <div class="scope-bar">
+          <label>备课组
+            <select class="field" id="collectiveGroup" aria-label="备课组筛选">
+              <option>七年级语文备课组</option>
+              <option>八年级语文备课组</option>
+              <option>九年级语文备课组</option>
+            </select>
+          </label>
+          <label>学期
+            <select class="field" id="collectiveTerm" aria-label="学期筛选">
+              <option>2022-2023上学期</option>
+              <option>2022-2023下学期</option>
+              <option>2023-2024上学期</option>
+            </select>
+          </label>
+        </div>
+        <div class="analysis-block" id="researchCollective" hidden>
+          <div class="block-title">
+            <h2>备课组分析</h2>
+          </div>
+          <div class="chart-row">
+            <article class="card chart-card">
+              <h3>集备成果数</h3>
+              <p>各备课组集备成果数</p>
+              <div class="chart-frame">
+                <svg class="chart-axis" id="axisResults" aria-hidden="true"></svg>
+                <div class="chart-scroll"><svg class="chart-svg" id="chartResults" role="img" aria-label="各备课组集备成果数"></svg></div>
+              </div>
+            </article>
+            <article class="card chart-card">
+              <h3>成果下载次数</h3>
+              <p>各备课组成果下载次数</p>
+              <div class="chart-frame">
+                <svg class="chart-axis" id="axisDownloads" aria-hidden="true"></svg>
+                <div class="chart-scroll"><svg class="chart-svg" id="chartDownloads" role="img" aria-label="各备课组成果下载次数"></svg></div>
+              </div>
+            </article>
+            <article class="card chart-card">
+              <h3>集备活动</h3>
+              <p>各备课组集备活动</p>
+              <div class="chart-frame">
+                <svg class="chart-axis" id="axisActivities" aria-hidden="true"></svg>
+                <div class="chart-scroll"><svg class="chart-svg" id="chartActivities" role="img" aria-label="各备课组集备活动"></svg></div>
+              </div>
+            </article>
+          </div>
+          <div class="chart-row two">
+            <article class="card chart-card">
+              <h3>组集备完成情况</h3>
+              <p>各备课组集备完成率</p>
+              <div class="chart-frame">
+                <svg class="chart-axis" id="axisDone" aria-hidden="true"></svg>
+                <div class="chart-scroll"><svg class="chart-svg" id="chartDone" role="img" aria-label="各备课组集备完成率"></svg></div>
+              </div>
+            </article>
+            <article class="card chart-card">
+              <h3>活动资源来源占比</h3>
+              <p>各备课组资源来源占比</p>
+              <div class="legend" id="sourceLegend" style="margin:6px 0 2px"></div>
+              <div class="chart-frame">
+                <svg class="chart-axis" id="axisSource" aria-hidden="true"></svg>
+                <div class="chart-scroll"><svg class="chart-svg" id="chartSource" role="img" aria-label="各备课组活动资源来源占比"></svg></div>
+              </div>
+            </article>
+          </div>
+        </div>
+        <div id="leadCollective">
+        <section class="card overview-card">
+        <div class="kpi-head">
+          <h3>数据预览</h3>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi">
+            <div>
+              <b id="kpiResults">2</b>
+              <span class="kpi-label">集备成果数<span class="help" title="本组已形成的集备成果数量">?</span></span>
+            </div>
+            <div class="kpi-ico" style="background:#3d7cf0" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5h10v4.2c0 2.8-2.2 5-5 5s-5-2.2-5-5V4.5Z" stroke="#fff" stroke-width="1.7"/><path d="M9.2 18.5h5.6M12 13.7v4.8M8 8.2H5.8A2.3 2.3 0 0 0 8 11.2M16 8.2h2.2A2.3 2.3 0 0 1 16 11.2" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="kpi">
+            <div>
+              <b id="kpiDownloads">15</b>
+              <span class="kpi-label">成果下载次数<span class="help" title="成果被下载的次数">?</span></span>
+            </div>
+            <div class="kpi-ico" style="background:#6d5ef0" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 4.5v10.2M8.2 11.2 12 15l3.8-3.8" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 18.5h13" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+          <div class="kpi">
+            <div>
+              <b id="kpiActivities">18</b>
+              <span class="kpi-label">集备活动</span>
+            </div>
+            <div class="kpi-ico" style="background:#2f9fbe" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="6" width="15" height="13.5" rx="2" stroke="#fff" stroke-width="1.7"/><path d="M8 4.5v3M16 4.5v3M4.5 10h15" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><path d="M8.5 14h3M8.5 16.6h7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+          </div>
+        </div>
+        </section>
+
+        <div class="mid-row">
+          <article class="card card-pad">
+            <div class="block-head">
+              <h3>组集备完成情况<span class="help" title="完成集备活动 / 发起集备活动">?</span></h3>
+            </div>
+            <p class="tiny" id="doneSummary" style="margin:0 0 4px">完成集备活动：2　发起集备活动：18</p>
+            <div class="donut" id="donutDone"></div>
+          </article>
+          <article class="card card-pad">
+            <div class="block-head">
+              <h3>活动资源来源占比</h3>
+              <div class="legend">
+                <span><i style="background:#5b8def"></i>学科网</span>
+                <span><i style="background:#b7a4e3"></i>校本</span>
+                <span><i style="background:#f0a14a"></i>本地上传</span>
+              </div>
+            </div>
+            <div class="donut-grid">
+              <div class="donut" id="donutXkw"></div>
+              <div class="donut" id="donutSchool"></div>
+              <div class="donut" id="donutLocal"></div>
+            </div>
+          </article>
+        </div>
+        </div>
+
+        <div class="block-title" id="contribSectionTitle" hidden>
+          <h2>教师分析</h2>
+        </div>
+        <div class="contrib-block">
+          <div class="block-head">
+            <h3>成员贡献资源类型分布<span class="help" title="按组员统计各类型贡献资源数量">?</span></h3>
+            <div class="legend" id="contribLegend"></div>
+          </div>
+          <div class="contrib-scroll">
+            <svg class="contrib-svg" id="chartContrib" role="img" aria-label="成员贡献资源类型分布"></svg>
+          </div>
+        </div>
+
+        <section class="card detail-card">
+          <div class="detail-bar">
+            <h3>组成员备课数据明细</h3>
+            <button type="button" class="btn" id="collectiveExport">导出</button>
+          </div>
+          <div class="table-scroll">
+            <table class="table an-table">
+              <thead>
+                <tr>
+                  <th>序号</th>
+                  <th>组员姓名</th>
+                  <th>所属学科</th>
+                  <th>所属年级</th>
+                  <th>参与活动</th>
+                  <th>主备主题</th>
+                  <th>协备主题</th>
+                  <th>word文档修改处</th>
+                  <th>批注数</th>
+                  <th>视频讨论</th>
+                  <th>贡献资源</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="collectiveBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+    </div>
+  </div>
+
+  <div class="modal-mask" id="detailMask" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal-h">
+        <span id="detailTitle">查看详情</span>
+        <button type="button" class="btn btn-ghost" id="detailClose">关闭</button>
+      </div>
+      <div class="modal-b" id="detailBody"></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    (function () {
+      var PERSONAL_BASE = [
+        { name: "何杨", should: 46, actual: 28, trace: 12, reflect: 2 },
+        { name: "宏宇", should: 46, actual: 22, trace: 9, reflect: 1 },
+        { name: "皇老师", should: 46, actual: 31, trace: 15, reflect: 3 },
+        { name: "李建朗", should: 46, actual: 18, trace: 7, reflect: 1 },
+        { name: "李捷鑫", should: 46, actual: 1, trace: 3, reflect: 0 },
+        { name: "李宁", should: 46, actual: 1, trace: 0, reflect: 0 },
+        { name: "田宓", should: 46, actual: 1, trace: 2, reflect: 0 },
+        { name: "张红", should: 46, actual: 19, trace: 14, reflect: 3 },
+        { name: "周宏宇", should: 46, actual: 1, trace: 1, reflect: 0 }
+      ];
+      var GROUP_SHIFT = { "七年级语文备课组": 0, "八年级语文备课组": 3, "九年级语文备课组": -2, "七年级数学备课组": 1 };
+      var RESEARCH_GROUPS = ["七年级语文备课组", "八年级语文备课组", "九年级语文备课组", "七年级数学备课组"];
+      var RESEARCH_TEACHERS = {
+        "七年级语文备课组": PERSONAL_BASE,
+        "八年级语文备课组": [
+          { name: "陈晨", should: 42, actual: 26, trace: 11, reflect: 2 },
+          { name: "刘洋", should: 42, actual: 19, trace: 8, reflect: 1 },
+          { name: "赵倩", should: 42, actual: 33, trace: 16, reflect: 4 },
+          { name: "孙浩", should: 42, actual: 14, trace: 5, reflect: 1 },
+          { name: "吴迪", should: 42, actual: 9, trace: 3, reflect: 0 },
+          { name: "郑敏", should: 42, actual: 21, trace: 10, reflect: 2 }
+        ],
+        "九年级语文备课组": [
+          { name: "钱进", should: 40, actual: 18, trace: 7, reflect: 1 },
+          { name: "冯雪", should: 40, actual: 24, trace: 12, reflect: 2 },
+          { name: "蒋涛", should: 40, actual: 11, trace: 4, reflect: 0 },
+          { name: "沈悦", should: 40, actual: 29, trace: 13, reflect: 3 },
+          { name: "韩冰", should: 40, actual: 16, trace: 6, reflect: 1 },
+          { name: "曹阳", should: 40, actual: 8, trace: 2, reflect: 0 }
+        ],
+        "七年级数学备课组": [
+          { name: "高远", should: 44, actual: 27, trace: 12, reflect: 2 },
+          { name: "林晓", should: 44, actual: 20, trace: 9, reflect: 1 },
+          { name: "宋佳", should: 44, actual: 31, trace: 15, reflect: 3 },
+          { name: "唐宁", should: 44, actual: 13, trace: 4, reflect: 1 },
+          { name: "许晴", should: 44, actual: 17, trace: 7, reflect: 0 },
+          { name: "邓凯", should: 44, actual: 10, trace: 3, reflect: 1 }
+        ]
+      };
+      var RESEARCH_COLLECTIVE = {
+        "七年级语文备课组": { results: 2, downloads: 15, activities: 18, done: 11, xkw: 0, school: 6, local: 94 },
+        "八年级语文备课组": { results: 4, downloads: 11, activities: 16, done: 31, xkw: 10, school: 20, local: 70 },
+        "九年级语文备课组": { results: 3, downloads: 18, activities: 14, done: 29, xkw: 5, school: 15, local: 80 },
+        "七年级数学备课组": { results: 1, downloads: 7, activities: 12, done: 25, xkw: 0, school: 8, local: 92 }
+      };
+      var TERM_SHIFT = { "2022-2023上学期": 0, "2022-2023下学期": 2, "2023-2024上学期": -1 };
+
+      function pct(part, whole) {
+        var value = whole ? part / whole * 100 : 0;
+        var text = (Math.round(value * 100) / 100).toString();
+        return { value: value, text: text + "%" };
+      }
+
+      function scopeShift(groupId, termId) {
+        return (GROUP_SHIFT[document.getElementById(groupId).value] || 0) + (TERM_SHIFT[document.getElementById(termId).value] || 0);
+      }
+
+      function decoratePersonal(base, shift) {
+        return base.map(function (row) {
+          var actual = Math.max(1, Math.min(row.should, row.actual + shift));
+          var trace = Math.max(0, Math.min(actual, row.trace + (shift > 0 ? 1 : shift < 0 ? -1 : 0)));
+          var reflect = Math.max(row.reflect ? 1 : 0, row.reflect + (shift > 1 ? 1 : 0));
+          var complete = pct(actual, row.should);
+          var review = pct(trace, row.should);
+          return {
+            name: row.name,
+            should: row.should,
+            actual: actual,
+            complete: complete.value,
+            completeText: complete.text,
+            trace: trace,
+            review: review.value,
+            reviewText: review.text,
+            reflect: reflect
+          };
+        });
+      }
+
+      function personalRows() {
+        var group = document.getElementById("personalGroup").value;
+        var termShift = TERM_SHIFT[document.getElementById("personalTerm").value] || 0;
+        if (currentView === "research") {
+          var groups = group === "全部备课组" ? RESEARCH_GROUPS : [group];
+          return groups.reduce(function (list, name) {
+            return list.concat(decoratePersonal(RESEARCH_TEACHERS[name] || [], (GROUP_SHIFT[name] || 0) + termShift));
+          }, []);
+        }
+        var shift = scopeShift("personalGroup", "personalTerm");
+        return PERSONAL_BASE.map(function (row) {
+          var actual = Math.max(1, Math.min(row.should, row.actual + shift));
+          var trace = Math.max(0, Math.min(actual, row.trace + (shift > 0 ? 1 : shift < 0 ? -1 : 0)));
+          var reflect = Math.max(row.reflect ? 1 : 0, row.reflect + (shift > 1 ? 1 : 0));
+          var complete = pct(actual, row.should);
+          var review = pct(trace, row.should);
+          return {
+            name: row.name,
+            should: row.should,
+            actual: actual,
+            complete: complete.value,
+            completeText: complete.text,
+            trace: trace,
+            review: review.value,
+            reviewText: review.text,
+            reflect: reflect
+          };
+        });
+      }
+      var COLLECTIVE = [
+        { name: "张红", subject: "语文,物理", grade: "七年级", join: 18, main: 18, assist: 5, word: 42, note: 17, video: 136, res: 32 },
+        { name: "李宁", subject: "语文,物理", grade: "九年级,七年级,八年级", join: 18, main: "—", assist: 23, word: "—", note: "—", video: 1, res: "—" },
+        { name: "皇老师", subject: "语文", grade: "七年级", join: 18, main: "—", assist: 23, word: "—", note: "—", video: "—", res: "—" },
+        { name: "何杨", subject: "语文,物理", grade: "九年级,七年级", join: 18, main: 1, assist: 22, word: "—", note: "—", video: "—", res: "—" },
+        { name: "李建朗", subject: "语文", grade: "七年级", join: 18, main: 1, assist: 22, word: "—", note: "—", video: "—", res: "—" },
+        { name: "周宏宇", subject: "语文", grade: "七年级", join: 11, main: 1, assist: 15, word: "—", note: "—", video: "—", res: 1 },
+        { name: "田宓", subject: "语文", grade: "七年级", join: 18, main: "—", assist: 23, word: 1, note: "—", video: 3, res: "—" },
+        { name: "宏宇", subject: "语文", grade: "七年级", join: 17, main: "—", assist: 18, word: "—", note: "—", video: "—", res: "—" },
+        { name: "李捷鑫", subject: "语文,物理", grade: "九年级,七年级", join: 13, main: "—", assist: 18, word: "—", note: "—", video: "—", res: "—" }
+      ];
+      var CONTRIB_TYPES = [
+        { key: "教案", color: "#5968c0" },
+        { key: "课件", color: "#92cc76" },
+        { key: "习题", color: "#ffcd2a" },
+        { key: "测试", color: "#f69b9a" },
+        { key: "视频", color: "#7ec8e3" },
+        { key: "素材", color: "#3aa36a" },
+        { key: "自定义", color: "#b6a2de" }
+      ];
+      var CONTRIB = {
+        "张红": { 教案: 15, 课件: 6, 习题: 3, 测试: 1, 视频: 0, 素材: 0, 自定义: 7 },
+        "周宏宇": { 教案: 1, 课件: 0, 习题: 0, 测试: 0, 视频: 0, 素材: 0, 自定义: 0 },
+        "何杨": { 教案: 4, 课件: 2, 习题: 1, 测试: 0, 视频: 0, 素材: 1, 自定义: 0 },
+        "赵倩": { 教案: 6, 课件: 3, 习题: 2, 测试: 1, 视频: 1, 素材: 0, 自定义: 2 },
+        "沈悦": { 教案: 5, 课件: 2, 习题: 1, 测试: 0, 视频: 0, 素材: 1, 自定义: 1 },
+        "宋佳": { 教案: 3, 课件: 4, 习题: 2, 测试: 1, 视频: 0, 素材: 0, 自定义: 1 }
+      };
+
+      var DEPT_RESOURCES = [
+        { title: "语文天地", week: 3, hours: 1, stage: "小学", group: "小学语文备课组", subject: "语文", grade: "四年级", count: 1 },
+        { title: "火红的枫叶", week: 2, hours: 1, stage: "小学", group: "小学语文备课组", subject: "语文", grade: "四年级", count: 1 },
+        { title: "秋天到", week: 1, hours: 1, stage: "小学", group: "小学语文备课组", subject: "语文", grade: "四年级", count: 1 },
+        { title: "邓稼先", week: 1, hours: 1, stage: "初中", group: "初一语文备课组", subject: "语文", grade: "七年级", count: 1 },
+        { title: "新闻阅读", week: 1, hours: 1, stage: "初中", group: "初二语文备课组", subject: "语文", grade: "八年级", count: 1 },
+        { title: "有理数", week: 2, hours: 1, stage: "初中", group: "初一数学备课组", subject: "数学", grade: "七年级", count: 1 },
+        { title: "第一单元·四时景物·单元教学设计", week: 12, hours: 2, stage: "初中", group: "初一语文备课组", subject: "语文", grade: "七年级", count: 1 }
+      ];
+      var DEPT_STATS = {
+        person: {
+          label: "个人",
+          rows: [
+            { name: "陈老师", main: 1, join: 0, edit: 0, note: 0, video: 0 },
+            { name: "李老师", main: 0, join: 1, edit: 0, note: 0, video: 0 },
+            { name: "王老师", main: 0, join: 1, edit: 0, note: 0, video: 0 },
+            { name: "赵老师", main: 0, join: 1, edit: 0, note: 0, video: 0 },
+            { name: "李老师", main: 1, join: 0, edit: 2, note: 1, video: 1 },
+            { name: "王老师", main: 0, join: 1, edit: 0, note: 0, video: 0 },
+            { name: "周老师", main: 1, join: 0, edit: 2, note: 1, video: 1 },
+            { name: "吴老师", main: 0, join: 1, edit: 0, note: 0, video: 0 },
+            { name: "林老师", main: 1, join: 0, edit: 2, note: 1, video: 1 },
+            { name: "许老师", main: 0, join: 1, edit: 0, note: 0, video: 0 }
+          ]
+        },
+        group: {
+          label: "备课组",
+          rows: [
+            { name: "初一语文备课组", main: 1, join: 3, edit: 0, note: 0, video: 0 },
+            { name: "初二语文备课组", main: 1, join: 1, edit: 2, note: 1, video: 1 },
+            { name: "初一数学备课组", main: 1, join: 1, edit: 2, note: 1, video: 1 },
+            { name: "小学语文备课组", main: 1, join: 1, edit: 2, note: 1, video: 1 }
+          ]
+        },
+        subject: {
+          label: "学科",
+          rows: [
+            { name: "语文", main: 3, join: 5, edit: 4, note: 2, video: 2 },
+            { name: "数学", main: 1, join: 1, edit: 2, note: 1, video: 1 }
+          ]
+        },
+        grade: {
+          label: "年级",
+          rows: [
+            { name: "七年级", main: 2, join: 4, edit: 2, note: 1, video: 1 },
+            { name: "八年级", main: 1, join: 1, edit: 2, note: 1, video: 1 },
+            { name: "四年级", main: 1, join: 1, edit: 2, note: 1, video: 1 }
+          ]
+        }
+      };
+
+      var currentView = "lead";
+      var deptTab = "check";
+      var deptStatTab = "person";
+      var deptSelected = {};
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2200);
+      }
+
+      function filteredPersonal() {
+        var rows = personalRows();
+        var q = document.getElementById("personalSearch").value.trim();
+        if (!q) return rows;
+        return rows.filter(function (row) { return row.name.indexOf(q) !== -1; });
+      }
+
+      function syncScope(fromPersonal) {
+        var group = document.getElementById(fromPersonal ? "personalGroup" : "collectiveGroup").value;
+        var term = document.getElementById(fromPersonal ? "personalTerm" : "collectiveTerm").value;
+        document.getElementById("personalGroup").value = group;
+        document.getElementById("collectiveGroup").value = group;
+        document.getElementById("personalTerm").value = term;
+        document.getElementById("collectiveTerm").value = term;
+      }
+
+      function collectiveSnapshot() {
+        var shift = scopeShift("collectiveGroup", "collectiveTerm");
+        var started = Math.max(8, 18 + shift);
+        var done = Math.max(1, Math.min(started, 2 + Math.max(shift, 0)));
+        var rate = Math.round(done / started * 100);
+        return {
+          results: Math.max(1, 2 + shift),
+          downloads: Math.max(3, 15 + shift * 2),
+          activities: started,
+          done: done,
+          rate: rate,
+          xkw: shift > 0 ? 8 : 0,
+          school: Math.max(2, 6 + shift),
+          local: 0
+        };
+      }
+
+      function drawBars(axis, svg, rows, valueKey, unit, color) {
+        var height = 248;
+        var axisW = 42;
+        var pad = { l: 12, r: 16, t: 22, b: 48 };
+        var slot = rows.some(function (row) { return row.name.length > 4; }) ? 148 : 72;
+        var minWidth = (svg.parentElement && svg.parentElement.clientWidth) || 280;
+        var width = Math.max(minWidth, pad.l + pad.r + Math.max(rows.length, 1) * slot);
+        var rawMax = Math.max.apply(null, rows.map(function (r) { return r[valueKey]; }).concat([0]));
+        var ticks = 4;
+        var maxVal = unit === "%" ? Math.max(10, Math.ceil(rawMax / 10) * 10) : Math.max(ticks, Math.ceil(rawMax / ticks) * ticks);
+        var plotH = height - pad.t - pad.b;
+        var barW = rows.some(function (row) { return row.name.length > 4; }) ? 36 : 28;
+        var axisHtml = "";
+        var html = "";
+        for (var i = 0; i <= ticks; i++) {
+          var val = maxVal * i / ticks;
+          var y = pad.t + plotH - plotH * i / ticks;
+          axisHtml += '<text x="' + (axisW - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#8a96a3">' + Math.round(val) + "</text>";
+          html += '<line x1="0" y1="' + y + '" x2="' + width + '" y2="' + y + '" stroke="#eef2f6"/>';
+        }
+        rows.forEach(function (row, idx) {
+          var x = pad.l + slot * idx + (slot - barW) / 2;
+          var h = plotH * (row[valueKey] / maxVal);
+          var y = pad.t + plotH - h;
+          if (row[valueKey]) html += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + Math.max(h, 3) + '" rx="3" fill="' + color + '"/>';
+          html += '<text x="' + (pad.l + slot * idx + slot / 2) + '" y="' + (height - 16) + '" text-anchor="middle" font-size="' + (row.name.length > 4 ? 12 : 13) + '" fill="#3d4a5c">' + row.name + "</text>";
+        });
+        axis.setAttribute("viewBox", "0 0 " + axisW + " " + height);
+        axis.setAttribute("width", String(axisW));
+        axis.setAttribute("height", String(height));
+        axis.innerHTML = axisHtml;
+        svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+        svg.setAttribute("width", String(width));
+        svg.setAttribute("height", String(height));
+        svg.style.width = width + "px";
+        svg.style.height = height + "px";
+        svg.innerHTML = html;
+      }
+
+      function groupPersonalRows() {
+        var termShift = TERM_SHIFT[document.getElementById("personalTerm").value] || 0;
+        var selected = document.getElementById("personalGroup").value;
+        var groups = selected === "全部备课组" ? RESEARCH_GROUPS : [selected];
+        return groups.map(function (name) {
+          var rows = decoratePersonal(RESEARCH_TEACHERS[name] || [], (GROUP_SHIFT[name] || 0) + termShift);
+          var complete = rows.reduce(function (sum, row) { return sum + row.complete; }, 0) / (rows.length || 1);
+          var review = rows.reduce(function (sum, row) { return sum + row.review; }, 0) / (rows.length || 1);
+          var reflect = rows.reduce(function (sum, row) { return sum + row.reflect; }, 0);
+          return { name: name, complete: complete, review: review, reflect: reflect };
+        });
+      }
+
+      function researchCollectiveRows() {
+        var termShift = TERM_SHIFT[document.getElementById("collectiveTerm").value] || 0;
+        var selected = document.getElementById("collectiveGroup").value;
+        var groups = selected === "全部备课组" ? RESEARCH_GROUPS : [selected];
+        return groups.map(function (name) {
+          var item = RESEARCH_COLLECTIVE[name];
+          return {
+            name: name,
+            results: Math.max(1, item.results + termShift),
+            downloads: Math.max(1, item.downloads + termShift * 2),
+            activities: Math.max(4, item.activities + termShift),
+            done: Math.max(1, Math.min(100, item.done + termShift * 2)),
+            xkw: item.xkw,
+            school: item.school,
+            local: item.local
+          };
+        });
+      }
+
+      function drawGrouped(axis, svg, rows, keys, unit) {
+        var height = 248;
+        var axisW = 42;
+        var pad = { l: 16, r: 16, t: 22, b: 48 };
+        var slot = 132;
+        var minWidth = (svg.parentElement && svg.parentElement.clientWidth) || 280;
+        var width = Math.max(minWidth, pad.l + pad.r + Math.max(rows.length, 1) * slot);
+        var rawMax = 0;
+        rows.forEach(function (row) {
+          keys.forEach(function (key) { rawMax = Math.max(rawMax, row[key.key] || 0); });
+        });
+        var maxVal = unit === "%" ? 100 : Math.max(4, Math.ceil(rawMax));
+        var plotH = height - pad.t - pad.b;
+        var gap = 4;
+        var barW = 16;
+        var groupW = keys.length * barW + (keys.length - 1) * gap;
+        var ticks = unit === "%" ? 4 : Math.min(maxVal, 5);
+        var axisHtml = "";
+        var html = "";
+        for (var i = 0; i <= ticks; i++) {
+          var val = maxVal * i / ticks;
+          var y = pad.t + plotH - plotH * i / ticks;
+          axisHtml += '<text x="' + (axisW - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#8a96a3">' + Math.round(val) + "</text>";
+          html += '<line x1="0" y1="' + y + '" x2="' + width + '" y2="' + y + '" stroke="#eef2f6"/>';
+        }
+        rows.forEach(function (row, idx) {
+          var start = pad.l + slot * idx + (slot - groupW) / 2;
+          keys.forEach(function (key, kIdx) {
+            var value = row[key.key] || 0;
+            var h = plotH * value / maxVal;
+            if (value) html += '<rect x="' + (start + kIdx * (barW + gap)) + '" y="' + (pad.t + plotH - h) + '" width="' + barW + '" height="' + Math.max(h, 3) + '" rx="2" fill="' + key.color + '"/>';
+          });
+          html += '<text x="' + (pad.l + slot * idx + slot / 2) + '" y="' + (height - 16) + '" text-anchor="middle" font-size="12" fill="#3d4a5c">' + row.name + "</text>";
+        });
+        axis.setAttribute("viewBox", "0 0 " + axisW + " " + height);
+        axis.innerHTML = axisHtml;
+        svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+        svg.setAttribute("width", String(width));
+        svg.setAttribute("height", String(height));
+        svg.style.width = width + "px";
+        svg.style.height = height + "px";
+        svg.innerHTML = html;
+      }
+
+      function renderResearchCharts() {
+        var groups = groupPersonalRows();
+        drawBars(document.getElementById("axisGroupComplete"), document.getElementById("chartGroupComplete"), groups, "complete", "%", "#4C9BFF");
+        drawBars(document.getElementById("axisGroupReview"), document.getElementById("chartGroupReview"), groups, "review", "%", "#2FCF7A");
+        drawBars(document.getElementById("axisGroupReflect"), document.getElementById("chartGroupReflect"), groups, "reflect", "", "#FFC233");
+      }
+
+      function renderPersonal() {
+        var research = currentView === "research";
+        document.getElementById("researchGroupBlock").hidden = !research;
+        document.getElementById("teacherPersonalTitle").hidden = !research;
+        if (research) renderResearchCharts();
+        var rows = filteredPersonal();
+        drawBars(document.getElementById("axisComplete"), document.getElementById("chartComplete"), rows, "complete", "%", "#4C9BFF");
+        drawBars(document.getElementById("axisReview"), document.getElementById("chartReview"), rows, "review", "%", "#2FCF7A");
+        drawBars(document.getElementById("axisReflect"), document.getElementById("chartReflect"), rows, "reflect", "", "#FFC233");
+        var body = document.getElementById("personalBody");
+        if (!rows.length) {
+          body.innerHTML = '<tr><td colspan="9">没有匹配的教师</td></tr>';
+          return;
+        }
+        body.innerHTML = rows.map(function (row, idx) {
+          return "<tr><td>" + (idx + 1) + "</td><td class='left'>" + row.name + "</td><td>" + row.should + "</td><td>" + row.actual + "</td><td>" + row.completeText + "</td><td>" + row.trace + "</td><td>" + row.reviewText + "</td><td><a href='#' data-personal='" + row.name + "'>" + row.reflect + "</a></td><td><a href='#' data-personal='" + row.name + "'>查看详情</a></td></tr>";
+        }).join("");
+      }
+
+      function donutSvg(percent, label, color) {
+        var r = 48;
+        var c = 2 * Math.PI * r;
+        var filled = c * percent / 100;
+        return '<svg viewBox="0 0 148 148" aria-hidden="true"><circle cx="74" cy="74" r="' + r + '" fill="none" stroke="#d5dbe3" stroke-width="16"/><circle cx="74" cy="74" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="16" stroke-dasharray="' + filled + " " + (c - filled) + '" transform="rotate(-90 74 74)"/><text x="74" y="70" text-anchor="middle" font-size="20" font-weight="700" fill="#1c2834">' + percent + '%</text><text x="74" y="90" text-anchor="middle" font-size="12" fill="#8a96a3">' + label + "</text></svg>";
+      }
+
+      function collectiveMembers() {
+        if (currentView !== "research") return COLLECTIVE;
+        var selected = document.getElementById("collectiveGroup").value;
+        var groups = selected === "全部备课组" ? RESEARCH_GROUPS : [selected];
+        return groups.reduce(function (list, name) {
+          return list.concat((RESEARCH_TEACHERS[name] || []).map(function (row) {
+            return { name: row.name, subject: name.indexOf("数学") !== -1 ? "数学" : "语文", grade: name.slice(0, 3), join: 12, main: 1, assist: 8, word: "—", note: "—", video: "—", res: "—" };
+          }));
+        }, []);
+      }
+
+      function renderCollective() {
+        var research = currentView === "research";
+        document.getElementById("researchCollective").hidden = !research;
+        document.getElementById("leadCollective").hidden = research;
+        document.getElementById("contribSectionTitle").hidden = !research;
+        if (research) {
+          var groupRows = researchCollectiveRows();
+          drawBars(document.getElementById("axisResults"), document.getElementById("chartResults"), groupRows, "results", "", "#4C9BFF");
+          drawBars(document.getElementById("axisDownloads"), document.getElementById("chartDownloads"), groupRows, "downloads", "", "#8B7CFF");
+          drawBars(document.getElementById("axisActivities"), document.getElementById("chartActivities"), groupRows, "activities", "", "#3DCEE8");
+          drawBars(document.getElementById("axisDone"), document.getElementById("chartDone"), groupRows, "done", "%", "#2FCF7A");
+          document.getElementById("sourceLegend").innerHTML = '<span><i style="background:#6AA8FF"></i>学科网</span><span><i style="background:#C9B6F2"></i>校本</span><span><i style="background:#FFBE55"></i>本地上传</span>';
+          drawGrouped(document.getElementById("axisSource"), document.getElementById("chartSource"), groupRows, [
+            { key: "xkw", color: "#6AA8FF" },
+            { key: "school", color: "#C9B6F2" },
+            { key: "local", color: "#FFBE55" }
+          ], "%");
+        }
+        var snap = collectiveSnapshot();
+        snap.local = Math.max(0, 100 - snap.xkw - snap.school);
+        document.getElementById("kpiResults").textContent = String(snap.results);
+        document.getElementById("kpiDownloads").textContent = String(snap.downloads);
+        document.getElementById("kpiActivities").textContent = String(snap.activities);
+        document.getElementById("doneSummary").textContent = "完成集备活动：" + snap.done + "　发起集备活动：" + snap.activities;
+        document.getElementById("donutDone").innerHTML = donutSvg(snap.rate, "完成率", "#5dcea6");
+        document.getElementById("donutXkw").innerHTML = donutSvg(snap.xkw, "学科网资源", "#5b8def");
+        document.getElementById("donutSchool").innerHTML = donutSvg(snap.school, "校本资源", "#b7a4e3");
+        document.getElementById("donutLocal").innerHTML = donutSvg(snap.local, "本地资源", "#f0a14a");
+        document.getElementById("contribLegend").innerHTML = CONTRIB_TYPES.map(function (t) {
+          return '<span><i style="background:' + t.color + '"></i>' + t.key + "</span>";
+        }).join("");
+        var members = collectiveMembers();
+        var names = members.map(function (r) { return r.name; });
+        var svg = document.getElementById("chartContrib");
+        var scroll = svg.parentElement;
+        var cardW = (scroll && scroll.clientWidth) || 960;
+        var height = 360;
+        var pad = { l: 44, r: 18, t: 18, b: 46 };
+        var maxVal = 15;
+        var series = CONTRIB_TYPES.length;
+        var gap = 4;
+        var barW = 18;
+        var minSlot = series * barW + (series - 1) * gap + 32;
+        var width = Math.max(cardW, pad.l + pad.r + minSlot * names.length);
+        var plotW = width - pad.l - pad.r;
+        var plotH = height - pad.t - pad.b;
+        var slot = plotW / names.length;
+        var groupW = series * barW + (series - 1) * gap;
+        var html = "";
+        for (var i = 0; i <= 5; i++) {
+          var val = maxVal * i / 5;
+          var y = pad.t + plotH - plotH * i / 5;
+          html += '<line x1="' + pad.l + '" y1="' + y + '" x2="' + (width - pad.r) + '" y2="' + y + '" stroke="#eef2f6"/>';
+          html += '<text x="' + (pad.l - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="12" fill="#8a96a3">' + val + "</text>";
+        }
+        names.forEach(function (name, idx) {
+          var data = CONTRIB[name] || {};
+          var start = pad.l + slot * idx + (slot - groupW) / 2;
+          CONTRIB_TYPES.forEach(function (type, tIdx) {
+            var value = data[type.key] || 0;
+            var h = plotH * value / maxVal;
+            if (value) html += '<rect x="' + (start + tIdx * (barW + gap)) + '" y="' + (pad.t + plotH - h) + '" width="' + barW + '" height="' + h + '" rx="2" fill="' + type.color + '"/>';
+          });
+          html += '<text x="' + (pad.l + slot * idx + slot / 2) + '" y="' + (height - 14) + '" text-anchor="middle" font-size="13" fill="#3d4a5c">' + name + "</text>";
+        });
+        svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+        svg.setAttribute("width", String(width));
+        svg.setAttribute("height", String(height));
+        svg.setAttribute("preserveAspectRatio", "xMinYMin meet");
+        svg.style.width = width + "px";
+        svg.style.height = height + "px";
+        svg.innerHTML = html;
+        document.getElementById("collectiveBody").innerHTML = members.map(function (row, idx) {
+          return "<tr><td>" + (idx + 1) + "</td><td class='left'>" + row.name + "</td><td>" + row.subject + "</td><td class='left'>" + row.grade + "</td><td>" + row.join + "</td><td>" + row.main + "</td><td>" + row.assist + "</td><td>" + row.word + "</td><td>" + row.note + "</td><td>" + row.video + "</td><td>" + row.res + "</td><td><a href='#' data-collective='" + row.name + "'>查看详情</a></td></tr>";
+        }).join("");
+      }
+
+      function openDetail(title, lines) {
+        document.getElementById("detailTitle").textContent = title;
+        document.getElementById("detailBody").innerHTML = lines.map(function (line) {
+          return "<p style='margin:0 0 8px'><span class='muted'>" + line[0] + "：</span>" + line[1] + "</p>";
+        }).join("");
+        document.getElementById("detailMask").hidden = false;
+      }
+
+      function deptCheckRows() {
+        var q = document.getElementById("deptSearch").value.trim();
+        var rows = decoratePersonal(PERSONAL_BASE, 0);
+        if (!q) return rows;
+        return rows.filter(function (row) { return row.name.indexOf(q) !== -1; });
+      }
+
+      function renderDeptCheck() {
+        var rows = deptCheckRows();
+        var body = document.getElementById("deptCheckBody");
+        if (!rows.length) {
+          body.innerHTML = '<tr><td colspan="9">没有匹配的教师</td></tr>';
+          return;
+        }
+        body.innerHTML = rows.map(function (row, idx) {
+          return "<tr><td>" + (idx + 1) + "</td><td class='left'>" + row.name + "</td><td>" + row.should + "</td><td>" + row.actual + "</td><td>" + row.completeText + "</td><td>" + row.trace + "</td><td>" + row.reviewText + "</td><td><a href='#' data-dept-check='" + row.name + "'>" + row.reflect + "</a></td><td><a href='#' data-dept-check='" + row.name + "'>查看详情</a></td></tr>";
+        }).join("");
+      }
+
+      function selectedResourceCount() {
+        return Object.keys(deptSelected).filter(function (key) { return deptSelected[key]; }).length;
+      }
+
+      function renderDeptResources() {
+        document.getElementById("deptBatchDownload").textContent = "批量下载（" + selectedResourceCount() + "）";
+        document.getElementById("deptResourceBody").innerHTML = DEPT_RESOURCES.map(function (row, idx) {
+          return "<tr><td><input type='checkbox' data-resource='" + idx + "'" + (deptSelected[idx] ? " checked" : "") + " aria-label='选择" + row.title + "' /></td><td class='left'>" + row.title + "</td><td>" + row.week + "</td><td>" + row.hours + "</td><td>" + row.stage + "</td><td>" + row.group + "</td><td>" + row.subject + "</td><td>" + row.grade + "</td><td>" + row.count + "</td><td><a href='#' data-dept-resource='" + idx + "'>查看详情</a></td></tr>";
+        }).join("");
+      }
+
+      function renderDeptStat() {
+        var pack = DEPT_STATS[deptStatTab];
+        var showSource = deptStatTab === "subject" || deptStatTab === "grade";
+        document.getElementById("deptStatSource").hidden = !showSource;
+        document.getElementById("deptStatHead").innerHTML = "<tr><th>序号</th><th>" + pack.label + "</th><th>主备备课/活动数</th><th>参与备课/人次</th><th>文档修改数</th><th>批注条数</th><th>视频讨论</th><th>操作</th></tr>";
+        document.getElementById("deptStatBody").innerHTML = pack.rows.map(function (row, idx) {
+          return "<tr><td>" + (idx + 1) + "</td><td class='left'>" + row.name + "</td><td>" + row.main + "</td><td>" + row.join + "</td><td>" + row.edit + "</td><td>" + row.note + "</td><td>" + row.video + "</td><td><a href='#' data-dept-stat='" + deptStatTab + ":" + idx + "'>查看详情</a></td></tr>";
+        }).join("");
+      }
+
+      function setDeptTab(tab) {
+        deptTab = tab;
+        document.querySelectorAll("[data-dept-tab]").forEach(function (btn) {
+          var on = btn.getAttribute("data-dept-tab") === tab;
+          btn.classList.toggle("is-on", on);
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        document.getElementById("deptCheck").hidden = tab !== "check";
+        document.getElementById("deptResource").hidden = tab !== "resource";
+        document.getElementById("deptStat").hidden = tab !== "stat";
+        if (tab === "check") renderDeptCheck();
+        if (tab === "resource") renderDeptResources();
+        if (tab === "stat") renderDeptStat();
+      }
+
+      function setStatTab(tab) {
+        deptStatTab = tab;
+        document.querySelectorAll("[data-stat-tab]").forEach(function (btn) {
+          var on = btn.getAttribute("data-stat-tab") === tab;
+          btn.classList.toggle("is-on", on);
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        renderDeptStat();
+      }
+
+      function setTab(tab) {
+        document.querySelectorAll("#viewLead .an-tab").forEach(function (btn) {
+          var on = btn.getAttribute("data-tab") === tab;
+          btn.classList.toggle("is-on", on);
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        document.getElementById("panelPersonal").hidden = tab !== "personal";
+        document.getElementById("panelCollective").hidden = tab !== "collective";
+        if (tab === "collective") renderCollective();
+        if (tab === "personal") renderPersonal();
+      }
+
+      function setGroupOptions(research) {
+        ["personalGroup", "collectiveGroup"].forEach(function (id) {
+          var select = document.getElementById(id);
+          select.innerHTML = (research ? '<option>全部备课组</option>' : "") + RESEARCH_GROUPS.map(function (name) {
+            return "<option>" + name + "</option>";
+          }).join("");
+          select.value = research ? "全部备课组" : "七年级语文备课组";
+        });
+      }
+
+      function applyView(view) {
+        currentView = view || "lead";
+        var dept = currentView === "dept";
+        document.getElementById("viewPending").hidden = true;
+        document.getElementById("viewDept").hidden = !dept;
+        document.getElementById("viewLead").hidden = dept;
+        if (dept) {
+          setDeptTab("check");
+          return;
+        }
+        setGroupOptions(currentView === "research");
+        setTab("personal");
+      }
+
+      window.__analysisSetView = applyView;
+      window.addEventListener("message", function (event) {
+        var data = event.data || {};
+        if (data.type === "beike-analysis-view") applyView(data.view);
+      });
+
+      document.querySelectorAll("#viewLead .an-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () { setTab(btn.getAttribute("data-tab")); });
+      });
+      document.querySelectorAll("[data-dept-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () { setDeptTab(btn.getAttribute("data-dept-tab")); });
+      });
+      document.querySelectorAll("[data-stat-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () { setStatTab(btn.getAttribute("data-stat-tab")); });
+      });
+      document.getElementById("deptSearch").addEventListener("input", renderDeptCheck);
+      document.getElementById("deptCheckExport").addEventListener("click", function () { toast("已导出个备检查明细（示意）"); });
+      document.getElementById("deptResourceExport").addEventListener("click", function () { toast("已导出个备情况（CSV）"); });
+      document.getElementById("deptStatExport").addEventListener("click", function () { toast("已导出统计表（CSV）"); });
+      document.getElementById("deptSelectAll").addEventListener("click", function () {
+        var allOn = selectedResourceCount() === DEPT_RESOURCES.length;
+        deptSelected = {};
+        if (!allOn) DEPT_RESOURCES.forEach(function (_, idx) { deptSelected[idx] = true; });
+        renderDeptResources();
+      });
+      document.getElementById("deptBatchDownload").addEventListener("click", function () {
+        var count = selectedResourceCount();
+        toast(count ? "已开始批量下载 " + count + " 项（示意）" : "请先选择要下载的备课");
+      });
+      document.getElementById("deptResourceBody").addEventListener("change", function (event) {
+        var box = event.target.closest("[data-resource]");
+        if (!box) return;
+        deptSelected[box.getAttribute("data-resource")] = box.checked;
+        document.getElementById("deptBatchDownload").textContent = "批量下载（" + selectedResourceCount() + "）";
+      });
+      document.getElementById("personalSearch").addEventListener("input", renderPersonal);
+      ["personalGroup", "personalTerm"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", function () {
+          syncScope(true);
+          renderPersonal();
+        });
+      });
+      ["collectiveGroup", "collectiveTerm"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", function () {
+          syncScope(false);
+          renderCollective();
+        });
+      });
+      document.getElementById("personalExport").addEventListener("click", function () { toast("已导出个备数据明细（示意）"); });
+      document.getElementById("collectiveExport").addEventListener("click", function () { toast("已导出集备数据明细（示意）"); });
+      document.getElementById("detailClose").addEventListener("click", function () { document.getElementById("detailMask").hidden = true; });
+      document.getElementById("detailMask").addEventListener("click", function (event) {
+        if (event.target.id === "detailMask") document.getElementById("detailMask").hidden = true;
+      });
+      document.body.addEventListener("click", function (event) {
+        var personal = event.target.closest("[data-personal]");
+        if (personal) {
+          event.preventDefault();
+          var row = personalRows().filter(function (item) { return item.name === personal.getAttribute("data-personal"); })[0];
+          openDetail(row.name + " · 个备详情", [["应备课课时数", row.should], ["实备课课时数", row.actual], ["个备完成率", row.completeText], ["留痕课时数", row.trace], ["个人复备率", row.reviewText], ["备课反思数", row.reflect]]);
+          return;
+        }
+        var collective = event.target.closest("[data-collective]");
+        if (collective) {
+          event.preventDefault();
+          var item = collectiveMembers().filter(function (row) { return row.name === collective.getAttribute("data-collective"); })[0];
+          openDetail(item.name + " · 集备详情", [["所属学科", item.subject], ["所属年级", item.grade], ["参与活动", item.join], ["主备主题", item.main], ["协备主题", item.assist], ["word文档修改处", item.word], ["批注数", item.note], ["视频讨论", item.video], ["贡献资源", item.res]]);
+          return;
+        }
+        var deptCheck = event.target.closest("[data-dept-check]");
+        if (deptCheck) {
+          event.preventDefault();
+          var checkRow = decoratePersonal(PERSONAL_BASE, 0).filter(function (row) { return row.name === deptCheck.getAttribute("data-dept-check"); })[0];
+          openDetail(checkRow.name + " · 个备详情", [["应备课课时数", checkRow.should], ["实备课课时数", checkRow.actual], ["个备完成率", checkRow.completeText], ["留痕课时数", checkRow.trace], ["个人复备率", checkRow.reviewText], ["备课反思数", checkRow.reflect]]);
+          return;
+        }
+        var deptResource = event.target.closest("[data-dept-resource]");
+        if (deptResource) {
+          event.preventDefault();
+          var resource = DEPT_RESOURCES[Number(deptResource.getAttribute("data-dept-resource"))];
+          openDetail(resource.title + " · 个备资源", [["教学周", resource.week], ["课时数", resource.hours], ["学段", resource.stage], ["备课组", resource.group], ["学科", resource.subject], ["年级", resource.grade], ["资源数量", resource.count]]);
+          return;
+        }
+        var deptStat = event.target.closest("[data-dept-stat]");
+        if (deptStat) {
+          event.preventDefault();
+          var parts = deptStat.getAttribute("data-dept-stat").split(":");
+          var statRow = DEPT_STATS[parts[0]].rows[Number(parts[1])];
+          openDetail(statRow.name + " · 集备统计", [[DEPT_STATS[parts[0]].label, statRow.name], ["主备备课/活动数", statRow.main], ["参与备课/人次", statRow.join], ["文档修改数", statRow.edit], ["批注条数", statRow.note], ["视频讨论", statRow.video]]);
+        }
+      });
+
+      applyView("lead");
+    })();
+  </script>
+</body>
+</html>
