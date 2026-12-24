@@ -754,7 +754,7 @@
     .ppd {
       position: fixed;
       inset: 0;
-      z-index: 80;
+      z-index: 230;
       display: flex;
       flex-direction: column;
       background: #fff;
@@ -1004,12 +1004,13 @@
 
     /* —— 备课方案：右侧半弹窗 / 引用教材 —— */
     .mask {
-      position: fixed; inset: 0; z-index: 40;
-      background: rgba(28, 40, 52, 0.36);
+      position: fixed; inset: 0; z-index: 200;
+      width: 100vw; height: 100vh;
+      background: rgba(28, 40, 52, 0.46);
     }
     .drawer {
-      position: fixed; top: 0; right: 0; bottom: 0; z-index: 50;
-      width: min(560px, 92vw);
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 210;
+      width: min(620px, 94vw);
       background: #fff;
       box-shadow: -8px 0 32px rgba(28,40,52,.14);
       display: flex; flex-direction: column;
@@ -1069,7 +1070,13 @@
     }
     .btn-ghost { border-color: transparent; background: transparent; color: var(--ref-blue); }
     .btn-ghost:hover { background: var(--ref-blue-soft); }
-    .step1-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+    .step1-actions {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;
+    }
+    .step1-actions-btns { display: flex; justify-content: flex-end; gap: 8px; }
+    .tree-hours-sum {
+      flex: 0 0 auto; margin-right: 4px; font-size: 12px; color: #98a2b3; white-space: nowrap;
+    }
     .scheme-toolbar-left {
       display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0;
     }
@@ -1171,8 +1178,9 @@
     .inline-add .link:hover { color: var(--ref-blue); }
 
     .modal-mask {
-      position: fixed; inset: 0; z-index: 60;
-      background: rgba(28,40,52,.36);
+      position: fixed; inset: 0; z-index: 230;
+      width: 100vw; height: 100vh;
+      background: rgba(28,40,52,.46);
       display: grid; place-items: center; padding: 20px;
     }
     .modal {
@@ -1352,9 +1360,10 @@
 
     /* —— 集备活动跟进：编辑弹窗 + 二级详情 —— */
     .ca-dlg-mask {
-      position: fixed; inset: 0; z-index: 70;
+      position: fixed; inset: 0; z-index: 230;
+      width: 100vw; height: 100vh;
       display: none; place-items: center; padding: 20px;
-      background: rgba(28, 40, 52, 0.42);
+      background: rgba(28, 40, 52, 0.46);
     }
     .ca-dlg-mask.is-open { display: grid; }
     .ca-dlg {
@@ -1418,7 +1427,8 @@
     .ca-assist-table th { background: var(--ref-table-h); color: #667085; font-weight: 600; font-size: 12px; }
 
     .ca-detail-mask {
-      position: fixed; inset: 0; z-index: 80;
+      position: fixed; inset: 0; z-index: 230;
+      width: 100vw; height: 100vh;
       display: none; flex-direction: column; background: #f3f6fa;
     }
     .ca-detail-mask.is-open { display: flex; }
@@ -1643,7 +1653,7 @@
       position: fixed;
       right: 20px;
       bottom: 20px;
-      z-index: 90;
+      z-index: 250;
       min-width: 200px;
       padding: 10px 12px;
       border-radius: 8px;
@@ -1969,16 +1979,14 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
       </button>
     </div>
-    <div class="steps" aria-label="步骤">
-      <div class="step is-on" data-step-label="1"><span class="step-num">1</span>设置内容</div>
-      <div class="step-line"></div>
-      <div class="step" data-step-label="2"><span class="step-num">2</span>确定课时数</div>
-    </div>
     <div class="drawer-b">
       <div id="schemeStep1">
         <div class="step1-actions">
-          <button type="button" class="btn btn-ghost" id="btnRefBook">引用教材</button>
-          <button type="button" class="btn btn-ghost" id="btnAddDir">新增目录</button>
+          <div class="scheme-total">共计 <strong id="draftTotalHours">0</strong> 课时</div>
+          <div class="step1-actions-btns">
+            <button type="button" class="btn btn-ghost" id="btnRefBook">引用教材</button>
+            <button type="button" class="btn btn-ghost" id="btnAddDir">新增目录</button>
+          </div>
         </div>
         <div class="tree-box" id="contentTreeBox">
           <div class="tree-empty" id="contentTreeEmpty">暂无目录，请引用教材或新增目录</div>
@@ -1990,18 +1998,10 @@
           <button type="button" class="link" id="inlineAddSave">保存</button>
         </div>
       </div>
-
-      <div id="schemeStep2" hidden>
-        <div class="tree-box">
-          <div class="tree-list" id="hoursTree"></div>
-        </div>
-      </div>
     </div>
     <div class="drawer-f">
       <button type="button" class="btn" id="schemeCancel">取消</button>
-      <button type="button" class="btn" id="schemePrev" hidden>上一步</button>
-      <button type="button" class="btn btn-primary" id="schemeNext">下一步</button>
-      <button type="button" class="btn btn-primary" id="schemeSync" hidden>同步给教师</button>
+      <button type="button" class="btn btn-primary" id="schemeSync" disabled>同步给教师</button>
     </div>
   </aside>
 
@@ -3433,14 +3433,10 @@
       var mask = document.getElementById("schemeMask");
       var drawer = document.getElementById("schemeDrawer");
       var drawerTitle = document.getElementById("schemeDrawerTitle");
-      var step1 = document.getElementById("schemeStep1");
-      var step2 = document.getElementById("schemeStep2");
-      var btnPrev = document.getElementById("schemePrev");
-      var btnNext = document.getElementById("schemeNext");
       var btnSync = document.getElementById("schemeSync");
       var contentTree = document.getElementById("contentTree");
       var contentTreeEmpty = document.getElementById("contentTreeEmpty");
-      var hoursTree = document.getElementById("hoursTree");
+      var draftTotalHours = document.getElementById("draftTotalHours");
       var inlineAddRow = document.getElementById("inlineAddRow");
       var inlineAddInput = document.getElementById("inlineAddInput");
       var addSchemeBtn = document.querySelector('[data-action="add-scheme"]');
@@ -3477,26 +3473,27 @@
         return c;
       }
 
-      function setStepUI(step) {
-        [].slice.call(document.querySelectorAll("[data-step-label]")).forEach(function (el) {
-          var s = Number(el.getAttribute("data-step-label"));
-          el.classList.toggle("is-on", s === step);
-          el.classList.toggle("is-done", s < step);
+      function draftHoursTotal() {
+        if (!draft) return 0;
+        var total = 0;
+        (draft.tree || []).forEach(function (n) { total += sumHours(n); });
+        return total;
+      }
+
+      function refreshDraftHours() {
+        if (draftTotalHours) draftTotalHours.textContent = String(draftHoursTotal());
+        if (btnSync) btnSync.disabled = !draft || countLeaves(draft.tree) === 0;
+        if (!contentTree) return;
+        [].slice.call(contentTree.querySelectorAll("[data-sum-id]")).forEach(function (el) {
+          var hit = draft && findNode(draft.tree, el.getAttribute("data-sum-id"));
+          if (hit) el.textContent = sumHours(hit.node) + " 课时";
         });
-        var stepsEl = document.querySelector(".steps");
-        if (stepsEl) stepsEl.classList.toggle("has-step2", step === 2);
-        step1.hidden = step !== 1;
-        step2.hidden = step !== 2;
-        btnPrev.hidden = step !== 2;
-        btnNext.hidden = step !== 1;
-        btnSync.hidden = step !== 2;
       }
 
       function openDrawer(mode, scheme) {
         draft = {
           id: scheme ? scheme.id : null,
           mode: mode, // create | edit
-          step: 1,
           name: scheme ? scheme.name : "",
           tree: scheme ? deepClone(scheme.tree) : [],
           stage: scheme ? scheme.stage : "",
@@ -3507,7 +3504,6 @@
         drawerTitle.textContent = mode === "edit" ? "编辑备课方案" : "新增备课方案";
         openMenuId = null;
         inlineAddRow.hidden = true;
-        setStepUI(1);
         renderContentTree();
         mask.hidden = false;
         drawer.classList.add("is-open");
@@ -3526,15 +3522,18 @@
       function renderContentTree() {
         var tree = draft ? draft.tree : [];
         contentTree.innerHTML = "";
+        if (draft) ensureHours(tree);
         if (!tree.length) {
           openMenuId = null;
           contentTree.hidden = true;
           contentTreeEmpty.hidden = false;
+          refreshDraftHours();
           return;
         }
         contentTreeEmpty.hidden = true;
         contentTree.hidden = false;
         contentTree.appendChild(buildContentNodes(tree, 0));
+        refreshDraftHours();
       }
 
       function buildContentNodes(nodes, depth) {
@@ -3577,6 +3576,33 @@
 
           row.appendChild(toggle);
           row.appendChild(name);
+          if (isLeaf(n)) {
+            var hours = document.createElement("label");
+            hours.className = "tree-hours";
+            hours.innerHTML = '课时 <input type="number" min="1" step="1" value="' + (n.hours == null ? 1 : n.hours) + '" />';
+            var input = hours.querySelector("input");
+            input.addEventListener("click", function (e) { e.stopPropagation(); });
+            input.addEventListener("input", function () {
+              var v = parseInt(input.value, 10);
+              if (!v || v < 1) return;
+              n.hours = v;
+              refreshDraftHours();
+            });
+            input.addEventListener("change", function () {
+              var v = parseInt(input.value, 10);
+              if (!v || v < 1) v = 1;
+              n.hours = v;
+              input.value = v;
+              refreshDraftHours();
+            });
+            row.appendChild(hours);
+          } else {
+            var sum = document.createElement("span");
+            sum.className = "tree-hours-sum";
+            sum.setAttribute("data-sum-id", n.id);
+            sum.textContent = sumHours(n) + " 课时";
+            row.appendChild(sum);
+          }
           row.appendChild(more);
           row.appendChild(drag);
 
@@ -3672,52 +3698,6 @@
         }
         hideInlineAdd();
         renderContentTree();
-      }
-
-      function renderHoursTree() {
-        ensureHours(draft.tree);
-        hoursTree.innerHTML = "";
-        hoursTree.appendChild(buildHoursNodes(draft.tree, 0));
-      }
-
-      function buildHoursNodes(nodes, depth) {
-        var frag = document.createDocumentFragment();
-        nodes.forEach(function (n) {
-          var row = document.createElement("div");
-          row.className = "tree-row";
-          row.style.paddingLeft = (10 + depth * 18) + "px";
-
-          var toggle = document.createElement("span");
-          toggle.className = "tree-toggle" + (isLeaf(n) ? " is-leaf" : "");
-          toggle.textContent = isLeaf(n) ? "" : (n.open === false ? "▸" : "▾");
-
-          var name = document.createElement("div");
-          name.className = "tree-name";
-          name.textContent = n.name;
-
-          row.appendChild(toggle);
-          row.appendChild(name);
-
-          if (isLeaf(n)) {
-            var hours = document.createElement("label");
-            hours.className = "tree-hours";
-            hours.innerHTML = '课时 <input type="number" min="1" step="1" value="' + (n.hours == null ? 1 : n.hours) + '" />';
-            var input = hours.querySelector("input");
-            input.addEventListener("change", function () {
-              var v = parseInt(input.value, 10);
-              if (!v || v < 1) v = 1;
-              n.hours = v;
-              input.value = v;
-            });
-            row.appendChild(hours);
-          }
-
-          frag.appendChild(row);
-          if (!isLeaf(n) && n.open !== false) {
-            frag.appendChild(buildHoursNodes(n.children, depth + 1));
-          }
-        });
-        return frag;
       }
 
       var listOpen = {}; // id -> bool, default open for parents
@@ -3822,20 +3802,8 @@
         updatePrimaryBtn();
       }
 
-      function goNext() {
-        if (!draft.tree.length) { toast("请先引用教材或新增目录"); return; }
-        draft.step = 2;
-        setStepUI(2);
-        renderHoursTree();
-      }
-
-      function goPrev() {
-        draft.step = 1;
-        setStepUI(1);
-        renderContentTree();
-      }
-
       function syncToTeachers() {
+        if (!draft || !countLeaves(draft.tree)) { toast("请先引用教材或新增目录"); return; }
         ensureHours(draft.tree);
         var autoName = (draft.bookName || "") || ((draft.stage || "小学") + (draft.subject || "语文") + "备课方案");
         var payload = {
@@ -4032,8 +4000,6 @@
       document.getElementById("schemeCancel").addEventListener("click", closeDrawer);
       mask.addEventListener("click", closeDrawer);
       document.getElementById("schemeDrawerClose").addEventListener("click", closeDrawer);
-      btnNext.addEventListener("click", goNext);
-      btnPrev.addEventListener("click", goPrev);
       btnSync.addEventListener("click", syncToTeachers);
       document.getElementById("btnRefBook").addEventListener("click", openBookModal);
       document.getElementById("btnAddDir").addEventListener("click", function () {
@@ -4124,7 +4090,7 @@
         // close context menu when clicking outside
         if (!e.target.closest(".tree-more") && !e.target.closest(".ctx-menu") && openMenuId) {
           openMenuId = null;
-          if (draft && draft.step === 1) renderContentTree();
+          if (draft) renderContentTree();
         }
       });
 
