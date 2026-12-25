@@ -406,6 +406,60 @@
       text-decoration: none;
     }
 
+    .quality-toolbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 12px;
+    }
+
+    .quality-toolbar .scope-bar { margin: 0; }
+
+    .quality-table th,
+    .quality-table td {
+      white-space: normal;
+      vertical-align: middle;
+      line-height: 1.45;
+    }
+
+    .quality-table th {
+      min-width: 118px;
+    }
+
+    .quality-table .col-index { min-width: 52px; width: 52px; }
+    .quality-table .col-name { min-width: 84px; }
+    .quality-table .col-group { min-width: 132px; }
+    .quality-table .col-grade { min-width: 72px; }
+    .quality-table .col-action { min-width: 84px; }
+
+    .quality-table .col-index,
+    .quality-table .col-name,
+    .quality-table .col-group,
+    .quality-table .col-grade,
+    .quality-table .col-score,
+    .quality-table .col-action {
+      white-space: nowrap;
+    }
+
+    .quality-table .col-overall {
+      background: #e7f3ff;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .quality-table thead .col-overall {
+      background: #d6ebff;
+      color: #1c4fbf;
+    }
+
+    .quality-table .col-text {
+      min-width: 220px;
+      max-width: 280px;
+      text-align: left;
+      color: #3d4a5c;
+    }
+
     .pending {
       padding: 64px 16px;
       text-align: center;
@@ -438,6 +492,7 @@
         <button type="button" class="an-tab is-on" role="tab" aria-selected="true" data-dept-tab="check">个备检查</button>
         <button type="button" class="an-tab" role="tab" aria-selected="false" data-dept-tab="resource">个备资源</button>
         <button type="button" class="an-tab" role="tab" aria-selected="false" data-dept-tab="stat">集备统计</button>
+        <button type="button" class="an-tab" role="tab" aria-selected="false" data-dept-tab="quality">AI质量分析</button>
       </div>
 
       <section id="deptCheck">
@@ -541,6 +596,109 @@
             </table>
           </div>
         </section>
+      </section>
+
+      <section id="deptQuality" hidden>
+        <div class="sub-tabs" role="tablist" aria-label="AI质量分析场景">
+          <button type="button" class="sub-tab is-on" role="tab" aria-selected="true" data-quality-tab="personal">个备质量分析</button>
+          <button type="button" class="sub-tab" role="tab" aria-selected="false" data-quality-tab="collective">集备质量分析</button>
+        </div>
+
+        <div id="qualityPersonal">
+          <div class="quality-toolbar">
+            <div class="scope-bar">
+              <label>学期
+                <select class="field" id="qualityPersonalTerm" aria-label="个备质量分析学期">
+                  <option>2026-2027学年上学期</option>
+                  <option>2025-2026学年下学期</option>
+                </select>
+              </label>
+              <label>年级
+                <select class="field" id="qualityPersonalGrade" aria-label="个备质量分析年级">
+                  <option value="">全部年级</option>
+                  <option>七年级</option>
+                  <option>八年级</option>
+                  <option>九年级</option>
+                  <option>四年级</option>
+                </select>
+              </label>
+              <label>备课组
+                <select class="field" id="qualityPersonalGroup" aria-label="个备质量分析备课组">
+                  <option value="">全部备课组</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" class="btn" id="qualityPersonalExport">导出</button>
+          </div>
+          <section class="card detail-card">
+            <div class="table-scroll">
+              <table class="table an-table quality-table">
+                <thead>
+                  <tr>
+                    <th class="col-index">序号</th>
+                    <th class="col-name">教师姓名</th>
+                    <th class="col-group">所在备课组</th>
+                    <th class="col-overall">整体评估</th>
+                    <th>教学目标与核心素养的关联</th>
+                    <th>学习内容选择与任务结构</th>
+                    <th>学习方式选择与学习方式</th>
+                    <th>学习资源、媒介与技术支持</th>
+                    <th>评价设计与评价标准、以评促学</th>
+                    <th>学生发展与思维进阶</th>
+                    <th>文化传承、审美创造与价值导向</th>
+                    <th>学情分析与尊重差异匹配</th>
+                    <th>课程实施与教—学—评结构一致性</th>
+                    <th class="col-action">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="qualityPersonalBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <div id="qualityCollective" hidden>
+          <div class="scope-bar">
+            <label>学期
+              <select class="field" id="qualityCollectiveTerm" aria-label="集备质量分析学期">
+                <option>2026-2027学年上学期</option>
+                <option>2025-2026学年下学期</option>
+              </select>
+            </label>
+            <label>年级
+              <select class="field" id="qualityCollectiveGrade" aria-label="集备质量分析年级">
+                <option value="">全部年级</option>
+                <option>七年级</option>
+                <option>八年级</option>
+                <option>九年级</option>
+                <option>四年级</option>
+              </select>
+            </label>
+            <label>备课组
+              <select class="field" id="qualityCollectiveGroup" aria-label="集备质量分析备课组">
+                <option value="">全部备课组</option>
+              </select>
+            </label>
+          </div>
+          <section class="card detail-card">
+            <div class="table-scroll">
+              <table class="table an-table quality-table">
+                <thead>
+                  <tr>
+                    <th class="col-index">序号</th>
+                    <th class="col-grade">年级</th>
+                    <th class="col-group">备课组名称</th>
+                    <th>全员参与情况</th>
+                    <th>通常讨论主题</th>
+                    <th>讨论是否深入</th>
+                    <th class="col-action">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="qualityCollectiveBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       </section>
     </div>
 
@@ -1049,9 +1207,46 @@
         }
       };
 
+      var QUALITY_DIMS = [
+        "教学目标与核心素养的关联",
+        "学习内容选择与任务结构",
+        "学习方式选择与学习方式",
+        "学习资源、媒介与技术支持",
+        "评价设计与评价标准、以评促学",
+        "学生发展与思维进阶",
+        "文化传承、审美创造与价值导向",
+        "学情分析与尊重差异匹配",
+        "课程实施与教—学—评结构一致性"
+      ];
+      var QUALITY_PERSONAL = [
+        { term: "2026-2027学年上学期", grade: "七年级", group: "初一语文备课组", name: "何杨", overall: "A", scores: ["A", "A", "A-", "A", "A-", "A-", "A", "A-", "A"] },
+        { term: "2026-2027学年上学期", grade: "七年级", group: "初一语文备课组", name: "张红", overall: "A-", scores: ["A-", "A", "A-", "B", "A-", "B", "A-", "A-", "A-"] },
+        { term: "2026-2027学年上学期", grade: "七年级", group: "初一语文备课组", name: "周宏宇", overall: "B", scores: ["B", "B", "B", "A-", "B", "C", "B", "B", "B"] },
+        { term: "2026-2027学年上学期", grade: "七年级", group: "初一数学备课组", name: "李建朗", overall: "A-", scores: ["A", "A-", "A-", "A-", "B", "A-", "B", "A-", "A-"] },
+        { term: "2026-2027学年上学期", grade: "八年级", group: "初二语文备课组", name: "赵倩", overall: "A+", scores: ["A+", "A", "A", "A", "A+", "A", "A", "A", "A"] },
+        { term: "2026-2027学年上学期", grade: "八年级", group: "初二语文备课组", name: "陈晨", overall: "A-", scores: ["A-", "A-", "B", "A-", "A-", "A-", "A", "B", "A-"] },
+        { term: "2026-2027学年上学期", grade: "九年级", group: "初三语文备课组", name: "钱进", overall: "B", scores: ["A-", "B", "B", "B", "B", "B", "A-", "C", "B"] },
+        { term: "2026-2027学年上学期", grade: "四年级", group: "小学语文备课组", name: "沈悦", overall: "A", scores: ["A", "A", "A-", "A", "A-", "A-", "A+", "A-", "A"] },
+        { term: "2025-2026学年下学期", grade: "七年级", group: "初一语文备课组", name: "何杨", overall: "A-", scores: ["A-", "A-", "A-", "A", "B", "A-", "A-", "A-", "A-"] },
+        { term: "2025-2026学年下学期", grade: "七年级", group: "初一语文备课组", name: "张红", overall: "B", scores: ["B", "A-", "B", "B", "B", "B", "A-", "B", "B"] },
+        { term: "2025-2026学年下学期", grade: "八年级", group: "初二语文备课组", name: "赵倩", overall: "A", scores: ["A", "A", "A-", "A", "A", "A-", "A", "A-", "A"] },
+        { term: "2025-2026学年下学期", grade: "四年级", group: "小学语文备课组", name: "沈悦", overall: "A-", scores: ["A-", "A", "A-", "A-", "A-", "B", "A", "A-", "A-"] }
+      ];
+      var QUALITY_COLLECTIVE = [
+        { term: "2026-2027学年上学期", grade: "七年级", group: "初一语文备课组", join: "本组6人。近4次研讨中有3次全员发言，另1次有1名教师未发言。", topic: "主要讨论单元学习目标、课文重难点，以及课堂提问如何落到学生活动上。", depth: "目标和重难点讨论较深入，能结合学生作业问题调整设计；活动环节的讨论相对简略。" },
+        { term: "2026-2027学年上学期", grade: "七年级", group: "初一数学备课组", join: "本组5人。4次研讨均有发言记录，其中2次为全员发言。", topic: "集中讨论有理数概念、易错点和分层练习的安排。", depth: "易错点讨论较深入，分层练习多停留在题量分配，对评价标准讨论较少。" },
+        { term: "2026-2027学年上学期", grade: "八年级", group: "初二语文备课组", join: "本组6人。3次研讨均为全员参与，发言比较均衡。", topic: "通常讨论说明文阅读方法、新闻单元任务，以及读写结合的作业。", depth: "阅读方法讨论深入，能形成较一致的教学路径；作业评价标准仍需继续细化。" },
+        { term: "2026-2027学年上学期", grade: "九年级", group: "初三语文备课组", join: "本组5人。近3次研讨中有1次仅3人发言，参与不够均衡。", topic: "主要讨论复习专题划分、作文讲评和阶段检测安排。", depth: "复习安排讨论较多，学情差异和讲评后的改进措施讨论不够深入。" },
+        { term: "2026-2027学年上学期", grade: "四年级", group: "小学语文备课组", join: "本组4人。4次研讨均全员参与，主备和协备都有发言。", topic: "通常讨论识字写字、朗读指导和单元整组教学安排。", depth: "朗读指导讨论较深入，识字活动与课后练习的衔接讨论相对充分。" },
+        { term: "2025-2026学年下学期", grade: "七年级", group: "初一语文备课组", join: "本组6人。上学期5次研讨中有4次全员发言。", topic: "主要讨论古诗文诵读、写作指导和期末复习重点。", depth: "写作指导讨论较深入，期末复习更多是进度对齐，问题分析偏少。" },
+        { term: "2025-2026学年下学期", grade: "八年级", group: "初二语文备课组", join: "本组6人。4次研讨中有3次全员参与。", topic: "集中讨论名著阅读任务和说明文单元检测。", depth: "名著阅读任务讨论较具体，检测后的学情反馈讨论不够充分。" },
+        { term: "2025-2026学年下学期", grade: "四年级", group: "小学语文备课组", join: "本组4人。各次研讨均全员参与。", topic: "通常讨论课文朗读、写话练习和家长反馈中的共性问题。", depth: "写话练习讨论较深入，能根据学生习作调整下一次指导重点。" }
+      ];
+
       var currentView = "lead";
       var deptTab = "check";
       var deptStatTab = "person";
+      var qualityTab = "personal";
       var deptSelected = {};
       var toastEl = document.getElementById("toast");
       var toastTimer = null;
@@ -1380,6 +1575,84 @@
         }).join("");
       }
 
+      function fillQualityGroupOptions(gradeId, groupId, rows) {
+        var grade = document.getElementById(gradeId).value;
+        var select = document.getElementById(groupId);
+        var current = select.value;
+        var groups = [];
+        rows.forEach(function (row) {
+          if (grade && row.grade !== grade) return;
+          if (groups.indexOf(row.group) === -1) groups.push(row.group);
+        });
+        select.innerHTML = '<option value="">全部备课组</option>' + groups.map(function (name) {
+          return "<option>" + name + "</option>";
+        }).join("");
+        select.value = groups.indexOf(current) === -1 ? "" : current;
+      }
+
+      function qualityPersonalRows() {
+        var term = document.getElementById("qualityPersonalTerm").value;
+        var grade = document.getElementById("qualityPersonalGrade").value;
+        var group = document.getElementById("qualityPersonalGroup").value;
+        return QUALITY_PERSONAL.filter(function (row) {
+          return row.term === term && (!grade || row.grade === grade) && (!group || row.group === group);
+        });
+      }
+
+      function qualityCollectiveRows() {
+        var term = document.getElementById("qualityCollectiveTerm").value;
+        var grade = document.getElementById("qualityCollectiveGrade").value;
+        var group = document.getElementById("qualityCollectiveGroup").value;
+        return QUALITY_COLLECTIVE.filter(function (row) {
+          return row.term === term && (!grade || row.grade === grade) && (!group || row.group === group);
+        });
+      }
+
+      function renderQualityPersonal() {
+        fillQualityGroupOptions("qualityPersonalGrade", "qualityPersonalGroup", QUALITY_PERSONAL.filter(function (row) {
+          return row.term === document.getElementById("qualityPersonalTerm").value;
+        }));
+        var rows = qualityPersonalRows();
+        var body = document.getElementById("qualityPersonalBody");
+        if (!rows.length) {
+          body.innerHTML = '<tr><td colspan="14">没有匹配的教师</td></tr>';
+          return;
+        }
+        body.innerHTML = rows.map(function (row, idx) {
+          return "<tr><td class='col-index'>" + (idx + 1) + "</td><td class='left col-name'>" + row.name + "</td><td class='left col-group'>" + row.group + "</td><td class='col-overall'>" + row.overall + "</td>" + row.scores.map(function (score) {
+            return "<td class='col-score'>" + score + "</td>";
+          }).join("") + "<td class='col-action'><a href='#' data-quality-personal='" + idx + "'>查看详情</a></td></tr>";
+        }).join("");
+      }
+
+      function renderQualityCollective() {
+        fillQualityGroupOptions("qualityCollectiveGrade", "qualityCollectiveGroup", QUALITY_COLLECTIVE.filter(function (row) {
+          return row.term === document.getElementById("qualityCollectiveTerm").value;
+        }));
+        var rows = qualityCollectiveRows();
+        var body = document.getElementById("qualityCollectiveBody");
+        if (!rows.length) {
+          body.innerHTML = '<tr><td colspan="7">没有匹配的备课组</td></tr>';
+          return;
+        }
+        body.innerHTML = rows.map(function (row, idx) {
+          return "<tr><td class='col-index'>" + (idx + 1) + "</td><td class='col-grade'>" + row.grade + "</td><td class='left col-group'>" + row.group + "</td><td class='col-text'>" + row.join + "</td><td class='col-text'>" + row.topic + "</td><td class='col-text'>" + row.depth + "</td><td class='col-action'><a href='#' data-quality-collective='" + idx + "'>查看详情</a></td></tr>";
+        }).join("");
+      }
+
+      function setQualityTab(tab) {
+        qualityTab = tab;
+        document.querySelectorAll("[data-quality-tab]").forEach(function (btn) {
+          var on = btn.getAttribute("data-quality-tab") === tab;
+          btn.classList.toggle("is-on", on);
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        document.getElementById("qualityPersonal").hidden = tab !== "personal";
+        document.getElementById("qualityCollective").hidden = tab !== "collective";
+        if (tab === "personal") renderQualityPersonal();
+        if (tab === "collective") renderQualityCollective();
+      }
+
       function setDeptTab(tab) {
         deptTab = tab;
         document.querySelectorAll("[data-dept-tab]").forEach(function (btn) {
@@ -1390,9 +1663,11 @@
         document.getElementById("deptCheck").hidden = tab !== "check";
         document.getElementById("deptResource").hidden = tab !== "resource";
         document.getElementById("deptStat").hidden = tab !== "stat";
+        document.getElementById("deptQuality").hidden = tab !== "quality";
         if (tab === "check") renderDeptCheck();
         if (tab === "resource") renderDeptResources();
         if (tab === "stat") renderDeptStat();
+        if (tab === "quality") setQualityTab(qualityTab || "personal");
       }
 
       function setStatTab(tab) {
@@ -1455,6 +1730,18 @@
       });
       document.querySelectorAll("[data-stat-tab]").forEach(function (btn) {
         btn.addEventListener("click", function () { setStatTab(btn.getAttribute("data-stat-tab")); });
+      });
+      document.querySelectorAll("[data-quality-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () { setQualityTab(btn.getAttribute("data-quality-tab")); });
+      });
+      ["qualityPersonalTerm", "qualityPersonalGrade", "qualityPersonalGroup"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", renderQualityPersonal);
+      });
+      ["qualityCollectiveTerm", "qualityCollectiveGrade", "qualityCollectiveGroup"].forEach(function (id) {
+        document.getElementById(id).addEventListener("change", renderQualityCollective);
+      });
+      document.getElementById("qualityPersonalExport").addEventListener("click", function () {
+        toast("已导出个备质量分析（示意）");
       });
       document.getElementById("deptSearch").addEventListener("input", renderDeptCheck);
       document.getElementById("deptCheckExport").addEventListener("click", function () { toast("已导出个备检查明细（示意）"); });
@@ -1530,6 +1817,24 @@
           var parts = deptStat.getAttribute("data-dept-stat").split(":");
           var statRow = DEPT_STATS[parts[0]].rows[Number(parts[1])];
           openDetail(statRow.name + " · 集备统计", [[DEPT_STATS[parts[0]].label, statRow.name], ["主备备课/活动数", statRow.main], ["参与备课/人次", statRow.join], ["文档修改数", statRow.edit], ["批注条数", statRow.note], ["视频讨论", statRow.video]]);
+          return;
+        }
+        var qualityPersonal = event.target.closest("[data-quality-personal]");
+        if (qualityPersonal) {
+          event.preventDefault();
+          var personalRow = qualityPersonalRows()[Number(qualityPersonal.getAttribute("data-quality-personal"))];
+          var personalLines = [["所在备课组", personalRow.group], ["整体评估", personalRow.overall]];
+          QUALITY_DIMS.forEach(function (dim, dimIdx) {
+            personalLines.push([dim, personalRow.scores[dimIdx]]);
+          });
+          openDetail(personalRow.name + " · 个备质量分析", personalLines);
+          return;
+        }
+        var qualityCollective = event.target.closest("[data-quality-collective]");
+        if (qualityCollective) {
+          event.preventDefault();
+          var collectiveRow = qualityCollectiveRows()[Number(qualityCollective.getAttribute("data-quality-collective"))];
+          openDetail(collectiveRow.group + " · 集备质量分析", [["年级", collectiveRow.grade], ["全员参与情况", collectiveRow.join], ["通常讨论主题", collectiveRow.topic], ["讨论是否深入", collectiveRow.depth]]);
         }
       });
 
