@@ -590,6 +590,8 @@
       overflow-y: auto;
       padding: 6px;
     }
+    #lessonTplMenu,
+    #unitTplMenu { min-width: 176px; }
 
     .hours-chip {
       display: inline-flex;
@@ -1409,6 +1411,15 @@
                   <div class="dd-menu" id="typeMenu" role="listbox" aria-label="课型"></div>
                 </div>
               </div>
+              <div class="dd" id="lessonTplDd">
+                <button type="button" class="dd-trigger" id="lessonTplTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="选择模板" style="min-width:176px">
+                  <span class="dd-text is-ph" id="lessonTplLabel">选择模板</span>
+                  <svg class="dd-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="dd-panel" id="lessonTplPanel" hidden>
+                  <div class="dd-menu" id="lessonTplMenu" role="listbox" aria-label="选择模板"></div>
+                </div>
+              </div>
               <div class="hours-chip is-text" id="lessonHoursChip" hidden aria-live="polite">计划<strong id="lessonHoursVal">0</strong>个课时</div>
               <label class="gen-check" id="lessonByPeriodWrap" hidden>
                 <input type="checkbox" id="lessonByPeriod" />
@@ -1437,6 +1448,15 @@
                 </button>
                 <div class="dd-panel" id="unitPanel" hidden>
                   <div class="dd-menu" id="unitMenu" role="listbox" aria-label="单元内容"></div>
+                </div>
+              </div>
+              <div class="dd" id="unitTplDd">
+                <button type="button" class="dd-trigger" id="unitTplTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="选择模板" style="min-width:176px">
+                  <span class="dd-text is-ph" id="unitTplLabel">选择模板</span>
+                  <svg class="dd-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="dd-panel" id="unitTplPanel" hidden>
+                  <div class="dd-menu" id="unitTplMenu" role="listbox" aria-label="选择模板"></div>
                 </div>
               </div>
               <div class="hours-chip" id="unitHoursChip" hidden aria-live="polite">计划<strong id="unitHoursVal">0</strong>个课时</div>
@@ -1620,7 +1640,11 @@
       };
 
       var LESSON_TYPES = ["新授课", "复习课", "讲评课", "练习课", "阅读课", "写作课", "实验课", "活动课"];
+      var LESSON_TEMPLATES = ["课时教案通用模板", "课时学案通用模板"];
+      var UNIT_TEMPLATES = ["单元教案模板", "课时教案通用模板", "课时学案通用模板"];
       var selectedType = "";
+      var selectedLessonTpl = "";
+      var selectedUnitTpl = "";
       var pathIds = ["u1", "u1-1"];
       var unitId = "";
       var toastEl = null;
@@ -1637,11 +1661,21 @@
       var typeLabel = document.getElementById("typeLabel");
       var typePanel = document.getElementById("typePanel");
       var typeMenu = document.getElementById("typeMenu");
+      var lessonTplDd = document.getElementById("lessonTplDd");
+      var lessonTplTrigger = document.getElementById("lessonTplTrigger");
+      var lessonTplLabel = document.getElementById("lessonTplLabel");
+      var lessonTplPanel = document.getElementById("lessonTplPanel");
+      var lessonTplMenu = document.getElementById("lessonTplMenu");
       var unitDd = document.getElementById("unitDd");
       var unitTrigger = document.getElementById("unitTrigger");
       var unitLabel = document.getElementById("unitLabel");
       var unitPanel = document.getElementById("unitPanel");
       var unitMenu = document.getElementById("unitMenu");
+      var unitTplDd = document.getElementById("unitTplDd");
+      var unitTplTrigger = document.getElementById("unitTplTrigger");
+      var unitTplLabel = document.getElementById("unitTplLabel");
+      var unitTplPanel = document.getElementById("unitTplPanel");
+      var unitTplMenu = document.getElementById("unitTplMenu");
       var unitHoursChip = document.getElementById("unitHoursChip");
       var unitHoursVal = document.getElementById("unitHoursVal");
       var unitByPeriodWrap = document.getElementById("unitByPeriodWrap");
@@ -1724,16 +1758,20 @@
       }
 
       function closeAllDd() {
-        [contentDd, typeDd, unitDd].forEach(function (el) {
+        [contentDd, typeDd, lessonTplDd, unitDd, unitTplDd].forEach(function (el) {
           if (!el) return;
           el.classList.remove("is-open");
         });
         contentPanel.hidden = true;
         typePanel.hidden = true;
+        lessonTplPanel.hidden = true;
         unitPanel.hidden = true;
+        unitTplPanel.hidden = true;
         contentTrigger.setAttribute("aria-expanded", "false");
         typeTrigger.setAttribute("aria-expanded", "false");
+        lessonTplTrigger.setAttribute("aria-expanded", "false");
         unitTrigger.setAttribute("aria-expanded", "false");
+        unitTplTrigger.setAttribute("aria-expanded", "false");
       }
 
       function setMode(next) {
@@ -1836,6 +1874,40 @@
         });
       }
 
+      function renderTplMenu(menu, items, selected, onPick) {
+        menu.innerHTML = "";
+        items.forEach(function (name) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "dd-item" + (name === selected ? " is-on" : "");
+          b.textContent = name;
+          b.addEventListener("click", function (e) {
+            e.stopPropagation();
+            onPick(name);
+            closeAllDd();
+          });
+          menu.appendChild(b);
+        });
+      }
+
+      function renderLessonTplMenu() {
+        renderTplMenu(lessonTplMenu, LESSON_TEMPLATES, selectedLessonTpl, function (name) {
+          selectedLessonTpl = name;
+          lessonTplLabel.textContent = name;
+          lessonTplLabel.classList.remove("is-ph");
+          renderLessonTplMenu();
+        });
+      }
+
+      function renderUnitTplMenu() {
+        renderTplMenu(unitTplMenu, UNIT_TEMPLATES, selectedUnitTpl, function (name) {
+          selectedUnitTpl = name;
+          unitTplLabel.textContent = name;
+          unitTplLabel.classList.remove("is-ph");
+          renderUnitTplMenu();
+        });
+      }
+
       function renderUnitMenu() {
         unitMenu.innerHTML = "";
         SCHEME.tree.forEach(function (n) {
@@ -1867,10 +1939,20 @@
           typeDd.classList.add("is-open");
           typePanel.hidden = false;
           typeTrigger.setAttribute("aria-expanded", "true");
+        } else if (which === "lessonTpl") {
+          lessonTplDd.classList.add("is-open");
+          lessonTplPanel.hidden = false;
+          lessonTplTrigger.setAttribute("aria-expanded", "true");
+          renderLessonTplMenu();
         } else if (which === "unit") {
           unitDd.classList.add("is-open");
           unitPanel.hidden = false;
           unitTrigger.setAttribute("aria-expanded", "true");
+        } else if (which === "unitTpl") {
+          unitTplDd.classList.add("is-open");
+          unitTplPanel.hidden = false;
+          unitTplTrigger.setAttribute("aria-expanded", "true");
+          renderUnitTplMenu();
         }
       }
 
@@ -1890,24 +1972,38 @@
         if (typeDd.classList.contains("is-open")) closeAllDd();
         else openDd("type");
       });
+      lessonTplTrigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (lessonTplDd.classList.contains("is-open")) closeAllDd();
+        else openDd("lessonTpl");
+      });
       unitTrigger.addEventListener("click", function (e) {
         e.stopPropagation();
         if (unitDd.classList.contains("is-open")) closeAllDd();
         else openDd("unit");
       });
+      unitTplTrigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (unitTplDd.classList.contains("is-open")) closeAllDd();
+        else openDd("unitTpl");
+      });
       contentPanel.addEventListener("click", function (e) { e.stopPropagation(); });
       typePanel.addEventListener("click", function (e) { e.stopPropagation(); });
+      lessonTplPanel.addEventListener("click", function (e) { e.stopPropagation(); });
       unitPanel.addEventListener("click", function (e) { e.stopPropagation(); });
+      unitTplPanel.addEventListener("click", function (e) { e.stopPropagation(); });
       document.addEventListener("click", function () { closeAllDd(); });
 
       document.getElementById("lessonSend").addEventListener("click", function () {
         var leaf = currentLeaf();
         if (!leaf) { toast("请先按备课方案选择到末级内容"); return; }
         if (!selectedType) { toast("请先设置课型"); return; }
+        if (!selectedLessonTpl) { toast("请先选择模板"); return; }
         openLessonAiPage();
       });
       document.getElementById("unitSend").addEventListener("click", function () {
         if (!unitId) { toast("请选择单元内容"); return; }
+        if (!selectedUnitTpl) { toast("请先选择模板"); return; }
         openUnitAiPage();
       });
 
@@ -1959,6 +2055,7 @@
         var parts = [
           "教学内容：" + pathLabels().join(" / "),
           "课型：" + selectedType,
+          "模板：" + selectedLessonTpl,
           "计划" + lessonHours + "个课时"
         ];
         if (document.getElementById("lessonByPeriod").checked) parts.push("按课时生成");
@@ -2426,6 +2523,7 @@
         var unit = findById(SCHEME.tree, unitId);
         var parts = [
           "教学内容：" + (unit ? unit.name : "单元"),
+          "模板：" + selectedUnitTpl,
           "计划" + unitHours + "个课时"
         ];
         if (document.getElementById("unitByPeriod").checked) parts.push("按课时生成");
@@ -3001,7 +3099,9 @@
 
       syncContentLabel();
       renderTypeMenu();
+      renderLessonTplMenu();
       renderUnitMenu();
+      renderUnitTplMenu();
       setMode("lesson");
     })();
     </script>
