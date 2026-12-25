@@ -413,6 +413,15 @@ a { color: var(--gz-blue); text-decoration: none; }
       position: relative;
     }
 
+    .gz-frame-wrap.is-cover {
+      position: fixed;
+      inset: 0;
+      z-index: 360;
+      background: #f5f8fb;
+    }
+
+    body.analysis-cover { overflow: hidden; }
+
     .gz-frame {
       width: 100%;
       height: 100%;

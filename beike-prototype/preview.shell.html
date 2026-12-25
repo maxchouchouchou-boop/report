@@ -356,6 +356,15 @@
       position: relative;
     }
 
+    .gz-frame-wrap.is-cover {
+      position: fixed;
+      inset: 0;
+      z-index: 360;
+      background: #f5f8fb;
+    }
+
+    body.analysis-cover { overflow: hidden; }
+
     .gz-frame {
       width: 100%;
       height: 100%;
@@ -1064,7 +1073,14 @@
         renderMain();
       }
 
+      function setAnalysisCover(on) {
+        var wrap = document.getElementById("frameWrap");
+        wrap.classList.toggle("is-cover", !!on);
+        document.body.classList.toggle("analysis-cover", !!on);
+      }
+
       function showView(view) {
+        setAnalysisCover(false);
         state.primary = "教学";
         state.secondaryId = "beike";
         state.view = MODULES[view] ? view : "home";
@@ -1249,6 +1265,8 @@
         if (data.type === "beike-veil-open") openPageVeil();
         if (data.type === "beike-veil-close") closePageVeil();
         if (data.type === "beike-veil-force-close") forceClosePageVeil();
+        if (data.type === "beike-analysis-cover-open") setAnalysisCover(true);
+        if (data.type === "beike-analysis-cover-close") setAnalysisCover(false);
         if (data.type === "beike-nav" && data.view) showView(data.view);
         if (data.type === "beike-mine-open-lesson") {
           pendingMineLesson = data;

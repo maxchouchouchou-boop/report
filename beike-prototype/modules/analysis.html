@@ -475,6 +475,19 @@
       background: #f5f8fb;
     }
 
+    .qa-side-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .qa-side-bar strong {
+      font-size: 14px;
+      font-weight: 650;
+    }
+
     .qa-mask[hidden],
     .qa-drawer-mask[hidden] { display: none; }
 
@@ -1411,15 +1424,12 @@
     </div>
   </div>
   <div class="qa-mask" id="qualityDetailMask" hidden>
-    <div class="qa-head">
-      <div>
-        <h2 id="qualityDetailTitle">质量分析详情</h2>
-        <p id="qualityDetailSub"></p>
-      </div>
-      <button type="button" class="btn btn-ghost" id="qualityDetailClose">关闭</button>
-    </div>
     <div class="qa-body">
       <aside class="qa-side">
+        <div class="qa-side-bar">
+          <strong id="qualityDetailSideTitle">教师</strong>
+          <button type="button" class="btn btn-ghost" id="qualityDetailClose">返回</button>
+        </div>
         <label id="qualityDetailGroupWrap">备课组
           <select class="field" id="qualityDetailGroup" aria-label="详情备课组筛选"></select>
         </label>
@@ -2225,8 +2235,7 @@
         var plans = teacherPlans(teacher);
         if (qualityDetail.plan >= plans.length) qualityDetail.plan = 0;
         var plan = plans[qualityDetail.plan];
-        document.getElementById("qualityDetailTitle").textContent = teacher.name + " · 个备质量分析";
-        document.getElementById("qualityDetailSub").textContent = teacher.group + " · 共 " + plans.length + " 份教案";
+        document.getElementById("qualityDetailSideTitle").textContent = "教师";
         document.getElementById("qualityDetailMain").innerHTML =
           '<div class="qa-tabs">' + plans.map(function (item, idx) {
             return '<button type="button" class="sub-tab' + (idx === qualityDetail.plan ? " is-on" : "") + '" data-detail-plan="' + idx + '">' + item.title + "</button>";
@@ -2257,8 +2266,7 @@
         var group = rows.filter(function (row) { return row.group === qualityDetail.key; })[0];
         var records = groupRecords(group);
         if (qualityDetail.record > records.length) qualityDetail.record = 0;
-        document.getElementById("qualityDetailTitle").textContent = group.group + " · 集备质量分析";
-        document.getElementById("qualityDetailSub").textContent = group.grade + " · " + records.length + " 条视频或语音记录";
+        document.getElementById("qualityDetailSideTitle").textContent = "备课组";
         var tabs = '<div class="qa-tabs"><button type="button" class="sub-tab' + (qualityDetail.record === 0 ? " is-on" : "") + '" data-detail-record="0">AI整体分析</button>' + records.map(function (item, idx) {
           return '<button type="button" class="sub-tab' + (qualityDetail.record === idx + 1 ? " is-on" : "") + '" data-detail-record="' + (idx + 1) + '">' + item.kind + " · " + item.title.replace(group.group, "") + "</button>";
         }).join("") + "</div>";
@@ -2282,9 +2290,27 @@
           }).join("") + "</section>";
       }
 
+      function setShellCover(on) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: on ? "beike-analysis-cover-open" : "beike-analysis-cover-close" }, "*");
+          }
+        } catch (err) {}
+      }
+
+      function syncShellCover() {
+        var detailOpen = !document.getElementById("qualityDetailMask").hidden;
+        var chatOpen = !document.getElementById("qualityChatMask").hidden;
+        setShellCover(detailOpen || chatOpen);
+      }
+
       function renderQualityDetail() {
         if (qualityDetail.kind === "personal") renderPersonalDetail();
         if (qualityDetail.kind === "collective") renderCollectiveDetail();
+        var main = document.getElementById("qualityDetailMain");
+        if (main) main.scrollTop = 0;
+        var current = document.querySelector("#qualityDetailList .qa-item.is-on");
+        if (current && current.scrollIntoView) current.scrollIntoView({ block: "nearest" });
       }
 
       function openQualityDetail(kind, key) {
@@ -2295,12 +2321,20 @@
         document.getElementById("qualityDetailGroup").value = kind === "personal"
           ? document.getElementById("qualityPersonalGroup").value
           : document.getElementById("qualityCollectiveGroup").value;
+        document.getElementById("qualityChatMask").hidden = true;
         document.getElementById("qualityDetailMask").hidden = false;
         renderQualityDetail();
+        syncShellCover();
       }
 
       function closeQualityDetail() {
         document.getElementById("qualityDetailMask").hidden = true;
+        syncShellCover();
+      }
+
+      function closeQualityChat() {
+        document.getElementById("qualityChatMask").hidden = true;
+        syncShellCover();
       }
 
       function chatScopeText(kind) {
@@ -2357,6 +2391,7 @@
           : "可以问当前列表中备课组的参与、主题和讨论深度。我会按当前筛选范围回答。");
         document.getElementById("qualityChatInput").value = "";
         document.getElementById("qualityChatMask").hidden = false;
+        syncShellCover();
         document.getElementById("qualityChatInput").focus();
       }
 
@@ -2500,11 +2535,9 @@
         }
         if (event.target.closest("#qualityMediaPlay")) toast("播放研讨记录（示意）");
       });
-      document.getElementById("qualityChatClose").addEventListener("click", function () {
-        document.getElementById("qualityChatMask").hidden = true;
-      });
+      document.getElementById("qualityChatClose").addEventListener("click", closeQualityChat);
       document.getElementById("qualityChatMask").addEventListener("click", function (event) {
-        if (event.target.id === "qualityChatMask") document.getElementById("qualityChatMask").hidden = true;
+        if (event.target.id === "qualityChatMask") closeQualityChat();
       });
       document.getElementById("qualityChatSend").addEventListener("click", function () { sendQualityChat(); });
       document.getElementById("qualityChatInput").addEventListener("keydown", function (event) {
@@ -2517,7 +2550,7 @@
       document.addEventListener("keydown", function (event) {
         if (event.key !== "Escape") return;
         if (!document.getElementById("qualityChatMask").hidden) {
-          document.getElementById("qualityChatMask").hidden = true;
+          closeQualityChat();
           return;
         }
         if (!document.getElementById("qualityDetailMask").hidden) closeQualityDetail();
