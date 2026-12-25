@@ -588,6 +588,8 @@
       overflow-y: auto;
       padding: 6px;
     }
+    #lessonTplMenu,
+    #unitTplMenu { min-width: 176px; }
 
     .hours-chip {
       display: inline-flex;
@@ -807,6 +809,39 @@
     }
     .ai-period-menu button:hover,
     .ai-period-menu button.is-on { background: #eef4ff; color: #2f6fed; }
+    .ai-period-menu.is-tree {
+      min-width: 196px;
+      max-height: min(360px, 56vh);
+      overflow: auto;
+      padding: 8px 6px;
+    }
+    .ai-period-head {
+      padding: 7px 10px 3px;
+      color: #1c2834;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+    .ai-period-menu button.ai-period-leaf {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 400;
+      padding-top: 6px;
+      padding-bottom: 6px;
+    }
+    .ai-period-radio {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 1.5px solid #c5d0dc;
+      flex: 0 0 auto;
+      box-sizing: border-box;
+    }
+    .ai-period-menu button.is-on .ai-period-radio {
+      border-color: #2f6fed;
+      box-shadow: inset 0 0 0 3px #2f6fed;
+    }
     .ai-chat {
       flex: 1;
       min-height: 0;
@@ -1084,6 +1119,39 @@
       font-size: 14px;
     }
     .ai-doc ul { margin: 0 0 8px; padding-left: 18px; }
+    .ai-doc h5 {
+      margin: 12px 0 6px;
+      font-size: 14px;
+      color: #1c2834;
+    }
+    .ai-doc table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 12px;
+      font-size: 13px;
+    }
+    .ai-doc th,
+    .ai-doc td {
+      border: 1px solid #dbe3ec;
+      padding: 8px;
+      vertical-align: top;
+      text-align: left;
+      color: #344054;
+      line-height: 1.6;
+    }
+    .ai-doc th { background: #f5f8fb; font-weight: 650; white-space: nowrap; }
+    .ai-doc td:first-child { white-space: nowrap; }
+    .ai-doc .board {
+      white-space: pre-wrap;
+      background: #f8fafc;
+      border: 1px solid #e6edf5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 0 0 8px;
+      color: #344054;
+      line-height: 1.7;
+      font-size: 14px;
+    }
 
     .toast {
       position: fixed;
@@ -1117,7 +1185,12 @@
       font-size: 12px;
     }
     .export-panel { width: min(460px, 100%); }
+    .export-panel.is-tree { width: min(520px, 100%); }
     .export-panel .panel-h { gap: 12px; }
+    .export-panel.is-tree .panel-b {
+      max-height: min(62vh, 520px);
+      overflow: auto;
+    }
     .export-all {
       margin-left: auto;
       height: 28px;
@@ -1146,6 +1219,13 @@
       font-size: 13px;
     }
     .export-item:hover { background: #f5f8fc; }
+    .export-tree-head {
+      padding: 8px 10px 2px;
+      color: #1c2834;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .export-tree-branch { margin: 0; }
     .mine-prep {
       position: fixed;
       inset: 0;
@@ -1409,6 +1489,15 @@
                   <div class="dd-menu" id="typeMenu" role="listbox" aria-label="课型"></div>
                 </div>
               </div>
+              <div class="dd" id="lessonTplDd">
+                <button type="button" class="dd-trigger" id="lessonTplTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="选择模板" style="min-width:176px">
+                  <span class="dd-text is-ph" id="lessonTplLabel">选择模板</span>
+                  <svg class="dd-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="dd-panel" id="lessonTplPanel" hidden>
+                  <div class="dd-menu" id="lessonTplMenu" role="listbox" aria-label="选择模板"></div>
+                </div>
+              </div>
               <div class="hours-chip is-text" id="lessonHoursChip" hidden aria-live="polite">计划<strong id="lessonHoursVal">0</strong>个课时</div>
               <label class="gen-check" id="lessonByPeriodWrap" hidden>
                 <input type="checkbox" id="lessonByPeriod" />
@@ -1437,6 +1526,15 @@
                 </button>
                 <div class="dd-panel" id="unitPanel" hidden>
                   <div class="dd-menu" id="unitMenu" role="listbox" aria-label="单元内容"></div>
+                </div>
+              </div>
+              <div class="dd" id="unitTplDd">
+                <button type="button" class="dd-trigger" id="unitTplTrigger" aria-haspopup="listbox" aria-expanded="false" aria-label="选择模板" style="min-width:176px">
+                  <span class="dd-text is-ph" id="unitTplLabel">选择模板</span>
+                  <svg class="dd-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <div class="dd-panel" id="unitTplPanel" hidden>
+                  <div class="dd-menu" id="unitTplMenu" role="listbox" aria-label="选择模板"></div>
                 </div>
               </div>
               <div class="hours-chip" id="unitHoursChip" hidden aria-live="polite">计划<strong id="unitHoursVal">0</strong>个课时</div>
@@ -1519,6 +1617,13 @@
     <div class="ai-full-body">
       <section class="ai-left" id="aiLeft" aria-label="对话区">
         <div class="ai-switch">
+          <div class="ai-switch-item" id="aiUnitItem" hidden>
+            <button type="button" class="ai-switch-btn" id="aiTabUnit" data-kind="unit">
+              <span class="ai-switch-dot" aria-hidden="true"></span>
+              单元教案
+            </button>
+          </div>
+          <div class="ai-switch-line" id="aiUnitLine" hidden aria-hidden="true"></div>
           <div class="ai-switch-item">
             <button type="button" class="ai-switch-btn is-on" id="aiTabLesson" data-kind="lesson">
               <span class="ai-switch-dot" aria-hidden="true"></span>
@@ -1617,7 +1722,11 @@
       };
 
       var LESSON_TYPES = ["新授课", "复习课", "讲评课", "练习课", "阅读课", "写作课", "实验课", "活动课"];
+      var LESSON_TEMPLATES = ["课时教案通用模板", "课时学案通用模板"];
+      var UNIT_TEMPLATES = ["单元教案模板", "课时教案通用模板", "课时学案通用模板"];
       var selectedType = "";
+      var selectedLessonTpl = "";
+      var selectedUnitTpl = "";
       var pathIds = ["u1", "u1-1"];
       var unitId = "";
       var toastEl = null;
@@ -1634,11 +1743,21 @@
       var typeLabel = document.getElementById("typeLabel");
       var typePanel = document.getElementById("typePanel");
       var typeMenu = document.getElementById("typeMenu");
+      var lessonTplDd = document.getElementById("lessonTplDd");
+      var lessonTplTrigger = document.getElementById("lessonTplTrigger");
+      var lessonTplLabel = document.getElementById("lessonTplLabel");
+      var lessonTplPanel = document.getElementById("lessonTplPanel");
+      var lessonTplMenu = document.getElementById("lessonTplMenu");
       var unitDd = document.getElementById("unitDd");
       var unitTrigger = document.getElementById("unitTrigger");
       var unitLabel = document.getElementById("unitLabel");
       var unitPanel = document.getElementById("unitPanel");
       var unitMenu = document.getElementById("unitMenu");
+      var unitTplDd = document.getElementById("unitTplDd");
+      var unitTplTrigger = document.getElementById("unitTplTrigger");
+      var unitTplLabel = document.getElementById("unitTplLabel");
+      var unitTplPanel = document.getElementById("unitTplPanel");
+      var unitTplMenu = document.getElementById("unitTplMenu");
       var unitHoursChip = document.getElementById("unitHoursChip");
       var unitHoursVal = document.getElementById("unitHoursVal");
       var unitByPeriodWrap = document.getElementById("unitByPeriodWrap");
@@ -1721,16 +1840,20 @@
       }
 
       function closeAllDd() {
-        [contentDd, typeDd, unitDd].forEach(function (el) {
+        [contentDd, typeDd, lessonTplDd, unitDd, unitTplDd].forEach(function (el) {
           if (!el) return;
           el.classList.remove("is-open");
         });
         contentPanel.hidden = true;
         typePanel.hidden = true;
+        lessonTplPanel.hidden = true;
         unitPanel.hidden = true;
+        unitTplPanel.hidden = true;
         contentTrigger.setAttribute("aria-expanded", "false");
         typeTrigger.setAttribute("aria-expanded", "false");
+        lessonTplTrigger.setAttribute("aria-expanded", "false");
         unitTrigger.setAttribute("aria-expanded", "false");
+        unitTplTrigger.setAttribute("aria-expanded", "false");
       }
 
       function setMode(next) {
@@ -1833,6 +1956,40 @@
         });
       }
 
+      function renderTplMenu(menu, items, selected, onPick) {
+        menu.innerHTML = "";
+        items.forEach(function (name) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "dd-item" + (name === selected ? " is-on" : "");
+          b.textContent = name;
+          b.addEventListener("click", function (e) {
+            e.stopPropagation();
+            onPick(name);
+            closeAllDd();
+          });
+          menu.appendChild(b);
+        });
+      }
+
+      function renderLessonTplMenu() {
+        renderTplMenu(lessonTplMenu, LESSON_TEMPLATES, selectedLessonTpl, function (name) {
+          selectedLessonTpl = name;
+          lessonTplLabel.textContent = name;
+          lessonTplLabel.classList.remove("is-ph");
+          renderLessonTplMenu();
+        });
+      }
+
+      function renderUnitTplMenu() {
+        renderTplMenu(unitTplMenu, UNIT_TEMPLATES, selectedUnitTpl, function (name) {
+          selectedUnitTpl = name;
+          unitTplLabel.textContent = name;
+          unitTplLabel.classList.remove("is-ph");
+          renderUnitTplMenu();
+        });
+      }
+
       function renderUnitMenu() {
         unitMenu.innerHTML = "";
         SCHEME.tree.forEach(function (n) {
@@ -1864,10 +2021,20 @@
           typeDd.classList.add("is-open");
           typePanel.hidden = false;
           typeTrigger.setAttribute("aria-expanded", "true");
+        } else if (which === "lessonTpl") {
+          lessonTplDd.classList.add("is-open");
+          lessonTplPanel.hidden = false;
+          lessonTplTrigger.setAttribute("aria-expanded", "true");
+          renderLessonTplMenu();
         } else if (which === "unit") {
           unitDd.classList.add("is-open");
           unitPanel.hidden = false;
           unitTrigger.setAttribute("aria-expanded", "true");
+        } else if (which === "unitTpl") {
+          unitTplDd.classList.add("is-open");
+          unitTplPanel.hidden = false;
+          unitTplTrigger.setAttribute("aria-expanded", "true");
+          renderUnitTplMenu();
         }
       }
 
@@ -1887,25 +2054,39 @@
         if (typeDd.classList.contains("is-open")) closeAllDd();
         else openDd("type");
       });
+      lessonTplTrigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (lessonTplDd.classList.contains("is-open")) closeAllDd();
+        else openDd("lessonTpl");
+      });
       unitTrigger.addEventListener("click", function (e) {
         e.stopPropagation();
         if (unitDd.classList.contains("is-open")) closeAllDd();
         else openDd("unit");
       });
+      unitTplTrigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (unitTplDd.classList.contains("is-open")) closeAllDd();
+        else openDd("unitTpl");
+      });
       contentPanel.addEventListener("click", function (e) { e.stopPropagation(); });
       typePanel.addEventListener("click", function (e) { e.stopPropagation(); });
+      lessonTplPanel.addEventListener("click", function (e) { e.stopPropagation(); });
       unitPanel.addEventListener("click", function (e) { e.stopPropagation(); });
+      unitTplPanel.addEventListener("click", function (e) { e.stopPropagation(); });
       document.addEventListener("click", function () { closeAllDd(); });
 
       document.getElementById("lessonSend").addEventListener("click", function () {
         var leaf = currentLeaf();
         if (!leaf) { toast("请先按备课方案选择到末级内容"); return; }
         if (!selectedType) { toast("请先设置课型"); return; }
+        if (!selectedLessonTpl) { toast("请先选择模板"); return; }
         openLessonAiPage();
       });
       document.getElementById("unitSend").addEventListener("click", function () {
         if (!unitId) { toast("请选择单元内容"); return; }
-        toast("单元教学设计二级页稍后提供");
+        if (!selectedUnitTpl) { toast("请先选择模板"); return; }
+        openUnitAiPage();
       });
 
       /* —— 课时教学设计：AI 备课全屏二级页 —— */
@@ -1956,6 +2137,7 @@
         var parts = [
           "教学内容：" + pathLabels().join(" / "),
           "课型：" + selectedType,
+          "模板：" + selectedLessonTpl,
           "计划" + lessonHours + "个课时"
         ];
         if (document.getElementById("lessonByPeriod").checked) parts.push("按课时生成");
@@ -1968,21 +2150,147 @@
         return aiSession.kind + "-" + aiSession.period;
       }
 
+      function docKindLabel(kind) {
+        if (kind === "unit") return "单元教案";
+        if (kind === "xuean") return "学案";
+        return "课时教案";
+      }
+
+      function lessonTopicName(leaf) {
+        return String(leaf || "").replace(/^\d+\s*/, "") || "本课";
+      }
+
+      function isChunLesson(leaf) {
+        return lessonTopicName(leaf) === "春";
+      }
+
+      function renderLessonPlanDoc(periodText) {
+        var leaf = aiSession.leafName || "本课";
+        var topic = lessonTopicName(leaf);
+        var unitName = aiSession.mode === "unit" ? (aiSession.unitName || "第一单元") : (pathLabels()[0] || "第一单元");
+        var typeName = aiSession.type || "新授课";
+        var html = "<h3>《" + topic + "》课时教学设计</h3>";
+        html += "<h4>一、基本信息</h4>";
+        html += "<p>课题：" + leaf + "</p>";
+        html += "<p>所属单元：" + unitName + "</p>";
+        html += "<p>学科：语文</p>";
+        html += "<p>年级：七年级</p>";
+        html += "<p>教材版本：统编版</p>";
+        html += "<p>课型：" + typeName + "</p>";
+        html += "<p>课时：" + periodText + "</p>";
+        if (!isChunLesson(leaf)) {
+          html += "<h4>二、教材分析</h4>";
+          html += "<p>《" + topic + "》是" + unitName + "中的一篇课文。本课依据义务教育语文课程标准第四学段阅读要求，结合统编版七年级教材，明确本课在单元中的位置、核心内容和基本教学要求，并说明与前后课文的联系。分析服务于后续学习目标，不展开成教学过程。</p>";
+          html += "<h4>三、学情分析</h4>";
+          html += "<p>七年级学生已具备初步朗读和概括能力，能够借助注释理解课文大意。面对写景散文时，部分学生容易停留在“写了什么”，对关键词句的表达作用说明不够充分。本课需要提供圈画、批注和有依据表达的支架。具体班级数据待教师确认。</p>";
+          html += "<h4>四、学习目标</h4>";
+          html += "<h5>学生将理解</h5><p>理解《" + topic + "》的主要内容，体会作者的情感态度。</p>";
+          html += "<h5>学生将知道</h5><p>知道本课关键语句、写法特点，以及这些语句在文中的作用。</p>";
+          html += "<h5>学生将能够</h5><p>能够正确朗读课文，圈画关键语句，并用自己的话作出有依据的简要表达。</p>";
+          html += "<h4>五、学习重点与难点</h4>";
+          html += "<h5>学习重点</h5><p>抓住课文中的关键语句，把握主要内容，体会作者情感。</p>";
+          html += "<h5>学习难点</h5><p>把阅读感受转化为有依据的表达，说清语句好在哪里、为什么这样写。</p>";
+          html += "<h4>六、学习评价设计</h4>";
+          html += "<p>评价贯穿朗读、品读和表达三个位置。朗读时看字音、停顿和语气是否到位；品读时看能否圈画出关键语句并说出依据；表达时看能否用完整的话说明自己的发现。达成标准是：能指出关键语句，能说出它写出了什么、表现了怎样的情感。</p>";
+          html += "<h4>七、学习活动设计</h4>";
+          html += "<p>活动一：自由读课文，标出不理解的词句。活动二：围绕主问题朗读并圈画关键语句。活动三：小组交流，用“语句 + 内容 + 情感”的句式说明发现。活动四：对照学习目标回顾本课收获，并完成当堂表达。活动顺序对应学习目标，并为学习难点提供句式支架。</p>";
+          html += "<h4>八、教学过程</h4>";
+          html += "<table><thead><tr><th>环节</th><th>教师活动</th><th>学生活动</th><th>设计意图</th></tr></thead><tbody>";
+          html += "<tr><td>导入</td><td>由生活中的相关经验引入课题，明确本课学习任务。</td><td>联系已有经验，说出对课题的初步印象。</td><td>激发阅读期待，进入本课学习。</td></tr>";
+          html += "<tr><td>初读</td><td>指导朗读，提示注意字音、停顿和语气。</td><td>朗读课文，标出疑问，概括主要内容。</td><td>落实整体感知，为后续品读做准备。</td></tr>";
+          html += "<tr><td>品读</td><td>提出主问题，组织圈画、批注和小组交流。</td><td>圈画关键语句，说明语句内容与情感。</td><td>突出学习重点，突破有依据表达的难点。</td></tr>";
+          html += "<tr><td>小结</td><td>对照学习目标回顾本课收获，布置作业。</td><td>用自己的话总结本课发现，记录作业要求。</td><td>检查目标达成，并把学习延伸到课后。</td></tr>";
+          html += "</tbody></table>";
+          html += "<h4>九、板书设计</h4>";
+          html += "<h5>板书内容</h5>";
+          html += "<p class=\"board\">《" + topic + "》\n关键语句 → 内容 → 情感\n有依据地表达</p>";
+          html += "<h4>十、作业设计</h4>";
+          html += "<h5>必做</h5><p>作业内容：朗读课文，整理本课圈画的关键语句，并任选一句写出它的内容和情感。</p><p>预估用时：15分钟</p>";
+          html += "<h5>选做 / 拓展</h5><p>作业内容：仿照课文写法，写一段自己观察到的景物，至少用上一处关键词句的表达方法。</p><p>预估用时：20分钟</p>";
+          html += "<h4>十一、课后反思</h4>";
+          html += "<h5>反思要点</h5><p>课后可围绕三点回顾：学习目标是否达成；有依据表达这一难点是否突破；品读和交流环节是否需要调整。此处只给提示，待教师根据实际上课情况填写。</p>";
+          return html;
+        }
+        html += "<h4>二、教材分析</h4>";
+        html += "<p>《春》是朱自清的写景抒情散文，编排在统编版七年级上册第一单元。本单元以四季景物为主要内容，引导学生感受自然之美，学习朗读和品味语言。《春》是本单元第一篇课文，承担“整体感知景物、体会作者情感、学习生动写法”的起始作用，为后面《济南的冬天》《雨的四季》等课文的品读打下基础。</p>";
+        html += "<p>依据义务教育语文课程标准第四学段要求，学生应能阅读欣赏文学作品，品味富有表现力的语言，并在阅读中发展联想和想象。课文依次写盼春、绘春、赞春：先写人们盼望春天，再分别描绘春草、春花、春风、春雨和春天里的人物活动，最后用三个比喻赞美春天。基本教学要求是：读准字音，把握文章思路；抓住关键语句体会景物特点；理解比喻、拟人等写法的表达作用；感受作者对春天的赞美与热爱。</p>";
+        html += "<h4>三、学情分析</h4>";
+        html += "<p>七年级学生已经学过一些写景文章，多数学生能够朗读课文、找出描写春天的段落，也积累了少量比喻、拟人的感性认识。进入本课前，学生通常能说出“春天来了、花开了”，但对“为什么这样写”说明不够，容易把品读停留在摘抄好词好句。</p>";
+        html += "<p>结合七年级常规学情，本课的主要困难有三点：一是对“偷偷地”“嫩嫩的”“软绵绵的”等词语的情味不够敏感；二是不易把五幅春景图和作者情感联系起来；三是口头表达时缺少“语句—内容—写法—情感”的支架。教学中需要安排范读、圈画、句式提示和同伴交流。具体班级的学业评价、考试和报告单数据待教师确认。</p>";
+        html += "<h4>四、学习目标</h4>";
+        html += "<h5>学生将理解</h5>";
+        html += "<p>理解《春》先盼春、再绘春、后赞春的思路，体会作者对春天的喜爱和赞美。</p>";
+        html += "<h5>学生将知道</h5>";
+        html += "<p>知道课文中春草图、春花图、春风图、春雨图、迎春图的主要内容，以及“偷偷地”“闹”“抚摩”等词语在写景中的作用。</p>";
+        html += "<h5>学生将能够</h5>";
+        html += "<p>能够有感情地朗读课文；圈画并批注关键语句；用“这句话写出了……，表现了……”说明自己的阅读发现。</p>";
+        html += "<h4>五、学习重点与难点</h4>";
+        html += "<h5>学习重点</h5>";
+        html += "<p>朗读并品味描写春天的关键语句，把握五幅春景图的特点，感受作者对春天的赞美。</p>";
+        html += "<h5>学习难点</h5>";
+        html += "<p>结合具体语句说明写法的表达作用，把“觉得美”转化为有依据的表达，避免只说“写得很生动”。</p>";
+        html += "<h4>六、学习评价设计</h4>";
+        html += "<p>本课评价放在三个位置。初读之后，通过指名朗读和齐读，观察字音、停顿和语气是否正确。品读过程中，检查学生能否圈画出关键语句，并指出它写出了怎样的景物特点。课末表达时，要求学生任选一幅春景图，用完整的话说出语句、内容、写法和情感。</p>";
+        html += "<p>达成程度分为三档：能找出语句并说出景物特点，为基本达成；能进一步说明词语或修辞的作用，为较好达成；能联系上下文说出作者情感，为充分达成。评价结果用于判断学习重点是否落实、学习难点是否突破。</p>";
+        html += "<h4>七、学习活动设计</h4>";
+        html += "<p>活动一，听读激趣。学生听教师范读或朗读音频，圈出自己最有画面感的一句，并说说眼前出现了什么景物。</p>";
+        html += "<p>活动二，整体感知。学生默读课文，按盼春、绘春、赞春梳理层次，标出五幅春景图的起止，完成“课文写了哪几幅图”的口头汇报。</p>";
+        html += "<p>活动三，品读春景。学生分组认领一幅图，圈画关键语句，批注景物特点和写法，再推选代表用支架句式交流。教师重点追问“哪个词最能表现这个特点”。</p>";
+        html += "<p>活动四，迁移表达。学生对照板书，任选一处景物说一段话，要求有语句依据。最后回顾学习目标，确认自己已经做到哪一条、还需要补哪一条。</p>";
+        html += "<h4>八、教学过程</h4>";
+        html += "<table><thead><tr><th>环节</th><th>教师活动</th><th>学生活动</th><th>设计意图</th></tr></thead><tbody>";
+        html += "<tr><td>导入激趣</td><td>出示春天景物图片，提问“你眼中的春天是什么样的”，板书课题，说明本课要读出春天的特点和作者的情感。</td><td>结合生活经验说出对春天的印象，明确本课任务。</td><td>由生活经验进入课文，激发阅读期待。</td></tr>";
+        html += "<tr><td>初读感知</td><td>范读课文，正音“朗润、酝酿、黄晕、水涨起来”等词语，提示按盼春、绘春、赞春梳理层次。</td><td>听读并轻声跟读，标出疑问，说出课文写了盼春、绘春、赞春三部分。</td><td>落实正确朗读和整体感知，为品读做准备。</td></tr>";
+        html += "<tr><td>品读春景</td><td>组织分组品读五幅图，提供句式“这句话写出了……，表现了……”，巡视并追问关键词的表达作用。</td><td>圈画、批注本组负责的春景图，代表发言，其他同学补充依据。</td><td>突出品味语言这一重点，并用句式支架突破有依据表达的难点。</td></tr>";
+        html += "<tr><td>赏读赞春</td><td>引导学生朗读结尾三段，比较“娃娃”“姑娘”“青年”三个比喻分别写出春天怎样的特点。</td><td>齐读结尾，讨论三个比喻的不同侧重，归纳作者对春天的赞美。</td><td>把景物描写与作者情感连起来，落实学习目标中的理解与体会。</td></tr>";
+        html += "<tr><td>小结作业</td><td>对照学习目标回顾本课收获，布置必做和选做作业，说明完成要求。</td><td>用自己的话总结本课发现，记录作业内容和预估用时。</td><td>检查目标达成，并把朗读、品读延伸到课后。</td></tr>";
+        html += "</tbody></table>";
+        html += "<h4>九、板书设计</h4>";
+        html += "<h5>板书内容</h5>";
+        html += "<p class=\"board\">《春》  朱自清\n盼春 —— 绘春 —— 赞春\n春草图  偷偷地  嫩嫩的  软绵绵的\n春花图  闹\n春风图  抚摩\n春雨图  细密\n迎春图  一年之计在于春\n娃娃  姑娘  青年\n抓住语句，说出依据</p>";
+        html += "<h4>十、作业设计</h4>";
+        html += "<h5>必做</h5>";
+        html += "<p>作业内容：有感情地朗读《春》，从五幅春景图中任选一幅，摘录一句关键语句，写明它写出了什么特点、哪个词语最传神。</p>";
+        html += "<p>预估用时：15分钟</p>";
+        html += "<h5>选做 / 拓展</h5>";
+        html += "<p>作业内容：观察校园或回家路上的一处春景，仿照课文写法写一段 80 字左右的文字，至少用上一处比喻或拟人，并标出你最满意的一个词。</p>";
+        html += "<p>预估用时：20分钟</p>";
+        html += "<h4>十一、课后反思</h4>";
+        html += "<h5>反思要点</h5>";
+        html += "<p>课后可围绕三点回顾：学生是否把握了盼春、绘春、赞春的思路；品味关键词和说明写法作用这一难点是否突破；分组品读的时间和句式支架是否需要调整。此处只给提示，待教师根据实际上课情况填写。</p>";
+        return html;
+      }
+
       function renderDoc() {
-        var leaf = aiSession.leafName;
+        var isUnitDoc = aiSession.kind === "unit";
+        var leaf = isUnitDoc ? (aiSession.unitName || "单元") : aiSession.leafName;
         var periodText = aiSession.byPeriod ? periodLabel(aiSession.period) : ("共" + aiSession.hours + "课时");
         var isXuean = aiSession.kind === "xuean";
-        var title = "《" + leaf.replace(/^\d+\s*/, "") + "》" + (isXuean ? "学案" : "课时教学设计");
+        var title = isUnitDoc
+          ? (leaf + " 单元教学设计")
+          : ("《" + leaf.replace(/^\d+\s*/, "") + "》" + (isXuean ? "学案" : "课时教学设计"));
         var focus = aiSession.byPeriod
           ? (aiSession.period === 1 ? "整体感知与问题提出" : "品读重点语句与迁移表达")
           : "本课核心目标达成";
         var html = "<h3>" + title + "</h3>";
         html += "<h4>基本信息</h4>";
-        html += "<p>课题：" + leaf + "</p>";
-        html += "<p>所属单元：" + (pathLabels()[0] || "") + "</p>";
-        html += "<p>学科：语文　　年级：七年级</p>";
-        html += "<p>课型：" + aiSession.type + "　　" + periodText + "</p>";
-        if (isXuean) {
+        if (isUnitDoc) {
+          html += "<p>单元：" + leaf + "</p>";
+          html += "<p>学科：语文　　年级：七年级</p>";
+          html += "<p>计划课时：" + (aiSession.unitHours || aiSession.hours) + "课时</p>";
+          html += "<h4>单元目标</h4>";
+          html += "<ul><li>把握本单元课文的主要内容与情感。</li><li>积累本单元重点词句，并用于表达。</li><li>围绕单元主题完成一次综合学习任务。</li></ul>";
+          html += "<h4>单元主线</h4>";
+          html += "<p>以「" + leaf + "」的单元主题串起各课，先整体感知，再分课品读，最后迁移表达。</p>";
+          html += "<h4>课时安排</h4>";
+          html += "<ul><li>各课按备课方案安排课时，单元末安排回顾与表达。</li><li>重点课落实朗读、圈画和有依据的表达。</li></ul>";
+          html += "<h4>单元评价</h4>";
+          html += "<p>结合课堂表现、学习单和单元作业，检查单元目标是否达成。</p>";
+        } else if (isXuean) {
+          html += "<p>课题：" + leaf + "</p>";
+          html += "<p>所属单元：" + (aiSession.mode === "unit" ? (aiSession.unitName || "") : (pathLabels()[0] || "")) + "</p>";
+          html += "<p>学科：语文　　年级：七年级</p>";
+          html += "<p>" + (aiSession.type ? ("课型：" + aiSession.type + "　　") : "") + periodText + "</p>";
           html += "<h4>学习任务</h4>";
           html += "<ul><li>任务一：默读课文，圈画关键语句。</li><li>任务二：围绕「" + focus + "」完成学习单。</li><li>任务三：用自己的话写下本课收获。</li></ul>";
           html += "<h4>学习支架</h4>";
@@ -1990,14 +2298,7 @@
           html += "<h4>当堂检测</h4>";
           html += "<p>用三句话说明本课最重要的发现，并指出依据。</p>";
         } else {
-          html += "<h4>学习目标</h4>";
-          html += "<ul><li>理解：" + focus + "。</li><li>知道：本课关键内容与表达特点。</li><li>能够：完成朗读、圈画与简要表达。</li></ul>";
-          html += "<h4>教学重点与难点</h4>";
-          html += "<p>重点：抓住核心语句体会作者用意。难点：把感受转化为有依据的表达。</p>";
-          html += "<h4>教学过程</h4>";
-          html += "<ul><li>导入：由生活经验进入课题。</li><li>探究：围绕主问题展开朗读与讨论。</li><li>应用：完成表达或迁移练习。</li><li>小结：对照目标回顾本课收获。</li></ul>";
-          html += "<h4>作业设计</h4>";
-          html += "<p>必做：整理本课笔记。选做：完成一段与课文相关的短表达。</p>";
+          html = renderLessonPlanDoc(periodText);
         }
         if (aiSession.revised) {
           html += "<h4>本轮修订说明</h4>";
@@ -2098,7 +2399,7 @@
             thinking.stop();
             aiSession.revised = true;
             renderDoc();
-            typeAiReply("已根据多轮对话更新右侧" + (aiSession.kind === "xuean" ? "学案" : "课时教案") + "。你可继续提出修改，或下载 / 导出上传。", function () {
+            typeAiReply("已根据多轮对话更新右侧" + docKindLabel(aiSession.kind) + "。你可继续提出修改，或下载 / 导出上传。", function () {
               btn.hidden = false;
               aiBusy = false;
             });
@@ -2113,14 +2414,14 @@
         if (isFirst) showDocGenerating();
         var thinking = showThinking(
           isFirst
-            ? ["正在理解首页已选内容…", "正在对照课型与课时安排…", "正在生成课时教案与学案…"]
+            ? ["正在理解首页已选内容…", "正在对照课型与课时安排…", aiSession.mode === "unit" ? "正在生成单元教案、课时教案与学案…" : "正在生成课时教案与学案…"]
             : ["正在理解你的修改建议…", "正在分析对目标与活动的影响…", "正在整理回复要点…"]
         );
         setTimeout(function () {
           thinking.stop();
           if (isFirst) {
             renderDoc();
-            typeAiReply("已完成首次生成。右侧已展示" + (aiSession.kind === "xuean" ? "学案" : "课时教案") + "初稿，你可以继续提出修改建议。", function () {
+            typeAiReply("已完成首次生成。右侧已展示" + docKindLabel(aiSession.kind) + "初稿，你可以继续提出修改建议。", function () {
               aiBusy = false;
             });
           } else {
@@ -2132,10 +2433,99 @@
         }, isFirst ? 1800 : 1500);
       }
 
+      function unitSchemeChildren() {
+        var unit = aiSession && aiSession.unitId ? findById(SCHEME.tree, aiSession.unitId) : null;
+        return unit && unit.children ? unit.children : [];
+      }
+
+      function firstUnitLeaf(nodes) {
+        var hit = null;
+        (nodes || []).some(function walk(node) {
+          if (isLeaf(node)) { hit = node; return true; }
+          return (node.children || []).some(walk);
+        });
+        return hit;
+      }
+
+      function selectUnitPeriod(kind, node, period) {
+        aiSession.kind = kind;
+        aiSession.leafId = node.id;
+        aiSession.leafName = node.name;
+        aiSession.period = period;
+        aiSession.hours = sumHours(node);
+        closePeriodMenus();
+        renderPeriodMenus();
+        setAiKind(kind);
+      }
+
+      function appendUnitPeriodTree(container, kind, asExport) {
+        function addPeriods(parent, node, depth) {
+          var hours = sumHours(node);
+          for (var i = 1; i <= hours; i++) {
+            (function (n) {
+              if (asExport) {
+                var label = document.createElement("label");
+                label.className = "export-item";
+                label.style.paddingLeft = (10 + depth * 14) + "px";
+                var chk = document.createElement("input");
+                chk.type = "checkbox";
+                chk.className = "export-chk";
+                chk.setAttribute("data-kind", kind);
+                chk.setAttribute("data-period", String(n));
+                chk.setAttribute("data-leaf-id", node.id);
+                chk.setAttribute("data-leaf-name", node.name);
+                label.appendChild(chk);
+                label.appendChild(document.createTextNode(periodLabel(n)));
+                parent.appendChild(label);
+                return;
+              }
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "ai-period-leaf" + (
+                aiSession.kind === kind && aiSession.leafId === node.id && aiSession.period === n ? " is-on" : ""
+              );
+              b.style.paddingLeft = (10 + depth * 14) + "px";
+              var radio = document.createElement("span");
+              radio.className = "ai-period-radio";
+              radio.setAttribute("aria-hidden", "true");
+              b.appendChild(radio);
+              b.appendChild(document.createTextNode(periodLabel(n)));
+              b.addEventListener("click", function (e) {
+                e.stopPropagation();
+                selectUnitPeriod(kind, node, n);
+              });
+              parent.appendChild(b);
+            })(i);
+          }
+        }
+        function walk(node, depth, parent) {
+          var head = document.createElement("div");
+          head.className = asExport ? "export-tree-head" : "ai-period-head";
+          head.style.paddingLeft = (10 + depth * 14) + "px";
+          head.textContent = node.name;
+          parent.appendChild(head);
+          if (isLeaf(node)) {
+            addPeriods(parent, node, depth + 1);
+            return;
+          }
+          var branch = document.createElement("div");
+          if (asExport) branch.className = "export-tree-branch";
+          (node.children || []).forEach(function (child) { walk(child, depth + 1, asExport ? branch : parent); });
+          if (asExport) parent.appendChild(branch);
+        }
+        unitSchemeChildren().forEach(function (node) { walk(node, 0, container); });
+      }
+
       function renderPeriodMenus() {
+        var unitTree = aiSession && aiSession.mode === "unit" && aiSession.byPeriod;
         [aiLessonMenu, aiXueanMenu].forEach(function (menu) {
           menu.innerHTML = "";
-          if (!aiSession.byPeriod) return;
+          menu.classList.toggle("is-tree", !!unitTree);
+          if (!aiSession || !aiSession.byPeriod) return;
+          if (unitTree) {
+            appendUnitPeriodTree(menu, menu === aiLessonMenu ? "lesson" : "xuean", false);
+            return;
+          }
           for (var i = 1; i <= aiSession.hours; i++) {
             (function (n) {
               var b = document.createElement("button");
@@ -2158,9 +2548,19 @@
 
       function setAiKind(kind) {
         aiSession.kind = kind;
+        document.getElementById("aiTabUnit").classList.toggle("is-on", kind === "unit");
         document.getElementById("aiTabLesson").classList.toggle("is-on", kind === "lesson");
         document.getElementById("aiTabXuean").classList.toggle("is-on", kind === "xuean");
+        renderPeriodMenus();
         renderDoc();
+      }
+
+      function syncAiSwitchChrome() {
+        var unitMode = !!(aiSession && aiSession.mode === "unit");
+        document.getElementById("aiUnitItem").hidden = !unitMode;
+        document.getElementById("aiUnitLine").hidden = !unitMode;
+        document.getElementById("aiLessonCaret").hidden = !(aiSession && aiSession.byPeriod);
+        document.getElementById("aiXueanCaret").hidden = !(aiSession && aiSession.byPeriod);
       }
 
       function closePeriodMenus() {
@@ -2171,6 +2571,7 @@
       function openLessonAiPage() {
         var leaf = currentLeaf();
         aiSession = {
+          mode: "lesson",
           kind: "lesson",
           period: 1,
           byPeriod: document.getElementById("lessonByPeriod").checked,
@@ -2186,8 +2587,7 @@
         aiPromptMenu.hidden = true;
         closePeriodMenus();
         document.getElementById("aiFullTitle").textContent = "AI备课 · " + pathLabels().join(" / ");
-        document.getElementById("aiLessonCaret").hidden = !aiSession.byPeriod;
-        document.getElementById("aiXueanCaret").hidden = !aiSession.byPeriod;
+        syncAiSwitchChrome();
         setAiKind("lesson");
         renderPeriodMenus();
         aiFull.classList.add("is-open");
@@ -2200,6 +2600,170 @@
         simulateAiReply(first, true);
       }
 
+      function buildUnitFirstPrompt() {
+        var extra = (document.getElementById("unitPrompt").value || "").trim();
+        var unit = findById(SCHEME.tree, unitId);
+        var parts = [
+          "教学内容：" + (unit ? unit.name : "单元"),
+          "模板：" + selectedUnitTpl,
+          "计划" + unitHours + "个课时"
+        ];
+        if (document.getElementById("unitByPeriod").checked) parts.push("按课时生成");
+        if (extra) parts.push("补充要求：" + extra);
+        else parts.push("若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。");
+        return parts.join("\n");
+      }
+
+      function openUnitAiPage() {
+        var unit = findById(SCHEME.tree, unitId);
+        var leaf = firstUnitLeaf(unit && unit.children);
+        aiSession = {
+          mode: "unit",
+          kind: "unit",
+          period: 1,
+          byPeriod: document.getElementById("unitByPeriod").checked,
+          hours: leaf ? sumHours(leaf) : 1,
+          unitHours: unitHours || 1,
+          unitId: unitId,
+          unitName: unit ? unit.name : "单元",
+          leafId: leaf ? leaf.id : "",
+          leafName: leaf ? leaf.name : (unit ? unit.name : "单元"),
+          type: "",
+          revised: false
+        };
+        aiFollowupSent = false;
+        aiBusy = false;
+        aiChat.innerHTML = "";
+        aiInput.value = "";
+        aiPromptMenu.hidden = true;
+        closePeriodMenus();
+        document.getElementById("aiFullTitle").textContent = "AI备课 · " + aiSession.unitName;
+        syncAiSwitchChrome();
+        setAiKind("unit");
+        renderPeriodMenus();
+        aiFull.classList.add("is-open");
+        aiFull.classList.remove("is-doc-only");
+        document.getElementById("aiDocRestore").hidden = true;
+        document.getElementById("aiDocExpand").hidden = false;
+        aiFull.setAttribute("aria-hidden", "false");
+        var first = buildUnitFirstPrompt();
+        appendChat("user", first);
+        simulateAiReply(first, true);
+      }
+
+      function historyHours(item) {
+        var n = parseInt(item && item.meta, 10);
+        return n > 0 ? n : 1;
+      }
+
+      function findUnitNodeByTitle(title) {
+        var exact = null;
+        var prefix = null;
+        SCHEME.tree.forEach(function (node) {
+          if (node.name === title) exact = node;
+          else if (!prefix && title.indexOf(node.name) === 0) prefix = node;
+        });
+        return exact || prefix;
+      }
+
+      function findLessonPathByTitle(title) {
+        var hit = null;
+        function walk(nodes, path) {
+          for (var i = 0; i < (nodes || []).length; i++) {
+            var node = nodes[i];
+            var next = path.concat([node.id]);
+            if (isLeaf(node) && node.name === title) {
+              hit = next;
+              return true;
+            }
+            if (walk(node.children, next)) return true;
+          }
+          return false;
+        }
+        walk(SCHEME.tree, []);
+        return hit;
+      }
+
+      function showAiPage() {
+        aiFollowupSent = false;
+        aiBusy = false;
+        aiChat.innerHTML = "";
+        aiInput.value = "";
+        aiPromptMenu.hidden = true;
+        closePeriodMenus();
+        aiFull.classList.add("is-open");
+        aiFull.classList.remove("is-doc-only");
+        document.getElementById("aiDocRestore").hidden = true;
+        document.getElementById("aiDocExpand").hidden = false;
+        aiFull.setAttribute("aria-hidden", "false");
+      }
+
+      function openHistoryAi(item) {
+        var hours = historyHours(item);
+        if (item.kind === "unit") {
+          var unit = findUnitNodeByTitle(item.title);
+          var leaf = firstUnitLeaf(unit && unit.children);
+          setMode("unit");
+          if (unit) {
+            unitId = unit.id;
+            unitLabel.textContent = unit.name;
+            unitLabel.classList.remove("is-ph");
+            syncUnitHours();
+            renderUnitMenu();
+          }
+          aiSession = {
+            mode: "unit",
+            kind: "unit",
+            period: 1,
+            byPeriod: false,
+            hours: leaf ? sumHours(leaf) : hours,
+            unitHours: hours,
+            unitId: unit ? unit.id : "",
+            unitName: item.title,
+            leafId: leaf ? leaf.id : "",
+            leafName: leaf ? leaf.name : item.title,
+            type: "",
+            revised: false
+          };
+          showAiPage();
+          document.getElementById("aiFullTitle").textContent = "AI备课 · " + item.title;
+          syncAiSwitchChrome();
+          setAiKind("unit");
+          renderPeriodMenus();
+        } else {
+          var path = findLessonPathByTitle(item.title);
+          setMode("lesson");
+          if (path) {
+            pathIds = path;
+            syncContentLabel();
+          }
+          if (!selectedType) {
+            selectedType = "新授课";
+            typeLabel.textContent = selectedType;
+            typeLabel.classList.remove("is-ph");
+            renderTypeMenu();
+          }
+          aiSession = {
+            mode: "lesson",
+            kind: "lesson",
+            period: 1,
+            byPeriod: false,
+            hours: hours,
+            leafName: item.title,
+            type: selectedType,
+            revised: false
+          };
+          showAiPage();
+          document.getElementById("aiFullTitle").textContent = "AI备课 · " + (path ? pathLabels().join(" / ") : item.title);
+          syncAiSwitchChrome();
+          setAiKind("lesson");
+          renderPeriodMenus();
+        }
+        appendChat("user", "打开历史记录：" + (item.kind === "unit" ? "单元" : "课时") + " · " + item.title + " · " + item.meta);
+        renderDoc();
+        appendChat("ai", "已打开该历史备课。你可以继续提出修改建议，或下载 / 导出上传。");
+      }
+
       function closeLessonAiPage() {
         aiFull.classList.remove("is-open");
         aiFull.setAttribute("aria-hidden", "true");
@@ -2208,6 +2772,12 @@
       }
 
       document.getElementById("aiFullClose").addEventListener("click", closeLessonAiPage);
+      document.getElementById("aiTabUnit").addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (!aiSession) return;
+        closePeriodMenus();
+        setAiKind("unit");
+      });
       document.getElementById("aiTabLesson").addEventListener("click", function (e) {
         e.stopPropagation();
         setAiKind("lesson");
@@ -2272,18 +2842,44 @@
       var uploadedDocs = [];
 
       function contentName() {
+        if (aiSession && aiSession.mode === "unit") return aiSession.unitName || "单元";
         return (aiSession && aiSession.leafName) || (currentLeaf() && currentLeaf().name) || "教学内容";
       }
 
-      function wordFileName(kind, period) {
+      function wordFileName(kind, period, leafName) {
+        if (kind === "unit") return "单元教案-" + contentName() + ".docx";
         var prefix = kind === "xuean" ? "学案" : "教案";
-        var name = prefix + "-" + contentName();
+        var name = prefix + "-" + (leafName || contentName());
         if (aiSession && aiSession.byPeriod && period) name += "-第" + period + "课时";
         return name + ".docx";
       }
 
+      function collectUnitPeriodItems(kind, nodes, items) {
+        (nodes || []).forEach(function (node) {
+          if (isLeaf(node)) {
+            var hours = sumHours(node);
+            for (var n = 1; n <= hours; n++) {
+              items.push({ kind: kind, period: n, leafId: node.id, leafName: node.name });
+            }
+            return;
+          }
+          collectUnitPeriodItems(kind, node.children, items);
+        });
+      }
+
       function defaultExportItems() {
         var items = [];
+        if (aiSession && aiSession.mode === "unit") {
+          items.push({ kind: "unit", period: 0 });
+          if (aiSession.byPeriod) {
+            collectUnitPeriodItems("lesson", unitSchemeChildren(), items);
+            collectUnitPeriodItems("xuean", unitSchemeChildren(), items);
+          } else {
+            items.push({ kind: "lesson", period: 0, leafName: aiSession.unitName });
+            items.push({ kind: "xuean", period: 0, leafName: aiSession.unitName });
+          }
+          return items;
+        }
         if (aiSession && aiSession.byPeriod) {
           var n;
           for (n = 1; n <= aiSession.hours; n++) items.push({ kind: "lesson", period: n });
@@ -2297,7 +2893,7 @@
 
       function downloadWordFiles(items) {
         items.forEach(function (item) {
-          var filename = wordFileName(item.kind, item.period);
+          var filename = wordFileName(item.kind, item.period, item.leafName);
           var title = filename.replace(/\.docx$/, "");
           var blob = new Blob(["\ufeff" + title], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
           var a = document.createElement("a");
@@ -2312,6 +2908,27 @@
 
       function renderExportChoices() {
         exportBody.innerHTML = "";
+        var unitMode = aiSession && aiSession.mode === "unit";
+        document.querySelector("#exportMask .export-panel").classList.toggle("is-tree", !!unitMode);
+        if (unitMode) {
+          var unitWrap = document.createElement("div");
+          unitWrap.className = "export-group";
+          var unitTitle = document.createElement("div");
+          unitTitle.className = "export-group-title";
+          unitTitle.textContent = "单元教案";
+          unitWrap.appendChild(unitTitle);
+          var unitLabel = document.createElement("label");
+          unitLabel.className = "export-item";
+          var unitChk = document.createElement("input");
+          unitChk.type = "checkbox";
+          unitChk.className = "export-chk";
+          unitChk.setAttribute("data-kind", "unit");
+          unitChk.setAttribute("data-period", "0");
+          unitLabel.appendChild(unitChk);
+          unitLabel.appendChild(document.createTextNode("单元教案-" + (aiSession.unitName || "单元")));
+          unitWrap.appendChild(unitLabel);
+          exportBody.appendChild(unitWrap);
+        }
         [
           { kind: "lesson", title: "课时教案" },
           { kind: "xuean", title: "学案" }
@@ -2322,17 +2939,21 @@
           title.className = "export-group-title";
           title.textContent = group.title;
           wrap.appendChild(title);
-          for (var n = 1; n <= aiSession.hours; n++) {
-            var label = document.createElement("label");
-            label.className = "export-item";
-            var chk = document.createElement("input");
-            chk.type = "checkbox";
-            chk.className = "export-chk";
-            chk.setAttribute("data-kind", group.kind);
-            chk.setAttribute("data-period", String(n));
-            label.appendChild(chk);
-            label.appendChild(document.createTextNode(group.title + "-" + periodLabel(n)));
-            wrap.appendChild(label);
+          if (unitMode) {
+            appendUnitPeriodTree(wrap, group.kind, true);
+          } else {
+            for (var n = 1; n <= aiSession.hours; n++) {
+              var label = document.createElement("label");
+              label.className = "export-item";
+              var chk = document.createElement("input");
+              chk.type = "checkbox";
+              chk.className = "export-chk";
+              chk.setAttribute("data-kind", group.kind);
+              chk.setAttribute("data-period", String(n));
+              label.appendChild(chk);
+              label.appendChild(document.createTextNode(group.title + "-" + periodLabel(n)));
+              wrap.appendChild(label);
+            }
           }
           exportBody.appendChild(wrap);
         });
@@ -2341,7 +2962,12 @@
 
       function selectedExportItems() {
         return Array.prototype.map.call(exportBody.querySelectorAll(".export-chk:checked"), function (chk) {
-          return { kind: chk.getAttribute("data-kind"), period: Number(chk.getAttribute("data-period")) };
+          return {
+            kind: chk.getAttribute("data-kind"),
+            period: Number(chk.getAttribute("data-period")),
+            leafId: chk.getAttribute("data-leaf-id") || "",
+            leafName: chk.getAttribute("data-leaf-name") || ""
+          };
         });
       }
 
@@ -2385,6 +3011,10 @@
 
       function goMinePrep(files) {
         var leaf = currentLeaf();
+        if (aiSession && aiSession.mode === "unit") {
+          var picked = (files || []).filter(function (file) { return file.leafId; })[0];
+          leaf = picked ? findById(SCHEME.tree, picked.leafId) : (aiSession.leafId ? findById(SCHEME.tree, aiSession.leafId) : null);
+        }
         var payload = {
           type: "beike-mine-open-lesson",
           leafId: leaf && leaf.id,
@@ -2400,12 +3030,25 @@
             return;
           }
         } catch (err) {}
-        showUploadedPrep(files);
+        try {
+          sessionStorage.setItem("beike-mine-open-lesson", JSON.stringify(payload));
+        } catch (err2) {}
+        var mineUrl = /\/modules\/[^/]+$/.test(location.pathname) ? "mine.html" : "modules/mine.html";
+        if (location.hostname === "htmlpreview.github.io") {
+          mineUrl = "https://htmlpreview.github.io/?https://github.com/maxchouchouchou-boop/report/blob/cursor/beike-history-sidebar-195d/beike-prototype/mine-standalone.html";
+        }
+        location.href = mineUrl;
       }
 
       function finishUpload(items) {
         var files = items.map(function (item) {
-          return { name: wordFileName(item.kind, item.period), kind: item.kind, period: item.period };
+          return {
+            name: wordFileName(item.kind, item.period, item.leafName),
+            kind: item.kind === "xuean" ? "学案" : item.kind === "unit" ? "单元教案" : "教案",
+            period: item.period,
+            leafId: item.leafId || "",
+            leafName: item.leafName || ""
+          };
         });
         uploadedDocs = files;
         toast("已导出所选内容并上传", {
@@ -2527,6 +3170,7 @@
             histList.querySelectorAll(".hist-item").forEach(function (el) {
               el.classList.toggle("is-on", el.dataset.id === histActiveId);
             });
+            openHistoryAi(item);
           });
           histList.appendChild(btn);
         });
@@ -2544,7 +3188,9 @@
 
       syncContentLabel();
       renderTypeMenu();
+      renderLessonTplMenu();
       renderUnitMenu();
+      renderUnitTplMenu();
       setMode("lesson");
     })();
   </script>
