@@ -466,6 +466,50 @@
       gap: 8px;
     }
 
+    .quality-list-card {
+      position: relative;
+    }
+
+    .quality-list-card .table-scroll {
+      padding-bottom: 64px;
+    }
+
+    .qa-float-ai {
+      position: absolute;
+      right: 18px;
+      bottom: 16px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #4c8dff 0%, #1f6feb 100%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      box-shadow: 0 10px 22px rgba(31, 111, 235, 0.28), 0 2px 6px rgba(28, 40, 52, 0.08);
+    }
+
+    .qa-float-ai:hover {
+      background: linear-gradient(180deg, #3d82fb 0%, #185dcc 100%);
+      box-shadow: 0 12px 26px rgba(31, 111, 235, 0.34), 0 2px 6px rgba(28, 40, 52, 0.1);
+    }
+
+    .qa-float-ai:focus-visible {
+      outline: 2px solid #b7d0f8;
+      outline-offset: 2px;
+    }
+
+    .qa-float-ai svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
     .qa-mask {
       position: fixed;
       inset: 0;
@@ -1031,11 +1075,10 @@
               </label>
             </div>
             <div class="quality-actions">
-              <button type="button" class="btn" id="qualityPersonalAi">AI分析</button>
               <button type="button" class="btn" id="qualityPersonalExport">导出</button>
             </div>
           </div>
-          <section class="card detail-card">
+          <section class="card detail-card quality-list-card">
             <div class="table-scroll">
               <table class="table an-table quality-table">
                 <thead>
@@ -1059,6 +1102,13 @@
                 <tbody id="qualityPersonalBody"></tbody>
               </table>
             </div>
+            <button type="button" class="qa-float-ai" id="qualityPersonalAi">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3.2 13.4 8l4.8 1.4L13.4 10.8 12 15.6 10.6 10.8 5.8 9.4 10.6 8 12 3.2Z" fill="currentColor"/>
+                <path d="M18.2 14.2 18.9 16.4 21.1 17.1 18.9 17.8 18.2 20 17.5 17.8 15.3 17.1 17.5 16.4 18.2 14.2Z" fill="currentColor"/>
+              </svg>
+              AI分析
+            </button>
           </section>
         </div>
 
@@ -1086,9 +1136,11 @@
                 </select>
               </label>
             </div>
-            <button type="button" class="btn" id="qualityCollectiveAi">AI分析</button>
+            <div class="quality-actions">
+              <button type="button" class="btn" id="qualityCollectiveExport">导出</button>
+            </div>
           </div>
-          <section class="card detail-card">
+          <section class="card detail-card quality-list-card">
             <div class="table-scroll">
               <table class="table an-table quality-table">
                 <thead>
@@ -1105,6 +1157,13 @@
                 <tbody id="qualityCollectiveBody"></tbody>
               </table>
             </div>
+            <button type="button" class="qa-float-ai" id="qualityCollectiveAi">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3.2 13.4 8l4.8 1.4L13.4 10.8 12 15.6 10.6 10.8 5.8 9.4 10.6 8 12 3.2Z" fill="currentColor"/>
+                <path d="M18.2 14.2 18.9 16.4 21.1 17.1 18.9 17.8 18.2 20 17.5 17.8 15.3 17.1 17.5 16.4 18.2 14.2Z" fill="currentColor"/>
+              </svg>
+              AI分析
+            </button>
           </section>
         </div>
       </section>
@@ -2492,6 +2551,9 @@
       });
       document.getElementById("qualityPersonalExport").addEventListener("click", function () {
         toast("已导出个备质量分析（示意）");
+      });
+      document.getElementById("qualityCollectiveExport").addEventListener("click", function () {
+        toast("已导出集备质量分析（示意）");
       });
       document.getElementById("qualityPersonalAi").addEventListener("click", function () { openQualityChat("personal"); });
       document.getElementById("qualityCollectiveAi").addEventListener("click", function () { openQualityChat("collective"); });
