@@ -1701,6 +1701,155 @@
     .ca-source-scheme { color: #344054; }
     .ca-source-custom { color: #667085; }
 
+    /* —— 备课模板管理 —— */
+    .tpl-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .tpl-filters .scheme-group { min-width: 132px; }
+    .tpl-file {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #344054;
+    }
+    .tpl-file-ico {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      background: #e8f0ff;
+      color: var(--ref-blue);
+      display: inline-grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    td.ops button.is-danger { color: #d92d20; }
+    .tpl-field { margin-bottom: 14px; }
+    .tpl-field:last-child { margin-bottom: 0; }
+    .tpl-field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #344054;
+    }
+    .tpl-field .req { color: #d92d20; margin-right: 2px; }
+    .tpl-field input[type="text"],
+    .tpl-field select {
+      width: 100%;
+      height: 32px;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      padding: 0 10px;
+      background: #fff;
+    }
+    .tpl-field select {
+      padding-right: 28px;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398a2b3' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+    .tpl-field input:focus,
+    .tpl-field select:focus {
+      outline: none;
+      border-color: #9db7ff;
+      box-shadow: 0 0 0 3px rgba(47,107,255,.12);
+    }
+    .tpl-field.is-invalid input,
+    .tpl-field.is-invalid select,
+    .tpl-field.is-invalid .tpl-drop {
+      border-color: #f04438;
+    }
+    .tpl-err {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #d92d20;
+    }
+    .tpl-drop {
+      border: 1px dashed #c5d0dc;
+      border-radius: 8px;
+      background: #fbfcfe;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .tpl-drop:hover,
+    .tpl-drop.is-over { border-color: var(--ref-blue); background: #f5f8ff; }
+    .tpl-drop strong { display: block; color: #344054; font-size: 13px; }
+    .tpl-drop span { display: block; margin-top: 4px; color: #98a2b3; font-size: 12px; }
+    .tpl-picked {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border: 1px solid #e8edf5;
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fff;
+    }
+    .tpl-picked-name { font-size: 13px; color: #344054; word-break: break-all; }
+    .tpl-picked-meta { margin-top: 2px; font-size: 12px; color: #98a2b3; }
+    .tpl-picked-actions { display: flex; gap: 8px; flex-shrink: 0; }
+    .tpl-picked-actions button {
+      border: none;
+      background: transparent;
+      color: var(--ref-blue);
+      padding: 0;
+    }
+    .tpl-preview {
+      width: min(760px, 100%);
+      max-height: min(820px, 92vh);
+    }
+    .tpl-preview-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-bottom: 12px;
+      color: #667085;
+      font-size: 12px;
+    }
+    .tpl-paper {
+      border: 1px solid #e8edf5;
+      border-radius: 8px;
+      background: #fff;
+      padding: 28px 32px 32px;
+      min-height: 360px;
+      box-shadow: inset 0 0 0 1px #f7f9fc;
+    }
+    .tpl-paper h3 {
+      margin: 0 0 8px;
+      text-align: center;
+      font-size: 20px;
+      color: #1f2937;
+    }
+    .tpl-paper .tpl-paper-sub {
+      text-align: center;
+      color: #667085;
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+    .tpl-paper h4 {
+      margin: 16px 0 6px;
+      font-size: 14px;
+      color: #1f2937;
+    }
+    .tpl-paper p, .tpl-paper pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font: inherit;
+      color: #344054;
+      line-height: 1.7;
+      font-size: 13px;
+    }
+    .tpl-confirm { width: min(420px, 100%); }
+    .tpl-confirm p { margin: 0; color: #344054; line-height: 1.6; }
+
     .toast {
       position: fixed;
       right: 20px;
@@ -1842,6 +1991,7 @@
         <button type="button" class="tab" role="tab" aria-selected="false" data-tab="personal">个备进度跟进</button>
         <button type="button" class="tab" role="tab" aria-selected="false" data-tab="collective">集备活动跟进</button>
         <button type="button" class="tab" role="tab" aria-selected="false" data-tab="resource">资源类型管理</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="template">备课模板管理</button>
       </div>
 
       <!-- 备课内容：对齐截图「搜索 + 新增 + 表头 + 暂无数据」 -->
@@ -2017,6 +2167,52 @@
           <div class="empty" data-empty="resource" hidden>暂无数据</div>
         </div>
       </section>
+
+      <section class="panel" data-panel="template" role="tabpanel" hidden>
+        <div class="toolbar">
+          <div class="tpl-filters">
+            <select class="scheme-group" id="tplFilterGrade" aria-label="适用年级">
+              <option value="" selected>全部年级</option>
+              <option>一年级</option>
+              <option>二年级</option>
+              <option>三年级</option>
+              <option>四年级</option>
+              <option>五年级</option>
+              <option>六年级</option>
+            </select>
+            <select class="scheme-group" id="tplFilterSubject" aria-label="适用学科">
+              <option value="" selected>全部学科</option>
+              <option>语文</option>
+              <option>数学</option>
+              <option>英语</option>
+              <option>道德与法治</option>
+              <option>科学</option>
+            </select>
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
+              <input class="search" type="search" id="tplSearch" placeholder="请输入模板名称" />
+            </div>
+          </div>
+          <button type="button" class="btn-primary" id="btnAddTpl">+ 新增模板</button>
+        </div>
+        <div class="table-card">
+          <table data-table="template">
+            <thead>
+              <tr>
+                <th style="width:64px">序号</th>
+                <th>模板名称</th>
+                <th style="width:100px">适用年级</th>
+                <th style="width:110px">适用学科</th>
+                <th>教案模板</th>
+                <th style="width:150px">更新时间</th>
+                <th style="width:168px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="tplBody"></tbody>
+          </table>
+          <div class="empty" id="tplEmpty" hidden>暂无模板，可点击「新增模板」添加</div>
+        </div>
+      </section>
       </div><!-- /viewMgmt -->
     </main>
   </div>
@@ -2150,6 +2346,112 @@
       <div class="modal-f">
         <button type="button" class="btn" id="rtModalCancel">取消</button>
         <button type="button" class="btn btn-primary" id="rtModalSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增 / 编辑备课模板 -->
+  <div class="modal-mask" id="tplModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tplModalTitle" style="width:min(520px,100%)">
+      <div class="modal-h">
+        <span id="tplModalTitle">新增模板</span>
+        <button type="button" class="icon-btn" id="tplModalClose" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-b">
+        <div class="tpl-field" id="tplNameField">
+          <label for="tplNameInput"><span class="req">*</span>模板名称</label>
+          <input type="text" id="tplNameInput" maxlength="30" placeholder="请输入模板名称" />
+          <div class="tpl-err" id="tplNameErr" hidden>请填写模板名称</div>
+        </div>
+        <div class="tpl-field" id="tplGradeField">
+          <label for="tplGradeInput"><span class="req">*</span>适用年级</label>
+          <select id="tplGradeInput">
+            <option value="">请选择适用年级</option>
+            <option>一年级</option>
+            <option>二年级</option>
+            <option>三年级</option>
+            <option>四年级</option>
+            <option>五年级</option>
+            <option>六年级</option>
+          </select>
+          <div class="tpl-err" id="tplGradeErr" hidden>请选择适用年级</div>
+        </div>
+        <div class="tpl-field" id="tplSubjectField">
+          <label for="tplSubjectInput"><span class="req">*</span>适用学科</label>
+          <select id="tplSubjectInput">
+            <option value="">请选择适用学科</option>
+            <option>语文</option>
+            <option>数学</option>
+            <option>英语</option>
+            <option>道德与法治</option>
+            <option>科学</option>
+          </select>
+          <div class="tpl-err" id="tplSubjectErr" hidden>请选择适用学科</div>
+        </div>
+        <div class="tpl-field" id="tplFileField">
+          <label><span class="req">*</span>教案模板</label>
+          <input type="file" id="tplFileInput" accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+          <div class="tpl-drop" id="tplDrop" tabindex="0" role="button" aria-label="上传 Word 教案模板">
+            <strong>点击或拖拽上传 Word 教案模板</strong>
+            <span>仅支持 .doc / .docx，且需上传 1 个文件</span>
+          </div>
+          <div class="tpl-picked" id="tplPicked" hidden>
+            <div>
+              <div class="tpl-picked-name" id="tplPickedName"></div>
+              <div class="tpl-picked-meta" id="tplPickedMeta"></div>
+            </div>
+            <div class="tpl-picked-actions">
+              <button type="button" id="tplFileReplace">更换</button>
+              <button type="button" id="tplFileRemove">移除</button>
+            </div>
+          </div>
+          <div class="tpl-err" id="tplFileErr" hidden>请上传 Word 格式的教案模板</div>
+        </div>
+      </div>
+      <div class="modal-f">
+        <button type="button" class="btn" id="tplModalCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="tplModalSave">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 预览备课模板 -->
+  <div class="modal-mask" id="tplPreviewMask" hidden>
+    <div class="modal tpl-preview" role="dialog" aria-modal="true" aria-labelledby="tplPreviewTitle">
+      <div class="modal-h">
+        <span id="tplPreviewTitle">预览模板</span>
+        <button type="button" class="icon-btn" id="tplPreviewClose" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-b">
+        <div class="tpl-preview-meta" id="tplPreviewMeta"></div>
+        <div class="tpl-paper" id="tplPreviewPaper"></div>
+      </div>
+      <div class="modal-f">
+        <button type="button" class="btn" id="tplPreviewCancel">关闭</button>
+        <button type="button" class="btn btn-primary" id="tplPreviewEdit">编辑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 删除备课模板确认 -->
+  <div class="modal-mask" id="tplDeleteMask" hidden>
+    <div class="modal tpl-confirm" role="dialog" aria-modal="true" aria-labelledby="tplDeleteTitle">
+      <div class="modal-h">
+        <span id="tplDeleteTitle">删除模板</span>
+        <button type="button" class="icon-btn" id="tplDeleteClose" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-b">
+        <p id="tplDeleteText">确定删除该模板？删除后不可恢复。</p>
+      </div>
+      <div class="modal-f">
+        <button type="button" class="btn" id="tplDeleteCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="tplDeleteConfirm" style="background:#d92d20;border-color:#d92d20">删除</button>
       </div>
     </div>
   </div>
@@ -2370,6 +2672,7 @@
         if (key === "personal") renderPersonalProgress();
         if (key === "collective") renderCollectiveFollow();
         if (key === "resource") renderResourceTypes();
+        if (key === "template") renderTplList();
       }
       tabs.forEach(function (t) {
         t.addEventListener("click", function () { switchTab(t.getAttribute("data-tab")); });
@@ -3087,6 +3390,405 @@
           if (e.target === rtModal) closeRtModal();
         });
       }
+
+      /* —— 备课模板管理：列表 + 新增 / 预览 / 编辑 / 删除 —— */
+      var TPL_GRADES = ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"];
+      var TPL_SUBJECTS = ["语文", "数学", "英语", "道德与法治", "科学"];
+      var lessonTemplates = [
+        {
+          id: "tpl-yuwen-1",
+          name: "小学语文教案模板",
+          grade: "一年级",
+          subject: "语文",
+          fileName: "一年级语文教案模板.docx",
+          fileSize: 28672,
+          updatedAt: "2026-12-18 09:20",
+          previewText: "课题：\n\n教学目标：\n1. 认识本课生字，能正确朗读课文。\n2. 了解课文内容，能用自己的话说一说。\n\n教学重点难点：\n重点：识字、朗读。\n难点：理解课文中的关键词句。\n\n教学过程：\n一、导入\n二、初读课文，识记生字\n三、精读课文，理解内容\n四、课堂小结\n五、布置作业\n\n板书设计：\n\n教学反思："
+        },
+        {
+          id: "tpl-math-4",
+          name: "小学数学教案模板",
+          grade: "四年级",
+          subject: "数学",
+          fileName: "四年级数学教案模板.docx",
+          fileSize: 31232,
+          updatedAt: "2026-12-20 14:06",
+          previewText: "课题：\n课时：1 课时\n\n教学目标：\n1. 理解本节核心概念，能完成基础练习。\n2. 经历观察、比较、归纳的过程。\n\n教学重点难点：\n重点：概念理解与方法应用。\n难点：从具体情境抽象出数量关系。\n\n教学过程：\n一、复习导入\n二、探究新知\n三、巩固练习\n四、课堂小结\n五、作业布置\n\n板书设计：\n\n教学反思："
+        },
+        {
+          id: "tpl-read-6",
+          name: "阅读课教案模板",
+          grade: "六年级",
+          subject: "语文",
+          fileName: "六年级阅读课教案模板.docx",
+          fileSize: 34816,
+          updatedAt: "2026-12-22 16:40",
+          previewText: "课题：\n课型：阅读课\n\n教学目标：\n1. 把握文章主要内容。\n2. 学习作者的表达方法，并尝试迁移运用。\n\n教学重点难点：\n重点：梳理内容，品味语言。\n难点：体会表达效果。\n\n教学过程：\n一、导入，明确阅读任务\n二、整体感知\n三、重点研读\n四、表达迁移\n五、总结与作业\n\n板书设计：\n\n教学反思："
+        }
+      ];
+      var tplEditId = null;
+      var tplDeleteId = null;
+      var tplDraftFile = null;
+      var tplModal = document.getElementById("tplModal");
+      var tplBody = document.getElementById("tplBody");
+      var tplEmpty = document.getElementById("tplEmpty");
+      var tplNameInput = document.getElementById("tplNameInput");
+      var tplGradeInput = document.getElementById("tplGradeInput");
+      var tplSubjectInput = document.getElementById("tplSubjectInput");
+      var tplFileInput = document.getElementById("tplFileInput");
+      var tplDrop = document.getElementById("tplDrop");
+      var tplPicked = document.getElementById("tplPicked");
+      var tplPreviewMask = document.getElementById("tplPreviewMask");
+      var tplDeleteMask = document.getElementById("tplDeleteMask");
+
+      function tplFind(id) {
+        return lessonTemplates.find(function (x) { return x.id === id; }) || null;
+      }
+      function tplNow() {
+        var d = new Date();
+        function p(n) { return n < 10 ? "0" + n : String(n); }
+        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+      }
+      function tplSize(n) {
+        if (!n) return "";
+        if (n < 1024) return n + " B";
+        if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+        return (n / 1024 / 1024).toFixed(1) + " MB";
+      }
+      function tplIsWord(file) {
+        var name = (file && file.name || "").toLowerCase();
+        return /\.(doc|docx)$/.test(name);
+      }
+      function tplClearField(fieldId, errId) {
+        var field = document.getElementById(fieldId);
+        var err = document.getElementById(errId);
+        if (field) field.classList.remove("is-invalid");
+        if (err) err.hidden = true;
+      }
+      function tplMarkField(fieldId, errId, message) {
+        var field = document.getElementById(fieldId);
+        var err = document.getElementById(errId);
+        if (field) field.classList.add("is-invalid");
+        if (err) {
+          err.textContent = message;
+          err.hidden = false;
+        }
+      }
+      function tplShowPicked(name, sizeText, kept) {
+        if (!tplDrop || !tplPicked) return;
+        tplDrop.hidden = true;
+        tplPicked.hidden = false;
+        document.getElementById("tplPickedName").textContent = name;
+        document.getElementById("tplPickedMeta").textContent = (kept ? "沿用已上传文件" : "待保存") + (sizeText ? " · " + sizeText : "");
+      }
+      function tplShowDrop() {
+        if (!tplDrop || !tplPicked) return;
+        tplDrop.hidden = false;
+        tplPicked.hidden = true;
+      }
+      function tplReadU16(view, off) { return view.getUint16(off, true); }
+      function tplReadU32(view, off) { return view.getUint32(off, true); }
+      function tplInflateRaw(bytes) {
+        if (typeof DecompressionStream === "undefined") return Promise.resolve(null);
+        var stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        return new Response(stream).arrayBuffer().then(function (buf) { return new Uint8Array(buf); }).catch(function () { return null; });
+      }
+      function tplExtractDocxText(file) {
+        return file.arrayBuffer().then(function (buf) {
+          var bytes = new Uint8Array(buf);
+          var view = new DataView(buf);
+          var eocd = -1;
+          var i;
+          for (i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+            if (tplReadU32(view, i) === 0x06054b50) { eocd = i; break; }
+          }
+          if (eocd < 0) return "";
+          var cdCount = tplReadU16(view, eocd + 10);
+          var p = tplReadU32(view, eocd + 16);
+          var target = null;
+          var n;
+          for (n = 0; n < cdCount && p + 46 < bytes.length; n++) {
+            if (tplReadU32(view, p) !== 0x02014b50) break;
+            var method = tplReadU16(view, p + 10);
+            var compSize = tplReadU32(view, p + 20);
+            var nameLen = tplReadU16(view, p + 28);
+            var extraLen = tplReadU16(view, p + 30);
+            var commentLen = tplReadU16(view, p + 32);
+            var localOff = tplReadU32(view, p + 42);
+            var name = new TextDecoder().decode(bytes.subarray(p + 46, p + 46 + nameLen));
+            if (name === "word/document.xml") {
+              target = { method: method, compSize: compSize, localOff: localOff };
+              break;
+            }
+            p += 46 + nameLen + extraLen + commentLen;
+          }
+          if (!target) return "";
+          var lp = target.localOff;
+          if (tplReadU32(view, lp) !== 0x04034b50) return "";
+          var dataStart = lp + 30 + tplReadU16(view, lp + 26) + tplReadU16(view, lp + 28);
+          var comp = bytes.subarray(dataStart, dataStart + target.compSize);
+          var rawPromise = target.method === 0 ? Promise.resolve(comp) : (target.method === 8 ? tplInflateRaw(comp) : Promise.resolve(null));
+          return rawPromise.then(function (raw) {
+            if (!raw) return "";
+            return new TextDecoder("utf-8").decode(raw)
+              .replace(/<w:tab\/>/g, "\t")
+              .replace(/<w:br[^>]*\/>/g, "\n")
+              .replace(/<\/w:p>/g, "\n")
+              .replace(/<[^>]+>/g, "")
+              .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+              .split("\n").map(function (line) { return line.trim(); }).join("\n")
+              .replace(/\n{3,}/g, "\n\n")
+              .trim();
+          });
+        }).catch(function () { return ""; });
+      }
+      function renderTplList() {
+        if (!tplBody) return;
+        var grade = (document.getElementById("tplFilterGrade") || {}).value || "";
+        var subject = (document.getElementById("tplFilterSubject") || {}).value || "";
+        var q = ((document.getElementById("tplSearch") || {}).value || "").trim().toLowerCase();
+        tplBody.innerHTML = "";
+        var visible = 0;
+        lessonTemplates.forEach(function (item) {
+          if (grade && item.grade !== grade) return;
+          if (subject && item.subject !== subject) return;
+          if (q && item.name.toLowerCase().indexOf(q) === -1) return;
+          visible++;
+          var tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>" + visible + "</td>" +
+            "<td>" + ppEscape(item.name) + "</td>" +
+            "<td>" + ppEscape(item.grade) + "</td>" +
+            "<td>" + ppEscape(item.subject) + "</td>" +
+            '<td><span class="tpl-file"><span class="tpl-file-ico">W</span>' + ppEscape(item.fileName) + "</span></td>" +
+            "<td>" + ppEscape(item.updatedAt) + "</td>" +
+            '<td class="ops">' +
+              '<button type="button" data-tpl-preview="' + item.id + '">预览</button>' +
+              '<button type="button" data-tpl-edit="' + item.id + '">编辑</button>' +
+              '<button type="button" class="is-danger" data-tpl-del="' + item.id + '">删除</button>' +
+            "</td>";
+          tplBody.appendChild(tr);
+        });
+        if (tplEmpty) {
+          tplEmpty.hidden = visible > 0;
+          tplEmpty.textContent = lessonTemplates.length
+            ? "没有符合条件的模板"
+            : "暂无模板，可点击「新增模板」添加";
+        }
+      }
+      function tplResetForm() {
+        if (tplNameInput) tplNameInput.value = "";
+        if (tplGradeInput) tplGradeInput.value = "";
+        if (tplSubjectInput) tplSubjectInput.value = "";
+        if (tplFileInput) tplFileInput.value = "";
+        tplDraftFile = null;
+        tplShowDrop();
+        ["tplNameField", "tplGradeField", "tplSubjectField", "tplFileField"].forEach(function (id, i) {
+          tplClearField(id, ["tplNameErr", "tplGradeErr", "tplSubjectErr", "tplFileErr"][i]);
+        });
+      }
+      function openTplModal(id) {
+        if (!tplModal) return;
+        tplEditId = id || null;
+        tplResetForm();
+        var item = id ? tplFind(id) : null;
+        document.getElementById("tplModalTitle").textContent = item ? "编辑模板" : "新增模板";
+        if (item) {
+          tplNameInput.value = item.name;
+          tplGradeInput.value = item.grade;
+          tplSubjectInput.value = item.subject;
+          tplDraftFile = { name: item.fileName, size: item.fileSize, kept: true };
+          tplShowPicked(item.fileName, tplSize(item.fileSize), true);
+        }
+        tplModal.hidden = false;
+        setTimeout(function () { if (tplNameInput) tplNameInput.focus(); }, 0);
+      }
+      function closeTplModal() {
+        if (tplModal) tplModal.hidden = true;
+        tplEditId = null;
+        tplDraftFile = null;
+      }
+      function tplTakeFile(file) {
+        if (!file) return;
+        if (!tplIsWord(file)) {
+          tplMarkField("tplFileField", "tplFileErr", "仅支持上传 .doc 或 .docx 格式");
+          toast("请上传 Word 格式的教案模板");
+          return;
+        }
+        if (file.size > 20 * 1024 * 1024) {
+          tplMarkField("tplFileField", "tplFileErr", "文件不能超过 20 MB");
+          toast("教案模板不能超过 20 MB");
+          return;
+        }
+        tplDraftFile = file;
+        tplClearField("tplFileField", "tplFileErr");
+        tplShowPicked(file.name, tplSize(file.size), false);
+      }
+      function saveTpl() {
+        var name = (tplNameInput && tplNameInput.value || "").trim();
+        var grade = tplGradeInput ? tplGradeInput.value : "";
+        var subject = tplSubjectInput ? tplSubjectInput.value : "";
+        var ok = true;
+        tplClearField("tplNameField", "tplNameErr");
+        tplClearField("tplGradeField", "tplGradeErr");
+        tplClearField("tplSubjectField", "tplSubjectErr");
+        tplClearField("tplFileField", "tplFileErr");
+        if (!name) { tplMarkField("tplNameField", "tplNameErr", "请填写模板名称"); ok = false; }
+        else if (name.length > 30) { tplMarkField("tplNameField", "tplNameErr", "模板名称不超过 30 个字"); ok = false; }
+        else if (lessonTemplates.some(function (x) { return x.name === name && x.id !== tplEditId; })) {
+          tplMarkField("tplNameField", "tplNameErr", "已有同名模板");
+          ok = false;
+        }
+        if (TPL_GRADES.indexOf(grade) === -1) { tplMarkField("tplGradeField", "tplGradeErr", "请选择适用年级"); ok = false; }
+        if (TPL_SUBJECTS.indexOf(subject) === -1) { tplMarkField("tplSubjectField", "tplSubjectErr", "请选择适用学科"); ok = false; }
+        if (!tplDraftFile) { tplMarkField("tplFileField", "tplFileErr", "请上传 Word 格式的教案模板"); ok = false; }
+        if (!ok) {
+          toast("请完整填写必填项");
+          return;
+        }
+        var current = tplFind(tplEditId);
+        var file = tplDraftFile;
+        var apply = function (previewText) {
+          var record = current || { id: "tpl-" + Date.now() };
+          record.name = name;
+          record.grade = grade;
+          record.subject = subject;
+          record.fileName = file.name;
+          record.fileSize = file.size || 0;
+          record.updatedAt = tplNow();
+          if (previewText) record.previewText = previewText;
+          else if (!record.previewText || !file.kept) {
+            record.previewText = "课题：\n\n教学目标：\n\n教学重点难点：\n\n教学过程：\n\n板书设计：\n\n教学反思：";
+          }
+          if (!current) lessonTemplates.unshift(record);
+          closeTplModal();
+          renderTplList();
+          toast(current ? "模板已保存" : "模板已新增");
+        };
+        if (file.kept) {
+          apply(current && current.previewText);
+          return;
+        }
+        var lower = (file.name || "").toLowerCase();
+        if (/\.docx$/.test(lower)) {
+          tplExtractDocxText(file).then(function (text) { apply(text); });
+        } else {
+          apply("");
+        }
+      }
+      function openTplPreview(id) {
+        var item = tplFind(id);
+        if (!item || !tplPreviewMask) return;
+        tplEditId = id;
+        document.getElementById("tplPreviewTitle").textContent = "预览模板";
+        document.getElementById("tplPreviewMeta").innerHTML =
+          "<span>适用年级：" + ppEscape(item.grade) + "</span>" +
+          "<span>适用学科：" + ppEscape(item.subject) + "</span>" +
+          "<span>文件：" + ppEscape(item.fileName) + "</span>" +
+          "<span>更新时间：" + ppEscape(item.updatedAt) + "</span>";
+        var body = item.previewText || "当前文件为 .doc，页面按教案模板结构展示。如需查看原文排版，请更换为 .docx 后重新上传。";
+        document.getElementById("tplPreviewPaper").innerHTML =
+          "<h3>" + ppEscape(item.name) + "</h3>" +
+          '<div class="tpl-paper-sub">' + ppEscape(item.grade + " · " + item.subject + " · " + item.fileName) + "</div>" +
+          "<pre>" + ppEscape(body) + "</pre>";
+        tplPreviewMask.hidden = false;
+      }
+      function closeTplPreview() {
+        if (tplPreviewMask) tplPreviewMask.hidden = true;
+        tplEditId = null;
+      }
+      function openTplDelete(id) {
+        var item = tplFind(id);
+        if (!item || !tplDeleteMask) return;
+        tplDeleteId = id;
+        document.getElementById("tplDeleteText").textContent = "确定删除模板「" + item.name + "」？删除后不可恢复。";
+        tplDeleteMask.hidden = false;
+      }
+      function closeTplDelete() {
+        if (tplDeleteMask) tplDeleteMask.hidden = true;
+        tplDeleteId = null;
+      }
+      function confirmTplDelete() {
+        if (!tplDeleteId) return;
+        var item = tplFind(tplDeleteId);
+        lessonTemplates = lessonTemplates.filter(function (x) { return x.id !== tplDeleteId; });
+        closeTplDelete();
+        renderTplList();
+        toast(item ? ("已删除「" + item.name + "」") : "已删除");
+      }
+
+      var btnAddTpl = document.getElementById("btnAddTpl");
+      if (btnAddTpl) btnAddTpl.addEventListener("click", function () { openTplModal(); });
+      ["tplModalClose", "tplModalCancel"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("click", closeTplModal);
+      });
+      var tplModalSave = document.getElementById("tplModalSave");
+      if (tplModalSave) tplModalSave.addEventListener("click", saveTpl);
+      if (tplModal) tplModal.addEventListener("click", function (e) { if (e.target === tplModal) closeTplModal(); });
+      if (tplDrop) {
+        tplDrop.addEventListener("click", function () { if (tplFileInput) tplFileInput.click(); });
+        tplDrop.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (tplFileInput) tplFileInput.click(); }
+        });
+        ["dragenter", "dragover"].forEach(function (type) {
+          tplDrop.addEventListener(type, function (e) { e.preventDefault(); tplDrop.classList.add("is-over"); });
+        });
+        ["dragleave", "drop"].forEach(function (type) {
+          tplDrop.addEventListener(type, function (e) {
+            e.preventDefault();
+            tplDrop.classList.remove("is-over");
+            if (type === "drop" && e.dataTransfer && e.dataTransfer.files[0]) tplTakeFile(e.dataTransfer.files[0]);
+          });
+        });
+      }
+      if (tplFileInput) {
+        tplFileInput.addEventListener("change", function () {
+          if (tplFileInput.files && tplFileInput.files[0]) tplTakeFile(tplFileInput.files[0]);
+          tplFileInput.value = "";
+        });
+      }
+      var tplFileReplace = document.getElementById("tplFileReplace");
+      var tplFileRemove = document.getElementById("tplFileRemove");
+      if (tplFileReplace) tplFileReplace.addEventListener("click", function () { if (tplFileInput) tplFileInput.click(); });
+      if (tplFileRemove) tplFileRemove.addEventListener("click", function () {
+        tplDraftFile = null;
+        tplShowDrop();
+        tplClearField("tplFileField", "tplFileErr");
+      });
+      ["tplNameInput", "tplGradeInput", "tplSubjectInput"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("input", function () {
+          tplClearField(id === "tplNameInput" ? "tplNameField" : id === "tplGradeInput" ? "tplGradeField" : "tplSubjectField",
+            id === "tplNameInput" ? "tplNameErr" : id === "tplGradeInput" ? "tplGradeErr" : "tplSubjectErr");
+        });
+        el.addEventListener("change", function () { el.dispatchEvent(new Event("input")); });
+      });
+      ["tplFilterGrade", "tplFilterSubject", "tplSearch"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("input", renderTplList);
+        el.addEventListener("change", renderTplList);
+      });
+      ["tplPreviewClose", "tplPreviewCancel"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("click", closeTplPreview);
+      });
+      var tplPreviewEdit = document.getElementById("tplPreviewEdit");
+      if (tplPreviewEdit) tplPreviewEdit.addEventListener("click", function () {
+        var id = tplEditId;
+        closeTplPreview();
+        if (id) openTplModal(id);
+      });
+      if (tplPreviewMask) tplPreviewMask.addEventListener("click", function (e) { if (e.target === tplPreviewMask) closeTplPreview(); });
+      ["tplDeleteClose", "tplDeleteCancel"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("click", closeTplDelete);
+      });
+      var tplDeleteConfirm = document.getElementById("tplDeleteConfirm");
+      if (tplDeleteConfirm) tplDeleteConfirm.addEventListener("click", confirmTplDelete);
+      if (tplDeleteMask) tplDeleteMask.addEventListener("click", function (e) { if (e.target === tplDeleteMask) closeTplDelete(); });
 
       /* —— 个备进度跟进：左树对齐「我的备课·方案A」，右表为组内教师进度 —— */
       var SCHEME_A = [
@@ -4075,7 +4777,11 @@
         if (e.target === aiPlanMask) closeAiPlan();
       });
       document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape" && aiPlanMask && !aiPlanMask.hidden) {
+        if (e.key !== "Escape") return;
+        if (tplDeleteMask && !tplDeleteMask.hidden) { e.stopPropagation(); closeTplDelete(); return; }
+        if (tplPreviewMask && !tplPreviewMask.hidden) { e.stopPropagation(); closeTplPreview(); return; }
+        if (tplModal && !tplModal.hidden) { e.stopPropagation(); closeTplModal(); return; }
+        if (aiPlanMask && !aiPlanMask.hidden) {
           e.stopPropagation();
           closeAiPlan();
         }
@@ -4309,6 +5015,21 @@
         var rtEdit = e.target.closest("[data-rt-edit]");
         if (rtEdit) {
           openRtModal(rtEdit.getAttribute("data-rt-edit"));
+          return;
+        }
+        var tplPreviewBtn = e.target.closest("[data-tpl-preview]");
+        if (tplPreviewBtn) {
+          openTplPreview(tplPreviewBtn.getAttribute("data-tpl-preview"));
+          return;
+        }
+        var tplEditBtn = e.target.closest("[data-tpl-edit]");
+        if (tplEditBtn) {
+          openTplModal(tplEditBtn.getAttribute("data-tpl-edit"));
+          return;
+        }
+        var tplDelBtn = e.target.closest("[data-tpl-del]");
+        if (tplDelBtn) {
+          openTplDelete(tplDelBtn.getAttribute("data-tpl-del"));
           return;
         }
 
