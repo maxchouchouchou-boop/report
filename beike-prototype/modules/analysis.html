@@ -460,6 +460,395 @@
       color: #3d4a5c;
     }
 
+    .quality-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qa-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      background: #f5f8fb;
+    }
+
+    .qa-mask[hidden],
+    .qa-drawer-mask[hidden] { display: none; }
+
+    .qa-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 56px;
+      padding: 0 18px;
+      border-bottom: 1px solid #e6edf5;
+      background: #fff;
+    }
+
+    .qa-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+    }
+
+    .qa-head p {
+      margin: 2px 0 0;
+      color: #5b6775;
+      font-size: 12px;
+    }
+
+    .qa-body {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .qa-side {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 14px 12px;
+      border-right: 1px solid #e6edf5;
+      background: #fff;
+    }
+
+    .qa-side label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+      color: #5b6775;
+      font-size: 12px;
+    }
+
+    .qa-side .field { width: 100%; min-width: 0; }
+
+    .qa-list {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .qa-item {
+      display: block;
+      width: 100%;
+      margin: 0 0 6px;
+      padding: 9px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      text-align: left;
+    }
+
+    .qa-item b {
+      display: block;
+      color: #1c2834;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .qa-item span {
+      display: block;
+      margin-top: 2px;
+      color: #5b6775;
+      font-size: 12px;
+    }
+
+    .qa-item.is-on {
+      border-color: #c9dcff;
+      background: #eef4ff;
+    }
+
+    .qa-main {
+      min-width: 0;
+      overflow: auto;
+      padding: 16px 18px 28px;
+    }
+
+    .qa-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+
+    .qa-empty {
+      padding: 28px 8px;
+      color: #5b6775;
+      text-align: center;
+    }
+
+    .eval-overall {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+      padding: 14px 16px;
+      border: 1px solid #d6ebff;
+      border-radius: 8px;
+      background: #e7f3ff;
+    }
+
+    .eval-overall strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .eval-overall p, .eval-card p, .report-block p, .plan-paper p {
+      margin: 0;
+      color: #3d4a5c;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .eval-grade {
+      flex: none;
+      min-width: 52px;
+      color: #1c4fbf;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      text-align: right;
+    }
+
+    .eval-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .eval-card {
+      padding: 12px;
+      border: 1px solid #e6edf5;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .eval-card header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .eval-card h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+
+    .eval-card b { color: #1c4fbf; font-size: 16px; }
+
+    .plan-paper {
+      padding: 18px 20px 8px;
+      border: 1px solid #e6edf5;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .plan-paper h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .plan-paper h4 {
+      margin: 14px 0 6px;
+      font-size: 13px;
+    }
+
+    .report-block {
+      margin-bottom: 12px;
+      padding: 14px 16px;
+      border: 1px solid #e6edf5;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .report-block h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .report-block ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: #3d4a5c;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .media-player {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: #1c2834;
+      color: #fff;
+    }
+
+    .media-play {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: #2f6fed;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .media-player strong { display: block; font-size: 14px; }
+    .media-player span { color: #c5d0dc; font-size: 12px; }
+
+    .media-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: #3d4a5c;
+    }
+
+    .media-bar i {
+      display: block;
+      width: 18%;
+      height: 100%;
+      border-radius: 2px;
+      background: #4c9bff;
+    }
+
+    .ai-note {
+      margin: 8px 0 12px;
+      color: #8a96a3;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .keyword-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .keyword-row span {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eef4ff;
+      color: #2f6fed;
+      font-size: 12px;
+    }
+
+    .chapter {
+      margin: 0 0 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f5f8fb;
+    }
+
+    .chapter b { display: block; margin-bottom: 4px; font-size: 13px; }
+
+    .transcript-line { margin: 0 0 12px; }
+
+    .transcript-line .who {
+      margin-bottom: 4px;
+      color: #5b6775;
+      font-size: 12px;
+    }
+
+    .transcript-line p {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #e6edf5;
+      color: #1c2834;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .qa-drawer-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 46;
+      background: rgba(28, 40, 52, 0.28);
+    }
+
+    .qa-drawer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      width: min(420px, 100%);
+      height: 100%;
+      background: #fff;
+      box-shadow: -12px 0 32px rgba(28, 40, 52, 0.12);
+    }
+
+    .qa-drawer-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 14px 16px;
+    }
+
+    .qa-suggest {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .qa-suggest button {
+      padding: 5px 8px;
+      border: 1px solid #d5deea;
+      border-radius: 999px;
+      background: #fff;
+      color: #3d4a5c;
+      font-size: 12px;
+    }
+
+    .chat-msg { margin: 0 0 10px; }
+    .chat-msg span {
+      display: block;
+      margin-bottom: 4px;
+      color: #8a96a3;
+      font-size: 12px;
+    }
+    .chat-msg p {
+      margin: 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #f5f8fb;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .chat-msg.is-user p { background: #eef4ff; }
+
+    .qa-drawer-foot {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px 16px;
+      border-top: 1px solid #e6edf5;
+    }
+
+    .qa-drawer-foot input { flex: 1; min-width: 0; }
+
+    @media (max-width: 1100px) {
+      .qa-body { grid-template-columns: 1fr; }
+      .eval-grid { grid-template-columns: 1fr; }
+    }
+
     .pending {
       padding: 64px 16px;
       text-align: center;
@@ -628,7 +1017,10 @@
                 </select>
               </label>
             </div>
-            <button type="button" class="btn" id="qualityPersonalExport">导出</button>
+            <div class="quality-actions">
+              <button type="button" class="btn" id="qualityPersonalAi">AI分析</button>
+              <button type="button" class="btn" id="qualityPersonalExport">导出</button>
+            </div>
           </div>
           <section class="card detail-card">
             <div class="table-scroll">
@@ -658,27 +1050,30 @@
         </div>
 
         <div id="qualityCollective" hidden>
-          <div class="scope-bar">
-            <label>学期
-              <select class="field" id="qualityCollectiveTerm" aria-label="集备质量分析学期">
-                <option>2026-2027学年上学期</option>
-                <option>2025-2026学年下学期</option>
-              </select>
-            </label>
-            <label>年级
-              <select class="field" id="qualityCollectiveGrade" aria-label="集备质量分析年级">
-                <option value="">全部年级</option>
-                <option>七年级</option>
-                <option>八年级</option>
-                <option>九年级</option>
-                <option>四年级</option>
-              </select>
-            </label>
-            <label>备课组
-              <select class="field" id="qualityCollectiveGroup" aria-label="集备质量分析备课组">
-                <option value="">全部备课组</option>
-              </select>
-            </label>
+          <div class="quality-toolbar">
+            <div class="scope-bar">
+              <label>学期
+                <select class="field" id="qualityCollectiveTerm" aria-label="集备质量分析学期">
+                  <option>2026-2027学年上学期</option>
+                  <option>2025-2026学年下学期</option>
+                </select>
+              </label>
+              <label>年级
+                <select class="field" id="qualityCollectiveGrade" aria-label="集备质量分析年级">
+                  <option value="">全部年级</option>
+                  <option>七年级</option>
+                  <option>八年级</option>
+                  <option>九年级</option>
+                  <option>四年级</option>
+                </select>
+              </label>
+              <label>备课组
+                <select class="field" id="qualityCollectiveGroup" aria-label="集备质量分析备课组">
+                  <option value="">全部备课组</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" class="btn" id="qualityCollectiveAi">AI分析</button>
           </div>
           <section class="card detail-card">
             <div class="table-scroll">
@@ -1015,6 +1410,47 @@
       <div class="modal-b" id="detailBody"></div>
     </div>
   </div>
+  <div class="qa-mask" id="qualityDetailMask" hidden>
+    <div class="qa-head">
+      <div>
+        <h2 id="qualityDetailTitle">质量分析详情</h2>
+        <p id="qualityDetailSub"></p>
+      </div>
+      <button type="button" class="btn btn-ghost" id="qualityDetailClose">关闭</button>
+    </div>
+    <div class="qa-body">
+      <aside class="qa-side">
+        <label id="qualityDetailGroupWrap">备课组
+          <select class="field" id="qualityDetailGroup" aria-label="详情备课组筛选"></select>
+        </label>
+        <label id="qualityDetailSearchWrap">教师姓名
+          <input class="field" id="qualityDetailSearch" type="search" placeholder="搜索教师姓名" />
+        </label>
+        <div class="qa-list" id="qualityDetailList"></div>
+      </aside>
+      <div class="qa-main" id="qualityDetailMain"></div>
+    </div>
+  </div>
+
+  <div class="qa-drawer-mask" id="qualityChatMask" hidden>
+    <div class="qa-drawer" role="dialog" aria-modal="true" aria-labelledby="qualityChatTitle">
+      <div class="qa-head">
+        <div>
+          <h2 id="qualityChatTitle">AI分析</h2>
+          <p id="qualityChatSub"></p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="qualityChatClose">关闭</button>
+      </div>
+      <div class="qa-drawer-body">
+        <div class="qa-suggest" id="qualityChatSuggest"></div>
+        <div id="qualityChatLog"></div>
+      </div>
+      <div class="qa-drawer-foot">
+        <input class="field" id="qualityChatInput" type="text" placeholder="输入想了解的问题" />
+        <button type="button" class="btn" id="qualityChatSend">发送</button>
+      </div>
+    </div>
+  </div>
   <div class="toast" id="toast" hidden></div>
 
   <script>
@@ -1247,6 +1683,8 @@
       var deptTab = "check";
       var deptStatTab = "person";
       var qualityTab = "personal";
+      var qualityDetail = { kind: "", key: "", plan: 0, record: 0 };
+      var qualityChatKind = "personal";
       var deptSelected = {};
       var toastEl = document.getElementById("toast");
       var toastTimer = null;
@@ -1653,6 +2091,283 @@
         if (tab === "collective") renderQualityCollective();
       }
 
+      function gradeNote(grade) {
+        if (grade === "A+" || grade === "A") return "该维度要求落实较完整，教案中能看到对应设计和依据。";
+        if (grade === "A-") return "该维度基本达到要求，部分表述还可以再具体。";
+        if (grade === "B") return "该维度有相关设计，但目标、活动或评价之间的对应还不够清楚。";
+        return "该维度内容偏少，或与本课学习目标关联较弱。";
+      }
+
+      function shiftGrade(grade, delta) {
+        var order = ["C", "B", "A-", "A", "A+"];
+        var idx = Math.max(0, Math.min(order.length - 1, order.indexOf(grade) + delta));
+        return order[idx];
+      }
+
+      function teacherPlans(row) {
+        var titles = {
+          "初一语文备课组": ["春（第1课时）", "济南的冬天", "散步"],
+          "初一数学备课组": ["有理数的意义", "数轴", "有理数加法"],
+          "初二语文备课组": ["说明文阅读", "新闻阅读", "回忆我的母亲"],
+          "初三语文备课组": ["中考作文讲评", "古诗文复习", "名著阅读检测"],
+          "小学语文备课组": ["秋天到", "火红的枫叶", "语文天地"]
+        };
+        var list = titles[row.group] || ["第1课时教案", "第2课时教案"];
+        return list.map(function (title, idx) {
+          var scores = row.scores.map(function (grade, dimIdx) {
+            return shiftGrade(grade, idx === 0 ? 0 : (dimIdx + idx) % 3 === 0 ? -1 : 0);
+          });
+          return {
+            title: title,
+            overall: idx === 0 ? row.overall : shiftGrade(row.overall, idx === 2 ? -1 : 0),
+            scores: scores,
+            goal: "学生能围绕《" + title + "》完成本课学习任务，并说明自己的理解。",
+            focus: "围绕本课重点组织学习活动，难点处给出必要支持。",
+            process: "导入后进入朗读或问题探究，再通过练习检查目标是否达成，最后布置与目标对应的作业。"
+          };
+        });
+      }
+
+      function groupRecords(row) {
+        return [
+          {
+            kind: "视频",
+            title: row.group + "第1次集体备课",
+            duration: "27:30",
+            keywords: ["集体备课", "学习目标", "重难点", "课堂活动", "作业设计"],
+            summary: row.group + "本次研讨先对齐单元目标，再讨论重难点和课堂活动安排。主备说明了设计意图，其他教师补充了学生可能遇到的困难。",
+            chapters: [
+              { time: "00:00", title: "确认本次研讨主题", text: "备课组长说明本次要讨论的课题、课时和需要形成的共识。" },
+              { time: "06:20", title: "讨论重难点与活动", text: "教师围绕学生可能卡住的地方，讨论提问和练习如何配合。" },
+              { time: "18:40", title: "形成后续分工", text: "明确主备修订教案，其他教师课后补充学情和作业建议。" }
+            ],
+            lines: [
+              { who: "备课组长", time: "00:25", text: "今天先把这节课的目标和重难点对齐，再看活动是否能支撑目标。" },
+              { who: "主备教师", time: "02:10", text: row.topic },
+              { who: "教师", time: "08:46", text: "上次作业里，学生对关键概念的解释还不完整，课堂上需要留出表达和订正的时间。" },
+              { who: "备课组长", time: "19:05", text: "请主备按今天的意见改教案，其他老师把自己班的学情补充到共享文档里。" }
+            ]
+          },
+          {
+            kind: "语音",
+            title: row.group + "第2次语音研讨",
+            duration: "16:08",
+            keywords: ["语音讨论", "学情", "分层练习", "评价"],
+            summary: row.group + "通过语音补充讨论学情差异和练习安排，发言时间较短，结论集中在下次课前要完成的修改。",
+            chapters: [
+              { time: "00:00", title: "回顾上次共识", text: "先确认上次确定的目标和活动安排有没有变化。" },
+              { time: "05:12", title: "补充学情与练习", text: "教师分别说明本班进度，并讨论基础练习和提高练习如何区分。" }
+            ],
+            lines: [
+              { who: "主备教师", time: "00:18", text: "上次定的活动我已经改进教案，想再确认练习难度是否合适。" },
+              { who: "教师", time: "03:40", text: row.depth },
+              { who: "备课组长", time: "11:22", text: "先按基础题覆盖目标，提高题留给学有余力的学生，下一次集备再看完成情况。" }
+            ]
+          }
+        ];
+      }
+
+      function detailTeachers() {
+        var term = document.getElementById("qualityPersonalTerm").value;
+        var grade = document.getElementById("qualityPersonalGrade").value;
+        var group = document.getElementById("qualityDetailGroup").value;
+        var q = document.getElementById("qualityDetailSearch").value.trim();
+        return QUALITY_PERSONAL.filter(function (row) {
+          return row.term === term && (!grade || row.grade === grade) && (!group || row.group === group) && (!q || row.name.indexOf(q) !== -1);
+        });
+      }
+
+      function detailGroups() {
+        var term = document.getElementById("qualityCollectiveTerm").value;
+        var grade = document.getElementById("qualityCollectiveGrade").value;
+        var group = document.getElementById("qualityDetailGroup").value;
+        return QUALITY_COLLECTIVE.filter(function (row) {
+          return row.term === term && (!grade || row.grade === grade) && (!group || row.group === group);
+        });
+      }
+
+      function fillDetailGroupOptions(kind) {
+        var select = document.getElementById("qualityDetailGroup");
+        var current = select.value;
+        var source = kind === "personal"
+          ? QUALITY_PERSONAL.filter(function (row) {
+              return row.term === document.getElementById("qualityPersonalTerm").value && (!document.getElementById("qualityPersonalGrade").value || row.grade === document.getElementById("qualityPersonalGrade").value);
+            })
+          : QUALITY_COLLECTIVE.filter(function (row) {
+              return row.term === document.getElementById("qualityCollectiveTerm").value && (!document.getElementById("qualityCollectiveGrade").value || row.grade === document.getElementById("qualityCollectiveGrade").value);
+            });
+        var groups = [];
+        source.forEach(function (row) {
+          if (groups.indexOf(row.group) === -1) groups.push(row.group);
+        });
+        select.innerHTML = '<option value="">全部备课组</option>' + groups.map(function (name) {
+          return "<option>" + name + "</option>";
+        }).join("");
+        select.value = groups.indexOf(current) === -1 ? "" : current;
+      }
+
+      function renderPersonalDetail() {
+        var rows = detailTeachers();
+        var list = document.getElementById("qualityDetailList");
+        if (!rows.length) {
+          list.innerHTML = '<div class="qa-empty">没有匹配的教师</div>';
+          document.getElementById("qualityDetailMain").innerHTML = '<div class="qa-empty">请调整左侧筛选或搜索条件</div>';
+          return;
+        }
+        if (!rows.some(function (row) { return row.name === qualityDetail.key; })) {
+          qualityDetail.key = rows[0].name;
+          qualityDetail.plan = 0;
+        }
+        list.innerHTML = rows.map(function (row) {
+          return '<button type="button" class="qa-item' + (row.name === qualityDetail.key ? " is-on" : "") + '" data-detail-teacher="' + row.name + '"><b>' + row.name + "</b><span>" + row.group + "</span></button>";
+        }).join("");
+        var teacher = rows.filter(function (row) { return row.name === qualityDetail.key; })[0];
+        var plans = teacherPlans(teacher);
+        if (qualityDetail.plan >= plans.length) qualityDetail.plan = 0;
+        var plan = plans[qualityDetail.plan];
+        document.getElementById("qualityDetailTitle").textContent = teacher.name + " · 个备质量分析";
+        document.getElementById("qualityDetailSub").textContent = teacher.group + " · 共 " + plans.length + " 份教案";
+        document.getElementById("qualityDetailMain").innerHTML =
+          '<div class="qa-tabs">' + plans.map(function (item, idx) {
+            return '<button type="button" class="sub-tab' + (idx === qualityDetail.plan ? " is-on" : "") + '" data-detail-plan="' + idx + '">' + item.title + "</button>";
+          }).join("") + "</div>" +
+          '<div class="eval-overall"><div><strong>本份教案整体评价</strong><p>' + gradeNote(plan.overall) + " 列表中的教师整体评估，由该教师各份教案的维度结果综合得到。</p></div><div class='eval-grade'>" + plan.overall + "</div></div>" +
+          '<div class="eval-grid">' + QUALITY_DIMS.map(function (dim, idx) {
+            return '<article class="eval-card"><header><h3>' + dim + "</h3><b>" + plan.scores[idx] + "</b></header><p>" + gradeNote(plan.scores[idx]) + "</p></article>";
+          }).join("") + "</div>" +
+          '<article class="plan-paper"><h3>教案预览 · ' + plan.title + "</h3><h4>学习目标</h4><p>" + plan.goal + "</p><h4>学习重点与难点</h4><p>" + plan.focus + "</p><h4>教学过程</h4><p>" + plan.process + "</p><h4>说明</h4><p>此处展示该教师上传教案的正文预览，便于对照上方评估结果查看原文。</p></article>";
+      }
+
+      function renderCollectiveDetail() {
+        var rows = detailGroups();
+        var list = document.getElementById("qualityDetailList");
+        document.getElementById("qualityDetailSearchWrap").hidden = true;
+        if (!rows.length) {
+          list.innerHTML = '<div class="qa-empty">没有匹配的备课组</div>';
+          document.getElementById("qualityDetailMain").innerHTML = '<div class="qa-empty">请调整左侧备课组筛选</div>';
+          return;
+        }
+        if (!rows.some(function (row) { return row.group === qualityDetail.key; })) {
+          qualityDetail.key = rows[0].group;
+          qualityDetail.record = 0;
+        }
+        list.innerHTML = rows.map(function (row) {
+          return '<button type="button" class="qa-item' + (row.group === qualityDetail.key ? " is-on" : "") + '" data-detail-group="' + row.group + '"><b>' + row.group + "</b><span>" + row.grade + "</span></button>";
+        }).join("");
+        var group = rows.filter(function (row) { return row.group === qualityDetail.key; })[0];
+        var records = groupRecords(group);
+        if (qualityDetail.record > records.length) qualityDetail.record = 0;
+        document.getElementById("qualityDetailTitle").textContent = group.group + " · 集备质量分析";
+        document.getElementById("qualityDetailSub").textContent = group.grade + " · " + records.length + " 条视频或语音记录";
+        var tabs = '<div class="qa-tabs"><button type="button" class="sub-tab' + (qualityDetail.record === 0 ? " is-on" : "") + '" data-detail-record="0">AI整体分析</button>' + records.map(function (item, idx) {
+          return '<button type="button" class="sub-tab' + (qualityDetail.record === idx + 1 ? " is-on" : "") + '" data-detail-record="' + (idx + 1) + '">' + item.kind + " · " + item.title.replace(group.group, "") + "</button>";
+        }).join("") + "</div>";
+        if (qualityDetail.record === 0) {
+          document.getElementById("qualityDetailMain").innerHTML = tabs +
+            '<section class="report-block"><h3>总体结论</h3><p>' + group.join + group.topic + group.depth + "</p></section>" +
+            '<section class="report-block"><h3>全员参与情况</h3><p>' + group.join + "</p><ul><li>按研讨次数统计到会和发言情况，未发言成员单独列出。</li><li>连续多次未发言时，建议备课组长在下次研讨中明确分工。</li></ul></section>" +
+            '<section class="report-block"><h3>通常讨论主题</h3><p>' + group.topic + "</p><ul><li>主题统计来自各次视频和语音转写中反复出现的讨论内容。</li><li>若讨论长期停留在进度安排，需要补充目标、活动和评价的对齐。</li></ul></section>" +
+            '<section class="report-block"><h3>讨论是否深入</h3><p>' + group.depth + "</p><ul><li>深入讨论通常会落到学生困难、活动调整和评价依据。</li><li>只确认进度、未说明理由的发言，不计入深入讨论。</li></ul></section>" +
+            '<p class="ai-note">以上三段总结，就是集备质量分析列表中该备课组对应三列的文字来源。</p>';
+          return;
+        }
+        var record = records[qualityDetail.record - 1];
+        document.getElementById("qualityDetailMain").innerHTML = tabs +
+          '<div class="media-player"><button type="button" class="media-play" id="qualityMediaPlay" aria-label="播放">▶</button><div><strong>' + record.title + "</strong><span>" + record.kind + " · " + record.duration + '</span></div><div class="media-bar"><i></i></div></div>' +
+          '<section class="report-block"><h3>智能速览</h3><p class="ai-note" style="text-align:left">智能内容由 AI 生成，用于辅助查看研讨记录。</p><h4>关键词</h4><div class="keyword-row">' + record.keywords.map(function (word) { return "<span>" + word + "</span>"; }).join("") + "</div><h4>全文概要</h4><p>" + record.summary + "</p><h4>章节速览</h4>" + record.chapters.map(function (chapter) {
+            return '<div class="chapter"><b>' + chapter.time + "　" + chapter.title + "</b><p>" + chapter.text + "</p></div>";
+          }).join("") + "</section>" +
+          '<section class="report-block"><h3>原文</h3><p class="ai-note" style="text-align:left">以下为该' + record.kind + '转写后的发言内容。</p>' + record.lines.map(function (line) {
+            return '<div class="transcript-line"><div class="who">' + line.who + "　" + line.time + "</div><p>" + line.text + "</p></div>";
+          }).join("") + "</section>";
+      }
+
+      function renderQualityDetail() {
+        if (qualityDetail.kind === "personal") renderPersonalDetail();
+        if (qualityDetail.kind === "collective") renderCollectiveDetail();
+      }
+
+      function openQualityDetail(kind, key) {
+        qualityDetail = { kind: kind, key: key, plan: 0, record: 0 };
+        document.getElementById("qualityDetailSearch").value = "";
+        document.getElementById("qualityDetailSearchWrap").hidden = kind !== "personal";
+        fillDetailGroupOptions(kind);
+        document.getElementById("qualityDetailGroup").value = kind === "personal"
+          ? document.getElementById("qualityPersonalGroup").value
+          : document.getElementById("qualityCollectiveGroup").value;
+        document.getElementById("qualityDetailMask").hidden = false;
+        renderQualityDetail();
+      }
+
+      function closeQualityDetail() {
+        document.getElementById("qualityDetailMask").hidden = true;
+      }
+
+      function chatScopeText(kind) {
+        if (kind === "personal") {
+          var rows = qualityPersonalRows();
+          return document.getElementById("qualityPersonalTerm").value + " · 当前列表 " + rows.length + " 位教师";
+        }
+        var groups = qualityCollectiveRows();
+        return document.getElementById("qualityCollectiveTerm").value + " · 当前列表 " + groups.length + " 个备课组";
+      }
+
+      function appendChat(role, text) {
+        var log = document.getElementById("qualityChatLog");
+        log.insertAdjacentHTML("beforeend", '<div class="chat-msg' + (role === "user" ? " is-user" : "") + '"><span>' + (role === "user" ? "我" : "AI分析") + "</span><p>" + text + "</p></div>");
+        log.parentElement.scrollTop = log.parentElement.scrollHeight;
+      }
+
+      function answerQualityChat(kind, question) {
+        if (kind === "personal") {
+          var rows = qualityPersonalRows();
+          var named = rows.filter(function (row) { return question.indexOf(row.name) !== -1; })[0];
+          if (named) return named.name + "当前整体评估为 " + named.overall + "。相对较弱的维度可在详情中按教案查看，建议先看成绩为 B 或 C 的维度。";
+          var weak = rows.filter(function (row) { return row.overall === "B" || row.overall === "C"; }).map(function (row) { return row.name; });
+          if (question.indexOf("哪些") !== -1 || question.indexOf("关注") !== -1) {
+            return weak.length ? "当前筛选范围内，建议优先关注：" + weak.join("、") + "。这些教师的整体评估为 B 或 C。" : "当前筛选范围内，教师整体评估都在 A- 及以上。";
+          }
+          return "当前列表共 " + rows.length + " 位教师。你可以问某位教师的整体评估，或问哪些教师需要优先关注。回答范围跟随列表上的学期、年级和备课组筛选。";
+        }
+        var groups = qualityCollectiveRows();
+        var hit = groups.filter(function (row) { return question.indexOf(row.group) !== -1; })[0];
+        if (hit) return hit.group + "：" + hit.join + hit.topic + hit.depth;
+        if (question.indexOf("参与") !== -1) {
+          return groups.map(function (row) { return row.group + "：" + row.join; }).join("");
+        }
+        if (question.indexOf("深入") !== -1) {
+          return groups.map(function (row) { return row.group + "：" + row.depth; }).join("");
+        }
+        return "当前列表共 " + groups.length + " 个备课组。你可以问某个备课组的参与情况、讨论主题或讨论是否深入。";
+      }
+
+      function openQualityChat(kind) {
+        qualityChatKind = kind;
+        document.getElementById("qualityChatTitle").textContent = kind === "personal" ? "个备质量 AI分析" : "集备质量 AI分析";
+        document.getElementById("qualityChatSub").textContent = chatScopeText(kind);
+        document.getElementById("qualityChatSuggest").innerHTML = (kind === "personal"
+          ? ["哪些教师需要优先关注？", "何杨的整体评估怎么样？"]
+          : ["各备课组参与情况如何？", "哪些讨论还不够深入？"]
+        ).map(function (text) {
+          return '<button type="button" data-chat-suggest="' + text + '">' + text + "</button>";
+        }).join("");
+        document.getElementById("qualityChatLog").innerHTML = "";
+        appendChat("ai", kind === "personal"
+          ? "可以问当前列表中的教师质量情况。我会按当前筛选范围回答。"
+          : "可以问当前列表中备课组的参与、主题和讨论深度。我会按当前筛选范围回答。");
+        document.getElementById("qualityChatInput").value = "";
+        document.getElementById("qualityChatMask").hidden = false;
+        document.getElementById("qualityChatInput").focus();
+      }
+
+      function sendQualityChat(text) {
+        var question = (text || document.getElementById("qualityChatInput").value).trim();
+        if (!question) return;
+        appendChat("user", question);
+        document.getElementById("qualityChatInput").value = "";
+        appendChat("ai", answerQualityChat(qualityChatKind, question));
+      }
+
       function setDeptTab(tab) {
         deptTab = tab;
         document.querySelectorAll("[data-dept-tab]").forEach(function (btn) {
@@ -1743,6 +2458,70 @@
       document.getElementById("qualityPersonalExport").addEventListener("click", function () {
         toast("已导出个备质量分析（示意）");
       });
+      document.getElementById("qualityPersonalAi").addEventListener("click", function () { openQualityChat("personal"); });
+      document.getElementById("qualityCollectiveAi").addEventListener("click", function () { openQualityChat("collective"); });
+      document.getElementById("qualityDetailClose").addEventListener("click", closeQualityDetail);
+      document.getElementById("qualityDetailGroup").addEventListener("change", function () {
+        qualityDetail.plan = 0;
+        qualityDetail.record = 0;
+        renderQualityDetail();
+      });
+      document.getElementById("qualityDetailSearch").addEventListener("input", function () {
+        qualityDetail.plan = 0;
+        renderQualityDetail();
+      });
+      document.getElementById("qualityDetailList").addEventListener("click", function (event) {
+        var teacher = event.target.closest("[data-detail-teacher]");
+        if (teacher) {
+          qualityDetail.key = teacher.getAttribute("data-detail-teacher");
+          qualityDetail.plan = 0;
+          renderQualityDetail();
+          return;
+        }
+        var group = event.target.closest("[data-detail-group]");
+        if (group) {
+          qualityDetail.key = group.getAttribute("data-detail-group");
+          qualityDetail.record = 0;
+          renderQualityDetail();
+        }
+      });
+      document.getElementById("qualityDetailMain").addEventListener("click", function (event) {
+        var plan = event.target.closest("[data-detail-plan]");
+        if (plan) {
+          qualityDetail.plan = Number(plan.getAttribute("data-detail-plan"));
+          renderQualityDetail();
+          return;
+        }
+        var record = event.target.closest("[data-detail-record]");
+        if (record) {
+          qualityDetail.record = Number(record.getAttribute("data-detail-record"));
+          renderQualityDetail();
+          return;
+        }
+        if (event.target.closest("#qualityMediaPlay")) toast("播放研讨记录（示意）");
+      });
+      document.getElementById("qualityChatClose").addEventListener("click", function () {
+        document.getElementById("qualityChatMask").hidden = true;
+      });
+      document.getElementById("qualityChatMask").addEventListener("click", function (event) {
+        if (event.target.id === "qualityChatMask") document.getElementById("qualityChatMask").hidden = true;
+      });
+      document.getElementById("qualityChatSend").addEventListener("click", function () { sendQualityChat(); });
+      document.getElementById("qualityChatInput").addEventListener("keydown", function (event) {
+        if (event.key === "Enter") sendQualityChat();
+      });
+      document.getElementById("qualityChatSuggest").addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-chat-suggest]");
+        if (btn) sendQualityChat(btn.getAttribute("data-chat-suggest"));
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        if (!document.getElementById("qualityChatMask").hidden) {
+          document.getElementById("qualityChatMask").hidden = true;
+          return;
+        }
+        if (!document.getElementById("qualityDetailMask").hidden) closeQualityDetail();
+      });
       document.getElementById("deptSearch").addEventListener("input", renderDeptCheck);
       document.getElementById("deptCheckExport").addEventListener("click", function () { toast("已导出个备检查明细（示意）"); });
       document.getElementById("deptResourceExport").addEventListener("click", function () { toast("已导出个备情况（CSV）"); });
@@ -1823,18 +2602,14 @@
         if (qualityPersonal) {
           event.preventDefault();
           var personalRow = qualityPersonalRows()[Number(qualityPersonal.getAttribute("data-quality-personal"))];
-          var personalLines = [["所在备课组", personalRow.group], ["整体评估", personalRow.overall]];
-          QUALITY_DIMS.forEach(function (dim, dimIdx) {
-            personalLines.push([dim, personalRow.scores[dimIdx]]);
-          });
-          openDetail(personalRow.name + " · 个备质量分析", personalLines);
+          openQualityDetail("personal", personalRow.name);
           return;
         }
         var qualityCollective = event.target.closest("[data-quality-collective]");
         if (qualityCollective) {
           event.preventDefault();
           var collectiveRow = qualityCollectiveRows()[Number(qualityCollective.getAttribute("data-quality-collective"))];
-          openDetail(collectiveRow.group + " · 集备质量分析", [["年级", collectiveRow.grade], ["全员参与情况", collectiveRow.join], ["通常讨论主题", collectiveRow.topic], ["讨论是否深入", collectiveRow.depth]]);
+          openQualityDetail("collective", collectiveRow.group);
         }
       });
 
