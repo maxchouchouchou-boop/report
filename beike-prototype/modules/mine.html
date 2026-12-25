@@ -1,0 +1,3258 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>我的备课 · 果之</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/module.css" />
+  <style>
+    /* 我的备课 · 三栏工作台（嵌在壳层 iframe 内） */
+    html, body.mod {
+      height: 100%;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .mod-page.mine-page {
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 方案 A/B 悬浮切换：不占文档流，不影响布局 */
+    .mine-scheme-float {
+      position: fixed;
+      top: 12px;
+      right: 16px;
+      z-index: 320;
+      display: inline-flex;
+      align-items: center;
+      gap: 0;
+      padding: 3px;
+      border: 1px solid var(--gz-line);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 6px 18px rgba(28, 40, 52, 0.14);
+      pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .mine-scheme-float.is-dragging {
+      cursor: grabbing;
+      box-shadow: 0 10px 28px rgba(28, 40, 52, 0.22);
+    }
+
+    .mine-scheme-tab {
+      height: 28px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .mine-scheme-tab:hover {
+      color: var(--gz-ink);
+      background: var(--gz-surface-muted);
+    }
+
+    .mine-scheme-tab.is-on {
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+      font-weight: 650;
+    }
+
+    .mine-scheme-pane {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mine-scheme-pane[hidden] {
+      display: none !important;
+    }
+
+    .mine-work {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      /* 左栏 + 备课工作台（中栏+右轨） */
+      grid-template-columns: 220px minmax(0, 1fr);
+      background: #fff;
+    }
+
+    .mine-prep-stage {
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 76px;
+      background: #fff;
+    }
+
+    /* 方案 B 首页：进度表 */
+    .mine-b-home {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    .mine-b-home-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--gz-line);
+    }
+
+    .mine-b-home-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      align-items: center;
+      font-size: 13px;
+      color: var(--gz-ink-2);
+    }
+
+    .mine-b-home-meta strong {
+      color: var(--gz-ink);
+      font-weight: 700;
+    }
+
+    .mine-b-home-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 8px 16px 20px;
+    }
+
+    .mine-b-ops {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .mine-b-ops .btn-ghost,
+    .mine-b-ops .btn-enter {
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-enter {
+      border: 1px solid var(--gz-blue);
+      background: var(--gz-blue);
+      color: #fff;
+    }
+
+    .btn-enter:hover {
+      background: var(--gz-blue-hover);
+      border-color: var(--gz-blue-hover);
+    }
+
+    /* 方案 B：进入备课全屏（盖住一二级导航） */
+    .b-prep-full {
+      position: fixed;
+      inset: 0;
+      z-index: 260;
+      display: none;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    .b-prep-full.is-open {
+      display: flex;
+    }
+
+    .b-prep-full-bar {
+      flex: 0 0 auto;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--gz-line);
+      background: #fff;
+    }
+
+    .b-prep-full-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      color: var(--gz-ink);
+    }
+
+    .b-prep-full-back:hover {
+      color: var(--gz-blue);
+    }
+
+    .b-prep-full-back svg {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+    }
+
+    .b-prep-full-title {
+      font-size: 14px;
+      font-weight: 650;
+      color: inherit;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .b-prep-full-host {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .b-prep-full-host .mine-prep-stage,
+    .b-prep-full .mine-prep-stage {
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* —— 左栏 —— */
+    .mine-left {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-right: 1px solid var(--gz-line);
+      background: #fbfcfe;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .mine-scope {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 8px 8px;
+    }
+
+    .mine-scope-select {
+      appearance: none;
+      -webkit-appearance: none;
+      height: 32px;
+      min-width: 0;
+      flex: 1 1 0;
+      padding: 0 22px 0 8px;
+      border: 1px solid var(--gz-line);
+      border-radius: 10px;
+      background: #fff
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'%3E%3Cpath d='M1 1.2 5 5.2 9 1.2' fill='none' stroke='%23606b78' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        no-repeat right 7px center;
+      color: var(--gz-ink);
+      font-size: 11px;
+      font-weight: 500;
+      box-shadow: 0 1px 3px rgba(28, 40, 52, 0.06);
+      cursor: pointer;
+      box-sizing: border-box;
+    }
+
+    .mine-scope-select:hover {
+      border-color: var(--gz-line-strong);
+    }
+
+    .mine-scope-select:focus {
+      outline: none;
+      border-color: var(--gz-blue-mid);
+      box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.12);
+    }
+
+    .mine-scope-select.is-term,
+    .mine-scope-select.is-group {
+      width: auto;
+      max-width: none;
+    }
+
+    .mine-filter {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 0;
+      padding: 0 8px 8px;
+      border-bottom: 1px solid var(--gz-line);
+    }
+
+    .mine-filter-btn {
+      flex: 1;
+      height: 30px;
+      border: 1px solid var(--gz-line);
+      background: var(--gz-surface);
+      color: var(--gz-ink-2);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 0 2px;
+    }
+
+    .mine-filter-btn:first-child {
+      border-radius: var(--gz-radius-sm) 0 0 var(--gz-radius-sm);
+    }
+
+    .mine-filter-btn:last-child {
+      border-radius: 0 var(--gz-radius-sm) var(--gz-radius-sm) 0;
+    }
+
+    .mine-filter-btn + .mine-filter-btn {
+      margin-left: -1px;
+    }
+
+    .mine-filter-btn:hover {
+      color: var(--gz-ink);
+      background: var(--gz-surface-muted);
+      z-index: 1;
+    }
+
+    .mine-filter-btn.is-on {
+      position: relative;
+      z-index: 2;
+      border-color: var(--gz-blue);
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+      font-weight: 650;
+    }
+
+    .mine-tree {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 8px 8px 12px;
+    }
+
+    .tree-group + .tree-group { margin-top: 8px; }
+
+    .tree-branch,
+    .tree-leaf {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      border-radius: 6px;
+    }
+
+    .tree-branch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+      padding: 6px 8px;
+      color: var(--gz-ink);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: #eef2f7;
+      color: #3a4a5c;
+    }
+
+    .tree-branch:hover { background: #e6ecf4; }
+
+    .tree-branch-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tree-chev {
+      width: 12px;
+      height: 12px;
+      flex: 0 0 12px;
+      color: var(--gz-ink-3);
+      transition: transform .15s ease;
+    }
+
+    .tree-group.is-collapsed .tree-chev { transform: rotate(-90deg); }
+    .tree-group.is-collapsed .tree-kids { display: none; }
+
+    .tree-kids {
+      margin-top: 2px;
+      padding-left: 12px;
+      border-left: 1px solid #e2e8f0;
+      margin-left: 12px;
+    }
+
+    .tree-kids .tree-kids {
+      margin-left: 8px;
+      padding-left: 10px;
+    }
+
+    .tree-leaf {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 6px 6px 6px 8px;
+      margin: 1px 0;
+      color: var(--gz-ink);
+      font-size: 13px;
+    }
+
+    .tree-leaf:hover { background: #f3f7fc; }
+    .tree-leaf.is-on {
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+      font-weight: 600;
+    }
+
+    .tree-leaf-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+
+    .tree-hours {
+      flex: 0 0 auto;
+      font-size: 11px;
+      color: var(--gz-ink-3);
+      font-weight: 500;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tree-leaf.is-on .tree-hours { color: #5b86d6; }
+
+    .tree-leaf .st {
+      flex: 0 0 auto;
+    }
+
+    .st {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 20px;
+      min-width: 34px;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+    }
+
+    .st-ok { background: var(--gz-ok-soft); color: var(--gz-ok); }
+    .st-todo { background: var(--gz-warn-soft); color: var(--gz-warn); }
+
+    .mine-progress {
+      flex: 0 0 auto;
+      padding: 8px 8px 10px;
+      border-top: 1px solid var(--gz-line);
+      background: #fff;
+    }
+
+    .progress-btn {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border: 1px solid var(--gz-line);
+      border-radius: var(--gz-radius);
+      background: linear-gradient(180deg, #fff 0%, #f7faff 100%);
+      text-align: left;
+      box-shadow: var(--gz-shadow);
+    }
+
+    .progress-btn:hover {
+      border-color: var(--gz-blue-mid);
+      background: #f5f9ff;
+    }
+
+    .progress-btn:focus-visible {
+      outline: 2px solid var(--gz-blue-mid);
+      outline-offset: 1px;
+    }
+
+    .progress-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--gz-ink);
+    }
+
+    .progress-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gz-blue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--gz-page-deep);
+      overflow: hidden;
+    }
+
+    .progress-bar > i {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #4c8dff, var(--gz-blue));
+      transition: width .25s ease;
+    }
+
+    /* —— 中栏 —— */
+    .mine-center {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: #fff;
+    }
+
+    .res-tabs {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 16px 0;
+      border-bottom: 1px solid var(--gz-line);
+    }
+
+    .res-tab {
+      position: relative;
+      height: 40px;
+      padding: 0 16px;
+      border: 0;
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .res-tab:hover { color: var(--gz-ink); }
+
+    .res-tab.is-on {
+      color: var(--gz-blue);
+      font-weight: 650;
+    }
+
+    .res-tab.is-on::after {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: -1px;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+      background: var(--gz-blue);
+    }
+
+    .res-stage {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px 20px 40px;
+      background:
+        radial-gradient(680px 280px at 50% 18%, rgba(31, 111, 235, 0.05), transparent 60%),
+        #fff;
+    }
+
+    .res-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      width: min(440px, 100%);
+      text-align: center;
+    }
+
+    .res-empty-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--gz-ink);
+    }
+
+    .res-empty-desc {
+      margin: -8px 0 0;
+      font-size: 13px;
+      color: var(--gz-ink-3);
+      line-height: 1.6;
+    }
+
+    .res-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .add-wrap { position: relative; }
+
+    .add-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      min-width: 196px;
+      padding: 6px;
+      background: #fff;
+      border: 1px solid var(--gz-line);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(28, 40, 52, 0.14);
+      text-align: left;
+    }
+
+    .add-menu button {
+      display: block;
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--gz-ink);
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .add-menu button:hover {
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+    }
+
+    .btn-ai {
+      height: 36px;
+      padding: 0 16px;
+      border: 1px solid transparent;
+      border-radius: var(--gz-radius-sm);
+      background: linear-gradient(135deg, #376bff 0%, #1f6feb 100%);
+      color: #fff;
+      font-weight: 650;
+      box-shadow: 0 6px 16px rgba(31, 111, 235, 0.22);
+    }
+
+    .btn-ai:hover { filter: brightness(1.04); }
+
+    .btn-plus {
+      height: 36px;
+      padding: 0 14px;
+      font-weight: 600;
+    }
+
+    /* —— 右栏 —— */
+    .mine-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 14px 6px;
+      border-left: 1px solid var(--gz-line);
+      background: #fbfcfe;
+    }
+
+    .rail-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      min-height: 78px;
+      padding: 10px 2px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 11px;
+      line-height: 1.25;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .rail-btn:hover {
+      background: #fff;
+      border-color: var(--gz-line);
+      color: var(--gz-blue);
+      box-shadow: var(--gz-shadow);
+    }
+
+    .rail-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: var(--gz-surface-muted);
+      color: inherit;
+    }
+
+    .rail-btn:hover .rail-ico { background: var(--gz-blue-soft); }
+
+    .rail-ico svg { width: 20px; height: 20px; display: block; }
+
+    /* —— AI 全屏弹窗（对齐首页课时/单元教学设计） —— */
+    .ai-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(28, 40, 52, 0.42);
+      display: none;
+      flex-direction: column;
+      padding: 18px;
+    }
+
+    .ai-mask.is-open {
+      display: flex;
+    }
+
+    .ai-close {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--gz-ink-3);
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .ai-close:hover {
+      background: var(--gz-surface-muted);
+      color: var(--gz-ink);
+    }
+
+    .ai-close svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .ai-dialog {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #f7f9fc;
+      border-radius: 14px;
+      border: 1px solid #e5eaf2;
+      box-shadow: 0 24px 60px rgba(28, 40, 52, 0.22);
+      overflow: hidden;
+    }
+
+    .ai-head {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: #fff;
+      border-bottom: 1px solid var(--gz-line);
+    }
+
+    .ai-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gz-ink);
+    }
+
+    .ai-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 24px 40px;
+    }
+
+    .workspace {
+      width: min(880px, 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mode-tabs {
+      display: inline-flex;
+      background: #eef1f6;
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 20px;
+    }
+
+    .mode-tab {
+      min-width: 156px;
+      height: 42px;
+      padding: 0 28px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #5b6575;
+      font-size: 15px;
+      font-weight: 500;
+    }
+
+    .mode-tab.is-on {
+      background: #fff;
+      color: #376bff;
+      font-weight: 650;
+      box-shadow: 0 1px 2px rgba(28, 40, 52, 0.06);
+    }
+
+    .composer {
+      width: 100%;
+      background: #fff;
+      border: 1px solid #e5eaf2;
+      border-radius: 12px;
+      overflow: visible;
+    }
+
+    .composer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #eef1f6;
+      min-height: 62px;
+    }
+
+    .dd { position: relative; flex-shrink: 0; }
+
+    .dd-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 168px;
+      max-width: 420px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid #e4e9f1;
+      border-radius: 8px;
+      background: #f5f7fa;
+      color: #344054;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    .dd-trigger:hover { border-color: #c9d4e4; background: #f0f3f8; }
+
+    .dd-text {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dd-text.is-ph { color: #98a2b3; }
+
+    .dd-chev {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+      color: #98a2b3;
+    }
+
+    .hours-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid #e4e9f1;
+      border-radius: 8px;
+      background: #f5f7fa;
+      color: #344054;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .hours-chip strong {
+      font-weight: 650;
+      color: #2f6fed;
+      margin: 0 2px;
+    }
+
+    .composer-body { position: relative; min-height: 220px; }
+
+    .prompt {
+      display: block;
+      width: 100%;
+      min-height: 220px;
+      border: 0;
+      resize: vertical;
+      padding: 20px 18px 58px;
+      background: transparent;
+      color: #1f2937;
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .prompt::placeholder { color: #a8b0bd; }
+    .prompt:focus { outline: none; }
+
+    .composer-foot {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .composer-foot > * { pointer-events: auto; }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: #98a2b3;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .icon-btn:hover { background: #f5f7fa; color: #667085; }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 10px;
+      background: #376bff;
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .send-btn:hover { background: #2f5ff0; }
+
+
+    /* —— 资源列表态 —— */
+    .res-stage { position: relative; }
+    .res-stage.has-list {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      place-items: stretch;
+      padding: 0;
+      background: #fff;
+      overflow: hidden;
+      width: 100%;
+    }
+    .res-stage.has-list .res-empty { display: none; }
+    .res-list-panel {
+      display: none;
+      flex: 1 1 auto;
+      height: 100%;
+      width: 100%;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+    }
+    .res-stage.has-list .res-list-panel { display: flex; }
+    .res-list-toolbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--gz-line);
+    }
+    .res-count { font-size: 13px; color: var(--gz-blue); font-weight: 600; }
+    .res-list-toolbar .res-actions { gap: 8px; }
+    .res-list {
+      flex: 1;
+      overflow: auto;
+      padding: 0 16px 16px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .res-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px 12px;
+      border-bottom: 1px solid var(--gz-line);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .res-row:hover { background: #f8fbff; }
+    .res-row:focus-visible {
+      outline: 2px solid var(--gz-blue-mid);
+      outline-offset: 1px;
+    }
+    .file-ico {
+      width: 40px; height: 44px; border-radius: 6px;
+      display: grid; place-items: center;
+      color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .02em;
+      flex-shrink: 0;
+    }
+    .file-ico.doc { background: linear-gradient(180deg,#5b9cff,#2f6fed); }
+    .file-ico.ppt { background: linear-gradient(180deg,#ff9a5b,#e6862f); }
+    .file-ico.pdf { background: linear-gradient(180deg,#ff7b7b,#e14b4b); }
+    .file-ico.vod { background: linear-gradient(180deg,#9b7bff,#6b4de8); }
+    .res-row-main { min-width: 0; }
+    .res-row-title {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--gz-ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .res-row-meta { margin-top: 4px; font-size: 12px; color: var(--gz-ink-3); }
+    .res-row-ops {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .res-icon-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--gz-ink-3);
+      display: inline-grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .res-icon-btn:hover {
+      background: var(--gz-surface-muted);
+      color: var(--gz-ink);
+    }
+    .res-icon-btn.is-danger {
+      width: 36px;
+      height: 36px;
+      color: #98a2b3;
+    }
+    .res-icon-btn.is-danger:hover {
+      background: var(--gz-bad-soft);
+      color: var(--gz-bad);
+    }
+    .res-icon-btn svg {
+      width: 16px;
+      height: 16px;
+    }
+    .res-icon-btn.is-danger svg {
+      width: 20px;
+      height: 20px;
+    }
+    .res-more {
+      position: relative;
+    }
+    .res-more-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      min-width: 112px;
+      padding: 6px;
+      border: 1px solid var(--gz-line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 10px 28px rgba(28, 40, 52, 0.14);
+      z-index: 20;
+    }
+    .res-more-menu[hidden] { display: none !important; }
+    .res-more-menu button {
+      display: block;
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--gz-ink);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .res-more-menu button:hover {
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+    }
+    .res-list-panel,
+    .res-stage.has-list {
+      width: 100%;
+      max-width: none;
+    }
+    .mine-center,
+    .mine-prep-stage,
+    .b-prep-full-host .mine-prep-stage {
+      width: 100%;
+      max-width: none;
+    }
+
+    .add-submenu {
+      position: absolute;
+      top: 0; left: calc(100% + 4px);
+      min-width: 132px; padding: 6px;
+      background: #fff; border: 1px solid var(--gz-line);
+      border-radius: 8px; box-shadow: 0 12px 32px rgba(28,40,52,.14);
+      z-index: 13;
+    }
+    .add-submenu::before {
+      content: ""; position: absolute; top: 14px; left: -6px;
+      width: 10px; height: 10px; background: #fff;
+      border-left: 1px solid var(--gz-line); border-bottom: 1px solid var(--gz-line);
+      transform: rotate(45deg);
+    }
+    .add-submenu button {
+      display: block; width: 100%; height: 34px; padding: 0 12px;
+      border: 0; border-radius: 7px; background: transparent;
+      color: var(--gz-ink-2); font-size: 13px; text-align: left;
+    }
+    .add-submenu button:hover { background: var(--gz-blue-soft); color: var(--gz-blue); }
+    .add-menu .has-sub { position: relative; }
+    .view-toggle {
+      display: inline-flex; gap: 2px; margin-left: auto; vertical-align: middle;
+    }
+    .view-toggle button {
+      width: 28px; height: 28px; border: 0; border-radius: 6px;
+      background: transparent; color: var(--gz-ink-3);
+      display: grid; place-items: center; padding: 0;
+    }
+    .view-toggle button.is-on { color: var(--gz-blue); background: var(--gz-blue-soft); }
+    .view-toggle svg { width: 16px; height: 16px; }
+
+    /* —— 遮罩 / 通用弹窗 —— */
+    .dlg-mask {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(28,40,52,.36);
+      display: none; place-items: center; padding: 24px;
+    }
+    .dlg-mask.is-open { display: grid; }
+    .dlg {
+      width: min(920px, 100%);
+      max-height: min(860px, calc(100vh - 48px));
+      background: #fff; border-radius: 10px;
+      border: 1px solid var(--gz-line);
+      box-shadow: 0 18px 48px rgba(28,40,52,.2);
+      display: flex; flex-direction: column; min-height: 0;
+    }
+    .dlg.sm { width: min(480px, 100%); }
+    .dlg.md { width: min(720px, 100%); }
+    .dlg.lg { width: min(980px, 100%); }
+    .dlg-h {
+      flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--gz-line);
+      font-size: 16px; font-weight: 700;
+    }
+    .dlg-b { flex: 1; min-height: 0; overflow: auto; padding: 14px 16px; }
+    .dlg-f {
+      flex: 0 0 auto;
+      display: flex; justify-content: center; gap: 12px;
+      padding: 12px 16px 16px; border-top: 1px solid var(--gz-line);
+    }
+    .xbtn {
+      width: 30px; height: 30px; border: 0; border-radius: 8px;
+      background: transparent; color: var(--gz-ink-3);
+      display: grid; place-items: center; padding: 0;
+    }
+    .xbtn:hover { background: var(--gz-surface-muted); color: var(--gz-ink); }
+    .xbtn svg { width: 16px; height: 16px; }
+
+    .dlg-sub { margin: 0 0 12px; color: var(--gz-ink-2); font-size: 13px; font-weight: 500; }
+    .search-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+    }
+    .search-row label { font-size: 13px; color: var(--gz-ink-2); white-space: nowrap; }
+    .search-box {
+      flex: 1; height: 34px; padding: 0 34px 0 10px;
+      border: 1px solid var(--gz-line); border-radius: 6px; background: #fff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='11' cy='11' r='7' stroke='%239aa6b5' stroke-width='2'/%3E%3Cpath d='M20 20l-3.5-3.5' stroke='%239aa6b5' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+    }
+
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th, .data-table td {
+      padding: 10px 12px; border-bottom: 1px solid var(--gz-line);
+      text-align: left; vertical-align: middle;
+    }
+    .data-table th {
+      background: #f2f5fa; color: var(--gz-ink-2); font-weight: 600; font-size: 12px;
+    }
+    .data-table tbody tr:hover { background: #f8fbff; }
+    .chk { width: 16px; height: 16px; accent-color: var(--gz-blue); }
+    .file-cell { display: flex; align-items: center; gap: 8px; }
+    .mini-ico {
+      width: 22px; height: 26px; border-radius: 3px; color: #fff;
+      display: grid; place-items: center; font-size: 8px; font-weight: 800; flex-shrink: 0;
+    }
+    .pager {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 12px; color: var(--gz-ink-2); font-size: 12px;
+    }
+    .pager button {
+      width: 28px; height: 28px; border: 1px solid var(--gz-line);
+      border-radius: 6px; background: #fff;
+    }
+    .pager .page-on {
+      min-width: 28px; height: 28px; border-radius: 6px;
+      background: var(--gz-blue); color: #fff; display: grid; place-items: center; font-weight: 650;
+    }
+
+    /* 右侧抽屉：备课进度 */
+    .drawer-mask {
+      position: fixed; inset: 0; z-index: 45;
+      background: rgba(28,40,52,.28); display: none;
+    }
+    .drawer-mask.is-open { display: block; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 46;
+      width: min(560px, 92vw); background: #fff;
+      border-left: 1px solid var(--gz-line);
+      box-shadow: -12px 0 32px rgba(28,40,52,.14);
+      transform: translateX(100%); transition: transform .2s ease;
+      display: flex; flex-direction: column;
+    }
+    .drawer.is-open { transform: translateX(0); }
+    .drawer-h {
+      flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px 10px; font-weight: 700; font-size: 16px;
+    }
+    .drawer-title { font-weight: 700; font-size: 16px; color: var(--gz-ink); }
+    .drawer-sub {
+      flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 0 16px 12px;
+      border-bottom: 1px solid var(--gz-line);
+    }
+    .drawer-sub-left {
+      display: flex; align-items: baseline; gap: 14px;
+      min-width: 0; flex-wrap: wrap;
+      font-size: 13px; color: var(--gz-ink-2);
+    }
+    .drawer-sub-left strong {
+      font-weight: 650; color: var(--gz-blue); font-variant-numeric: tabular-nums;
+    }
+    .drawer-hours {
+      color: var(--gz-ink-2); font-variant-numeric: tabular-nums;
+    }
+    .drawer-tools { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .drawer-tools .btn {
+      height: 30px; padding: 0 12px; font-size: 13px; font-weight: 600;
+    }
+    .drawer-b { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px 20px; }
+    .progress-branch td {
+      background: #f7f9fc; color: var(--gz-ink-2); font-weight: 650; font-size: 12px;
+    }
+    .progress-leaf-name { display: inline; vertical-align: middle; }
+    .tag-reprep {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      margin-left: 8px;
+      padding: 0 6px;
+      border: 1px solid var(--gz-blue);
+      border-radius: 3px;
+      background: #fff;
+      color: var(--gz-blue);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    .progress-indent-1 { padding-left: 18px !important; }
+    .progress-indent-2 { padding-left: 32px !important; }
+    .progress-indent-3 { padding-left: 46px !important; }
+
+    /* 选择我的资源 filters */
+    .filter-block { margin-bottom: 10px; }
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; margin-bottom: 8px; }
+    .filter-label { width: 64px; flex: 0 0 64px; font-size: 13px; color: var(--gz-ink-2); line-height: 28px; }
+    .filter-tags { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+    .ftag {
+      height: 28px; padding: 0 10px; border: 0; border-radius: 4px;
+      background: transparent; color: var(--gz-ink-2); font-size: 12px;
+    }
+    .ftag.is-on { background: var(--gz-blue); color: #fff; font-weight: 650; }
+    .mine-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--gz-line); margin: 0 0 12px; }
+    .mine-tab {
+      height: 38px; border: 0; background: transparent; color: var(--gz-ink-2); font-size: 14px;
+      border-bottom: 2px solid transparent; margin-bottom: -1px;
+    }
+    .mine-tab.is-on { color: var(--gz-blue); font-weight: 650; border-bottom-color: var(--gz-blue); }
+    .mine-res-item {
+      display: grid; grid-template-columns: 18px 48px minmax(0,1fr);
+      gap: 10px; align-items: start; padding: 12px 4px;
+      border-bottom: 1px solid var(--gz-line);
+    }
+    .mine-res-title { font-weight: 650; font-size: 14px; }
+    .mine-res-meta { margin-top: 4px; font-size: 12px; color: var(--gz-ink-3); }
+    .meta-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .meta-tags span {
+      height: 22px; padding: 0 8px; border-radius: 4px;
+      background: #f0f3f8; color: var(--gz-ink-2); font-size: 11px; line-height: 22px;
+    }
+
+    /* 本地文件选择（图3示意） */
+    .finder {
+      display: grid; grid-template-columns: 180px 1fr; min-height: 360px;
+      border: 1px solid var(--gz-line); border-radius: 8px; overflow: hidden;
+    }
+    .finder-side { background: #f5f7fa; padding: 10px; border-right: 1px solid var(--gz-line); }
+    .finder-side button {
+      display: block; width: 100%; text-align: left; height: 30px; padding: 0 10px;
+      border: 0; border-radius: 6px; background: transparent; color: var(--gz-ink-2); font-size: 13px;
+    }
+    .finder-side button.is-on { background: #dce9ff; color: var(--gz-blue); font-weight: 650; }
+    .finder-main { padding: 8px 0; overflow: auto; max-height: 380px; }
+    .finder-group { padding: 6px 12px; font-size: 12px; color: var(--gz-ink-3); font-weight: 650; }
+    .finder-file {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      padding: 8px 12px; border: 0; background: transparent; text-align: left; font-size: 13px;
+    }
+    .finder-file:hover, .finder-file.is-on { background: #eaf2fe; }
+
+    /* 表单 */
+    .form-grid { display: grid; grid-template-columns: 88px 1fr; gap: 10px 12px; align-items: center; }
+    .form-grid label { font-size: 13px; color: var(--gz-ink-2); }
+    .form-grid label .req { color: var(--gz-bad); margin-right: 2px; }
+    .form-grid .field, .form-grid select, .form-grid input[type=text], .form-grid input[type=date] {
+      width: 100%; height: 34px; border: 1px solid var(--gz-line); border-radius: 6px; padding: 0 10px; background: #fff;
+    }
+    .sec-title {
+      display: flex; align-items: center; gap: 8px;
+      margin: 16px 0 12px; font-weight: 700; color: #2f4f9a; font-size: 14px;
+    }
+    .sec-title::before {
+      content: ""; width: 3px; height: 14px; border-radius: 2px; background: var(--gz-blue);
+    }
+    .invite-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .invite-links button { border: 0; background: transparent; color: var(--gz-blue); font-size: 13px; padding: 0; }
+    .invite-box {
+      margin-top: 10px; min-height: 72px; border: 1px solid var(--gz-line);
+      border-radius: 8px; padding: 10px; background: #fafbfd;
+    }
+    .char-wrap { position: relative; }
+    .char-wrap input { width: 100%; height: 40px; padding: 0 48px 0 10px; border: 1px solid var(--gz-line); border-radius: 8px; }
+    .char-count { position: absolute; right: 10px; bottom: 10px; font-size: 12px; color: var(--gz-ink-3); }
+    .reflect-box {
+      width: 100%; min-height: 110px; border: 1px solid var(--gz-line);
+      border-radius: 8px; padding: 10px 12px; resize: vertical;
+    }
+    .reflect-item {
+      border: 1px solid var(--gz-line); border-radius: 8px; padding: 12px; background: #fff; margin-top: 10px;
+    }
+    .reflect-item p { margin: 0 0 8px; line-height: 1.7; color: var(--gz-ink); font-size: 13px; }
+    .tag-done {
+      display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
+      border-radius: 4px; background: #e6f6ef; color: #1f7a4d; font-size: 12px; font-weight: 650;
+    }
+    .export-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 13px; color: var(--gz-ink-2); }
+    .time-row { display: flex; gap: 8px; }
+    .time-row > * { flex: 1; }
+    .upload-hint { font-size: 12px; color: var(--gz-ink-3); margin-left: 8px; }
+    .attach-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .attach-list div { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .ok-dot { color: #1f7a4d; font-weight: 700; }
+
+    @media (max-width: 960px) {
+      .mine-work {
+        grid-template-columns: 168px minmax(0, 1fr);
+      }
+      .mine-prep-stage {
+        grid-template-columns: minmax(0, 1fr) 68px;
+      }
+    }
+  </style>
+</head>
+<body class="mod">
+  <div class="mine-scheme-float" id="mineSchemeFloat" role="tablist" aria-label="方案 A / 方案 B">
+    <button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="a" id="schemeTabA">方案 A</button>
+    <button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="b" id="schemeTabB">方案 B</button>
+  </div>
+
+  <div class="mod-page mine-page" id="minePage" data-scheme="b">
+    <div class="mine-scheme-pane" data-scheme-pane="a" id="schemePaneA" hidden>
+    <div class="mine-work" id="mineWork">
+      <!-- 左：筛选 + 方案目录树 + 进度 -->
+      <aside class="mine-left" aria-label="备课方案">
+        <div class="mine-scope" aria-label="学期与备课组筛选">
+          <label class="visually-hidden" for="filterTerm">学期</label>
+          <select id="filterTerm" class="mine-scope-select is-term" title="学期">
+            <option value="2025-2026-1" selected>2025-2026学年 上学期</option>
+            <option value="2024-2025-2">2024-2025学年 下学期</option>
+            <option value="2024-2025-1">2024-2025学年 上学期</option>
+          </select>
+          <label class="visually-hidden" for="filterGroup">备课组</label>
+          <select id="filterGroup" class="mine-scope-select is-group" title="备课组">
+            <option value="all" selected>全部备课组</option>
+            <option value="yw">初一语文备课组</option>
+            <option value="sx">初一数学备课组</option>
+            <option value="yy">初一英语备课组</option>
+          </select>
+        </div>
+        <div class="mine-filter" role="tablist" aria-label="备课状态筛选">
+          <button type="button" class="mine-filter-btn is-on" role="tab" aria-selected="true" data-filter="all">全部</button>
+          <button type="button" class="mine-filter-btn" role="tab" aria-selected="false" data-filter="done">已备</button>
+          <button type="button" class="mine-filter-btn" role="tab" aria-selected="false" data-filter="todo">未备</button>
+        </div>
+
+        <div class="mine-tree" id="schemeTree" aria-label="备课方案结构树"></div>
+
+        <div class="mine-progress">
+          <button type="button" class="progress-btn" id="btnProgress" title="查看备课进度">
+            <div class="progress-top">
+              <span class="progress-label">备课进度</span>
+              <span class="progress-val" id="progressPct">0%</span>
+            </div>
+            <div class="progress-bar" aria-hidden="true"><i id="progressBar"></i></div>
+          </button>
+        </div>
+      </aside>
+
+      <!-- 中+右：备课工作台（方案 B 全屏时整体移入弹层，交互复用） -->
+      <div class="mine-prep-stage" id="prepWorkbench">
+        <section class="mine-center" aria-label="备课资源区">
+          <div class="res-tabs" role="tablist" aria-label="资源类型">
+            <button type="button" class="res-tab is-on" role="tab" aria-selected="true" data-res="教案">教案</button>
+            <button type="button" class="res-tab" role="tab" aria-selected="false" data-res="课件">课件</button>
+            <button type="button" class="res-tab" role="tab" aria-selected="false" data-res="习题">习题</button>
+          </div>
+
+          <div class="res-stage" id="resStage">
+            <div class="res-empty" id="resEmpty">
+              <p class="res-empty-title" id="resEmptyTitle">当前课时暂无教案</p>
+              <p class="res-empty-desc">可添加资源，或使用 AI 备课快速生成教学设计</p>
+              <div class="res-actions" id="resActionsEmpty">
+                <!-- filled by JS -->
+              </div>
+            </div>
+            <div class="res-list-panel" id="resListPanel">
+              <div class="res-list-toolbar">
+                <div class="res-count" id="resCount">| 共0份教案</div>
+                <div class="res-actions" id="resActionsList">
+                  <!-- filled by JS -->
+                </div>
+              </div>
+              <div class="res-list" id="resList"></div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="mine-rail" aria-label="备课功能">
+          <button type="button" class="rail-btn" data-rail="教学反思">
+            <span class="rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5h7.5L18 8v11.5H7V4.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 11h5M9.5 14.2h5M9.5 17.2h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            教学反思
+          </button>
+          <button type="button" class="rail-btn" data-rail="邀请听课">
+            <span class="rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 18c.9-2.4 2.5-3.6 4.5-3.6s3.6 1.2 4.5 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 8.5h4M18 6.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+            邀请听课
+          </button>
+          <button type="button" class="rail-btn" data-rail="导出">
+            <span class="rail-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 4v10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M8 10.5 12 14.5 16 10.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            导出
+          </button>
+        </aside>
+      </div>
+    </div>
+    </div>
+
+    <div class="mine-scheme-pane" data-scheme-pane="b" id="schemePaneB">
+      <div class="mine-b-home" aria-label="方案 B 备课进度表">
+        <div class="mine-b-home-head">
+          <div class="mine-b-home-meta">
+            <span>备课进度 <strong id="bHomePct">0%</strong></span>
+            <span>已备课时 <strong id="bHomeHours">0/0</strong></span>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnBBatchExport">批量导出</button>
+        </div>
+        <div class="mine-b-home-body">
+          <table class="data-table" id="bHomeTable">
+            <thead>
+              <tr>
+                <th style="width:44px"><input type="checkbox" class="chk" id="bHomeCheckAll" /></th>
+                <th>教学内容</th>
+                <th style="width:72px">课时数</th>
+                <th style="width:72px">状态</th>
+                <th style="width:168px">操作</th>
+              </tr>
+            </thead>
+            <tbody id="bHomeTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 方案 B：进入备课全屏弹层（挂到壳层，盖住一二级导航） -->
+  <div class="b-prep-full" id="bPrepFull" aria-hidden="true">
+    <div class="b-prep-full-bar">
+      <button type="button" class="b-prep-full-back" id="bPrepFullClose" aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="b-prep-full-title" id="bPrepFullTitle">课时</span>
+      </button>
+    </div>
+    <div class="b-prep-full-host" id="bPrepFullHost"></div>
+  </div>
+
+  <!-- AI 备课全屏弹窗：默认关闭，仅点「AI 备课」后打开 -->
+  <div class="ai-mask" id="aiMask" aria-hidden="true">
+    <div class="ai-dialog" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
+      <div class="ai-head">
+        <h2 id="aiTitle">AI 备课</h2>
+        <button type="button" class="ai-close" id="aiClose" aria-label="关闭" title="关闭">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="ai-body">
+        <div class="workspace">
+          <div class="mode-tabs" role="tablist" aria-label="教学设计类型">
+            <button type="button" class="mode-tab is-on" role="tab" aria-selected="true" data-mode="lesson">课时教学设计</button>
+            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="unit">单元教学设计</button>
+          </div>
+
+          <section class="composer" id="panelLesson" aria-label="课时教学设计">
+            <div class="composer-bar">
+              <div class="dd">
+                <button type="button" class="dd-trigger" style="min-width:260px;max-width:460px" id="aiContentTrigger">
+                  <span class="dd-text is-ph" id="aiContentLabel">选择内容</span>
+                  <svg class="dd-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <div class="dd">
+                <button type="button" class="dd-trigger" style="min-width:140px" id="aiTypeTrigger">
+                  <span class="dd-text is-ph" id="aiTypeLabel">课型设置</span>
+                  <svg class="dd-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="composer-body">
+              <textarea class="prompt" id="lessonPrompt" placeholder="若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。"></textarea>
+              <div class="composer-foot">
+                <button type="button" class="icon-btn" id="lessonUpload" title="上传参考材料" aria-label="上传参考材料">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V5M12 5l-4 4M12 5l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+                <button type="button" class="send-btn" id="lessonSend" title="生成教案" aria-label="生成教案">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11.5L20 4l-5.5 16-2.6-6.9L4 11.5z" fill="currentColor"/></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section class="composer" id="panelUnit" hidden aria-label="单元教学设计">
+            <div class="composer-bar">
+              <div class="dd">
+                <button type="button" class="dd-trigger" style="min-width:180px" id="aiUnitTrigger">
+                  <span class="dd-text is-ph" id="aiUnitLabel">选择内容</span>
+                  <svg class="dd-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <div class="hours-chip" id="unitHoursChip" hidden aria-live="polite">计划课时 <strong id="unitHoursVal">0</strong> 课时</div>
+            </div>
+            <div class="composer-body">
+              <textarea class="prompt" id="unitPrompt" placeholder="若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。"></textarea>
+              <div class="composer-foot">
+                <button type="button" class="icon-btn" id="unitUpload" title="上传参考材料" aria-label="上传参考材料">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V5M12 5l-4 4M12 5l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </button>
+                <button type="button" class="send-btn" id="unitSend" title="生成教案" aria-label="生成教案">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11.5L20 4l-5.5 16-2.6-6.9L4 11.5z" fill="currentColor"/></svg>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- 通用添加资源菜单模板由 JS 克隆；弹层们 -->
+  <div id="addMenuTpl" hidden>
+    <div class="add-wrap">
+      <button type="button" class="btn btn-plus js-add-res" aria-haspopup="menu" aria-expanded="false">+ 添加资源</button>
+      <div class="add-menu" role="menu" hidden>
+        <button type="button" role="menuitem" data-add="引用集备共案">引用集备共案</button>
+        <button type="button" role="menuitem" data-add="选择我的资源">选择我的资源</button>
+        <div class="has-sub">
+          <button type="button" role="menuitem" data-add="新建在线文档">新建在线文档</button>
+          <div class="add-submenu" hidden>
+            <button type="button" data-doc="WORD">新建WORD</button>
+            <button type="button" data-doc="PPT">新建PPT</button>
+            <button type="button" data-doc="EXCEL">新建EXCEL</button>
+          </div>
+        </div>
+        <button type="button" role="menuitem" data-add="上传本地文件">上传本地文件</button>
+      </div>
+    </div>
+    <button type="button" class="btn-ai js-ai">AI 备课</button>
+  </div>
+
+  <!-- 备课进度右侧抽屉 -->
+  <div class="drawer-mask" id="progressMask"></div>
+  <aside class="drawer" id="progressDrawer" aria-label="备课进度明细">
+    <div class="drawer-h">
+      <span class="drawer-title">备课进度</span>
+      <button type="button" class="xbtn" id="progressClose" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="drawer-sub">
+      <div class="drawer-sub-left">
+        <span>备课进度 <strong id="drawerPct">0%</strong></span>
+        <span class="drawer-hours">已备课时 <span id="drawerHours">0/0</span></span>
+      </div>
+      <div class="drawer-tools">
+        <button type="button" class="btn btn-primary" id="btnBatchExportProgress">批量导出</button>
+      </div>
+    </div>
+    <div class="drawer-b">
+      <table class="data-table" id="progressTable">
+        <thead>
+          <tr>
+            <th style="width:44px"><input type="checkbox" class="chk" id="progressCheckAll" /></th>
+            <th>教学内容</th>
+            <th style="width:72px">课时数</th>
+            <th style="width:72px">状态</th>
+            <th style="width:88px">操作</th>
+          </tr>
+        </thead>
+        <tbody id="progressTbody"></tbody>
+      </table>
+    </div>
+  </aside>
+
+  <!-- 图1 引用集备共案 -->
+  <div class="dlg-mask" id="dlgCollective" aria-hidden="true">
+    <div class="dlg lg" role="dialog" aria-modal="true" aria-labelledby="dlgCollectiveTitle">
+      <div class="dlg-h">
+        <span id="dlgCollectiveTitle">引用集备共案</span>
+        <button type="button" class="xbtn" data-close="dlgCollective" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <p class="dlg-sub">| 我参与的【1 邓稼先/杨振宁】生成的集备资源共9个</p>
+        <div class="search-row">
+          <label>搜索：</label>
+          <input class="search-box" type="search" placeholder="请输入资源名称/集备" />
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:36px"><input type="checkbox" class="chk" id="colCheckAll" /></th>
+              <th>所有文件</th>
+              <th>所属集备活动</th>
+              <th style="width:72px">上传者</th>
+              <th style="width:140px">
+                <span style="display:inline-flex;align-items:center;gap:8px;width:100%">
+                  更新时间
+                  <span class="view-toggle" aria-label="视图切换">
+                    <button type="button" class="is-on" title="列表"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                    <button type="button" title="宫格"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg></button>
+                  </span>
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="collectiveBody"></tbody>
+        </table>
+        <div class="pager"><span>共 9 条</span><button type="button">‹</button><span class="page-on">1</span><button type="button">›</button><span>前往</span><input style="width:40px;height:28px;text-align:center;border:1px solid var(--gz-line);border-radius:6px" value="1" /><span>页</span></div>
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn" data-close="dlgCollective">取消</button>
+        <button type="button" class="btn btn-primary" id="btnCollectiveOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图2 选择我的资源 -->
+  <div class="dlg-mask" id="dlgMineRes" aria-hidden="true">
+    <div class="dlg lg" role="dialog" aria-modal="true" aria-labelledby="dlgMineResTitle">
+      <div class="dlg-h">
+        <span id="dlgMineResTitle">选择我的资源</span>
+        <button type="button" class="xbtn" data-close="dlgMineRes" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <div class="mine-tabs" role="tablist">
+          <button type="button" class="mine-tab is-on">我的资源</button>
+          <button type="button" class="mine-tab">部门文件</button>
+          <button type="button" class="mine-tab">个人文件夹</button>
+        </div>
+        <div class="filter-block">
+          <div class="filter-row"><div class="filter-label">来源</div><div class="filter-tags" data-filter-row="来源"><button type="button" class="ftag is-on">全部</button><button type="button" class="ftag">学科网资源</button><button type="button" class="ftag">校本资源</button></div></div>
+          <div class="filter-row"><div class="filter-label">类型</div><div class="filter-tags" data-filter-row="类型"><button type="button" class="ftag is-on">全部</button><button type="button" class="ftag">备课综合</button><button type="button" class="ftag">教案</button><button type="button" class="ftag">课件</button><button type="button" class="ftag">习题</button><button type="button" class="ftag">测试</button><button type="button" class="ftag">微课视频</button><button type="button" class="ftag">素材</button><button type="button" class="ftag">学习任务</button><button type="button" class="ftag">其他</button><button type="button" class="ftag">学案</button><button type="button" class="ftag">作业</button><button type="button" class="ftag">试卷</button><button type="button" class="ftag">题集</button><button type="button" class="ftag">备课包</button></div></div>
+          <div class="filter-row"><div class="filter-label">收藏时间</div><div class="filter-tags" data-filter-row="收藏时间"><button type="button" class="ftag is-on">全部</button><button type="button" class="ftag">本周</button><button type="button" class="ftag">上周</button><button type="button" class="ftag">本月</button><button type="button" class="ftag">上月</button><button type="button" class="ftag">本学期</button><button type="button" class="ftag">自定义</button></div></div>
+        </div>
+        <div class="search-row" style="justify-content:space-between">
+          <span class="dlg-sub" style="margin:0">| 共收藏30个资源</span>
+          <input class="search-box" style="max-width:280px" type="search" placeholder="请输入关键字/资源名称" />
+        </div>
+        <div id="mineResList"></div>
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn" data-close="dlgMineRes">取消</button>
+        <button type="button" class="btn btn-primary" id="btnMineResOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图3 上传本地文件 -->
+  <div class="dlg-mask" id="dlgUpload" aria-hidden="true">
+    <div class="dlg md" role="dialog" aria-modal="true" aria-labelledby="dlgUploadTitle">
+      <div class="dlg-h">
+        <span id="dlgUploadTitle">上传本地文件</span>
+        <button type="button" class="xbtn" data-close="dlgUpload" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <div class="finder">
+          <div class="finder-side">
+            <button type="button">最近使用</button>
+            <button type="button">桌面</button>
+            <button type="button">文稿</button>
+            <button type="button" class="is-on">下载</button>
+          </div>
+          <div class="finder-main" id="finderFiles"></div>
+        </div>
+        <input type="file" id="nativeFile" hidden multiple accept=".doc,.docx,.ppt,.pptx,.pdf,.png,.jpg,.jpeg" />
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn" data-close="dlgUpload">取消</button>
+        <button type="button" class="btn btn-primary" id="btnUploadOpen">打开</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图4 新建在线文档 -->
+  <div class="dlg-mask" id="dlgNewDoc" aria-hidden="true">
+    <div class="dlg sm" role="dialog" aria-modal="true" aria-labelledby="dlgNewDocTitle">
+      <div class="dlg-h">
+        <span id="dlgNewDocTitle">新建</span>
+        <button type="button" class="xbtn" data-close="dlgNewDoc" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <div style="display:flex;align-items:center;gap:12px">
+          <label style="white-space:nowrap;font-size:13px;color:var(--gz-ink-2)">请输入标题</label>
+          <div class="char-wrap" style="flex:1">
+            <input type="text" id="newDocTitle" maxlength="50" placeholder="请输入标题" />
+            <span class="char-count" id="newDocCount">0/50</span>
+          </div>
+        </div>
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn" data-close="dlgNewDoc">取消</button>
+        <button type="button" class="btn btn-primary" id="btnNewDocOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图6 教学反思 -->
+  <div class="dlg-mask" id="dlgReflect" aria-hidden="true">
+    <div class="dlg md" role="dialog" aria-modal="true" aria-labelledby="dlgReflectTitle">
+      <div class="dlg-h">
+        <span id="dlgReflectTitle">教学反思</span>
+        <button type="button" class="xbtn" data-close="dlgReflect" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <textarea class="reflect-box" id="reflectInput" placeholder="请输入讨论"></textarea>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+          <button type="button" class="btn-ghost" id="btnReflectUpload">⬆ 上传附件</button>
+          <button type="button" class="btn btn-primary" id="btnReflectPublish">发表</button>
+        </div>
+        <div class="sec-title">反思记录</div>
+        <div class="reflect-item">
+          <p>亮点：导入设计细致，能快速激发学生兴趣；不足：小组讨论时间偏紧，个别学生表达机会不足。下节课将预留更充分的交流时间，并补充分层任务。</p>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <a href="javascript:;">《邓稼先》教学反思.docx</a>
+            <button type="button" class="btn-ghost" style="color:var(--gz-bad)">🗑 删除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图7/8 邀请听课 -->
+  <div class="dlg-mask" id="dlgInvite" aria-hidden="true">
+    <div class="dlg lg" role="dialog" aria-modal="true" aria-labelledby="dlgInviteTitle">
+      <div class="dlg-h">
+        <span id="dlgInviteTitle">邀请听课</span>
+        <button type="button" class="xbtn" data-close="dlgInvite" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <div class="mine-tabs" role="tablist">
+          <button type="button" class="mine-tab is-on" data-invite-tab="form">邀请听课</button>
+          <button type="button" class="mine-tab" data-invite-tab="records">听课记录</button>
+        </div>
+        <div id="inviteForm">
+          <div class="sec-title">基本信息</div>
+          <div class="form-grid">
+            <label><span class="req">*</span>学段</label><select><option>初中</option><option>小学</option><option>高中</option></select>
+            <label><span class="req">*</span>学科</label><select><option>语文</option><option>数学</option><option>英语</option></select>
+            <label>年级</label><select><option>请选择</option><option>七年级</option><option>八年级</option><option>九年级</option></select>
+            <label><span class="req">*</span>课题名称</label><input type="text" placeholder="请输入课题名称" value="《邓稼先》" />
+            <label><span class="req">*</span>时间</label>
+            <div class="time-row"><input type="date" value="2026-12-17" /><select><option>请选择节次</option><option>第一节</option><option>第二节</option><option>第三节</option></select></div>
+            <label><span class="req">*</span>地点</label><input type="text" placeholder="请输入地点" />
+            <label><span class="req">*</span>课型</label><select><option>请选择</option><option>新授课</option><option>复习课</option><option>讲评课</option></select>
+          </div>
+          <div class="sec-title">课堂信息</div>
+          <div class="form-grid" style="align-items:start;margin-bottom:12px">
+            <label>课堂资源</label>
+            <div>
+              <div><button type="button" class="btn-ghost">⬆ 上传附件</button><span class="upload-hint">（支持word、ppt、pdf、图片等格式；另word、ppt等格式支持评课教师在线教案批注）</span></div>
+              <div class="attach-list">
+                <div><span class="mini-ico file-ico doc" style="width:20px;height:24px;font-size:8px">DOC</span>七年级语文下册第一单元《邓稼先》教案新人教部… <span class="ok-dot">✓</span></div>
+                <div><span class="mini-ico file-ico doc" style="width:20px;height:24px;font-size:8px">DOC</span>七年级语文下册第一单元《邓稼先》教案.doc <span class="ok-dot">✓</span></div>
+                <div><span class="mini-ico file-ico doc" style="width:20px;height:24px;font-size:8px">DOC</span>邓稼先练习题.doc <span class="ok-dot">✓</span></div>
+                <div><span class="mini-ico file-ico ppt" style="width:20px;height:24px;font-size:8px">PPT</span>七年级语文下册1.邓稼先-杨振宁.ppt <span class="ok-dot">✓</span></div>
+              </div>
+            </div>
+            <label>课堂视频</label>
+            <div><button type="button" class="btn-ghost">⬆ 上传附件</button></div>
+          </div>
+          <div class="sec-title">评课教师</div>
+          <div class="form-grid" style="align-items:start">
+            <label>邀请</label>
+            <div>
+              <div class="invite-links">
+                <button type="button">教研组长</button>
+                <button type="button">备课组长</button>
+                <button type="button">备课组所有教师</button>
+                <button type="button">全校教师中邀请</button>
+                <span style="margin-left:auto;color:var(--gz-ink-3);font-size:13px">已选0人</span>
+              </div>
+              <div class="invite-box"></div>
+            </div>
+          </div>
+        </div>
+        <div id="inviteRecords" hidden>
+          <table class="data-table">
+            <thead>
+              <tr><th style="width:56px">序号</th><th>课题</th><th>时间</th><th style="width:88px">听课教师</th><th style="width:220px">操作</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>《邓稼先》新课标研究课…</td>
+                <td>2024-11-15 (周五) 第一节</td>
+                <td>0人</td>
+                <td>
+                  <a href="javascript:;">课题报告</a>　
+                  <a href="javascript:;">详情</a>　
+                  <a href="javascript:;">编辑</a>　
+                  <a href="javascript:;" style="color:var(--gz-bad)">删除</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="dlg-f" id="inviteFooter">
+        <button type="button" class="btn" data-close="dlgInvite">取消</button>
+        <button type="button" class="btn btn-primary" data-close="dlgInvite">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 图9 批量导出资源 -->
+  <div class="dlg-mask" id="dlgExport" aria-hidden="true">
+    <div class="dlg lg" role="dialog" aria-modal="true" aria-labelledby="dlgExportTitle">
+      <div class="dlg-h">
+        <span id="dlgExportTitle">批量导出资源</span>
+        <button type="button" class="xbtn" data-close="dlgExport" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <div class="export-meta">
+          <span class="tag-done">已完成</span>
+          <span>1 邓稼先/杨振宁 | 2课时 | 第一单元/阅读/1 邓稼先/杨振宁</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width:36px"><input type="checkbox" class="chk" id="exportCheckAll" checked /></th>
+              <th>所有文件</th>
+              <th style="width:140px">更新时间</th>
+              <th style="width:120px">
+                <span style="display:inline-flex;align-items:center;gap:8px;width:100%">
+                  资源类型
+                  <span class="view-toggle" aria-label="视图切换">
+                    <button type="button" class="is-on" title="列表"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+                    <button type="button" title="宫格"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg></button>
+                  </span>
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="exportBody"></tbody>
+        </table>
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn" data-close="dlgExport">取消</button>
+        <button type="button" class="btn btn-primary" data-close="dlgExport">确定</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    (function () {
+      var SCHEME = [
+        { id: "u1", name: "第一单元", children: [
+          { id: "u1-1", name: "1 春", hours: 2, status: "done", children: [] },
+          { id: "u1-2", name: "2 济南的冬天", hours: 2, status: "done", children: [] },
+          { id: "u1-3", name: "3 雨的四季", children: [
+            { id: "u1-3-1", name: "第1课时 整体感知", hours: 1, status: "done", reprep: true, children: [] },
+            { id: "u1-3-2", name: "第2课时 品读赏析", hours: 1, status: "todo", children: [] }
+          ]},
+          { id: "u1-4", name: "4 古代诗歌四首", children: [
+            { id: "u1-4-1", name: "观沧海", hours: 1, status: "done", reprep: true, children: [] },
+            { id: "u1-4-2", name: "次北固山下", hours: 1, status: "todo", reprep: true, children: [] },
+            { id: "u1-4-3", name: "钱塘湖春行", hours: 1, status: "todo", children: [] },
+            { id: "u1-4-4", name: "天净沙·秋思", hours: 1, status: "todo", children: [] }
+          ]},
+          { id: "u1-5", name: "写作 热爱生活，热爱写作", hours: 2, status: "todo", children: [] }
+        ]},
+        { id: "u2", name: "第二单元", children: [
+          { id: "u2-1", name: "5 秋天的怀念", hours: 2, status: "done", reprep: true, children: [] },
+          { id: "u2-2", name: "6 散步", hours: 1, status: "done", children: [] },
+          { id: "u2-3", name: "7 《世说新语》二则", hours: 2, status: "todo", children: [] },
+          { id: "u2-4", name: "写作 学会记事", hours: 2, status: "todo", children: [] }
+        ]},
+        { id: "u3", name: "第三单元", children: [
+          { id: "u3-1", name: "8 从百草园到三味书屋", hours: 3, status: "todo", children: [] },
+          { id: "u3-2", name: "9 再塑生命的人", hours: 2, status: "todo", children: [] },
+          { id: "u3-3", name: "10 《论语》十二章", hours: 3, status: "todo", children: [] }
+        ]}
+      ];
+
+      var COLLECTIVE = [
+        ["a.docx", "1 邓稼先/杨振宁", "张红", "2026-11-17 17:02", "doc"],
+        ["《邓稼先》教学反思.docx", "1 邓稼先/杨振宁", "张红", "2026-11-16 14:20", "doc"],
+        ["《回忆鲁迅先生(节选)》教案.doc", "演示数据：语文专项研讨", "张红", "2026-10-08 09:31", "doc"],
+        ["示例教案.docx", "1 邓稼先/杨振宁", "张红", "2026-09-22 16:05", "doc"],
+        ["邓稼先练习题.pdf", "1 邓稼先/杨振宁", "张红", "2026-09-12 11:18", "pdf"],
+        ["七年级语文下册1.邓稼先-杨振宁.ppt", "1 邓稼先/杨振宁", "张红", "2026-08-30 15:44", "ppt"],
+        ["邓稼先学案.docx", "1 邓稼先/杨振宁", "张红", "2026-07-19 10:02", "doc"],
+        ["研讨纪要.docx", "演示数据：语文专项研讨", "张红", "2026-05-06 13:27", "doc"],
+        ["配套素材.pdf", "1 邓稼先/杨振宁", "张红", "2026-03-21 08:55", "pdf"]
+      ];
+
+      var MINE_RES = [
+        { name: "第八单元自测练习卷.docx", type: "doc", time: "2026-12-01", source: "校本资源", tags: ["上学期", "初一语文备课组", "第17周", "苏教版"] },
+        { name: "《春》精读课件.pptx", type: "ppt", time: "2026-11-28", source: "学科网资源", tags: ["七年级", "第一单元"] },
+        { name: "邓稼先微课导入.mp4", type: "vod", time: "2026-11-12", source: "校本资源", tags: ["微课视频"] },
+        { name: "第一单元教学设计合集.docx", type: "doc", time: "2026-10-20", source: "校本资源", tags: ["备课综合"] }
+      ];
+
+      var FINDER_FILES = [
+        "《学案》_小学语文_shopping (1).docx",
+        "《学案》_小学语文_shopping.pdf",
+        "2025-2026学年质量评估报告.xlsx",
+        "邓稼先教案终稿.docx",
+        "第一单元课件.pptx"
+      ];
+
+      var state = {
+        filter: "all",
+        selectedId: "u1-1",
+        resType: "教案",
+        resources: { "教案": [], "课件": [], "习题": [] },
+        newDocType: "WORD",
+        finderPick: ""
+      };
+
+      var treeEl = document.getElementById("schemeTree");
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+      var aiMask = document.getElementById("aiMask");
+      var panelLesson = document.getElementById("panelLesson");
+      var panelUnit = document.getElementById("panelUnit");
+      var progressPct = document.getElementById("progressPct");
+      var progressBar = document.getElementById("progressBar");
+      var resEmptyTitle = document.getElementById("resEmptyTitle");
+      var resStage = document.getElementById("resStage");
+      var resList = document.getElementById("resList");
+      var resCount = document.getElementById("resCount");
+
+      function isLeaf(node) { return !node.children || !node.children.length; }
+      function walkLeaves(nodes, out) {
+        (nodes || []).forEach(function (n) {
+          if (isLeaf(n)) out.push(n); else walkLeaves(n.children, out);
+        });
+        return out;
+      }
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2200);
+      }
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function leafVisible(leaf) {
+        if (state.filter === "all") return true;
+        if (state.filter === "done") return leaf.status === "done";
+        return leaf.status === "todo";
+      }
+      function branchHasVisible(node) {
+        if (isLeaf(node)) return leafVisible(node);
+        return (node.children || []).some(branchHasVisible);
+      }
+      function findLeaf(id) {
+        var leaves = walkLeaves(SCHEME, []);
+        for (var i = 0; i < leaves.length; i++) if (leaves[i].id === id) return leaves[i];
+        return null;
+      }
+      function icoClass(t) {
+        if (t === "ppt") return "ppt";
+        if (t === "pdf") return "pdf";
+        if (t === "vod") return "vod";
+        return "doc";
+      }
+      function icoText(t) {
+        if (t === "ppt") return "PPT";
+        if (t === "pdf") return "PDF";
+        if (t === "vod") return "VOD";
+        return "DOC";
+      }
+
+      function syncProgress() {
+        var leaves = walkLeaves(SCHEME, []);
+        var doneLeaves = leaves.filter(function (l) { return l.status === "done"; });
+        var totalHours = leaves.reduce(function (sum, l) { return sum + (Number(l.hours) || 1); }, 0);
+        var doneHours = doneLeaves.reduce(function (sum, l) { return sum + (Number(l.hours) || 1); }, 0);
+        var pct = leaves.length ? Math.round((doneLeaves.length / leaves.length) * 100) : 0;
+        var text = pct + "%";
+        progressPct.textContent = text;
+        progressBar.style.width = pct + "%";
+        var drawerPct = (typeof findEl === "function" ? findEl("drawerPct") : null) || document.getElementById("drawerPct");
+        var drawerHours = (typeof findEl === "function" ? findEl("drawerHours") : null) || document.getElementById("drawerHours");
+        if (drawerPct) drawerPct.textContent = text;
+        if (drawerHours) drawerHours.textContent = doneHours + "/" + totalHours;
+        var bPct = document.getElementById("bHomePct");
+        var bHours = document.getElementById("bHomeHours");
+        if (bPct) bPct.textContent = text;
+        if (bHours) bHours.textContent = doneHours + "/" + totalHours;
+      }
+
+      function syncEmptyTitle() {
+        resEmptyTitle.textContent = "当前课时暂无" + state.resType;
+      }
+
+      function mountAddActions() {
+        var tpl = document.getElementById("addMenuTpl");
+        ["resActionsEmpty", "resActionsList"].forEach(function (id) {
+          var host = document.getElementById(id);
+          host.innerHTML = tpl.innerHTML;
+          wireAddWrap(host);
+        });
+      }
+
+      function wireAddWrap(host) {
+        var wrap = host.querySelector(".add-wrap");
+        var btn = host.querySelector(".js-add-res");
+        var menu = host.querySelector(".add-menu");
+        var sub = host.querySelector(".add-submenu");
+        var ai = host.querySelector(".js-ai");
+        btn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          var open = menu.hidden;
+          queryAllDeep(".add-menu").forEach(function (m) { m.hidden = true; });
+          queryAllDeep(".add-submenu").forEach(function (m) { m.hidden = true; });
+          menu.hidden = !open;
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        menu.querySelectorAll("[data-add]").forEach(function (item) {
+          item.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var label = item.getAttribute("data-add");
+            if (label === "新建在线文档") {
+              sub.hidden = !sub.hidden;
+              return;
+            }
+            menu.hidden = true;
+            if (label === "引用集备共案") openDlg("dlgCollective");
+            else if (label === "选择我的资源") openDlg("dlgMineRes");
+            else if (label === "上传本地文件") openDlg("dlgUpload");
+          });
+        });
+        if (sub) {
+          sub.querySelectorAll("[data-doc]").forEach(function (b) {
+            b.addEventListener("click", function (e) {
+              e.stopPropagation();
+              state.newDocType = b.getAttribute("data-doc");
+              menu.hidden = true; sub.hidden = true;
+              document.getElementById("dlgNewDocTitle").textContent = "新建";
+              document.getElementById("newDocTitle").value = "";
+              document.getElementById("newDocCount").textContent = "0/50";
+              openDlg("dlgNewDoc");
+            });
+          });
+        }
+        ai.addEventListener("click", function (e) { e.stopPropagation(); openAi(); });
+      }
+
+      function currentResources() { return state.resources[state.resType] || []; }
+
+      function renderResources() {
+        var list = currentResources();
+        var has = list.length > 0;
+        resStage.classList.toggle("has-list", has);
+        resCount.textContent = "| 共" + list.length + "份" + state.resType;
+        syncEmptyTitle();
+        resList.innerHTML = list.map(function (r, idx) {
+          return '<div class="res-row" data-idx="' + idx + '" role="button" tabindex="0" title="点击进入在线编辑">' +
+            '<div class="file-ico ' + icoClass(r.type) + '">' + icoText(r.type) + '</div>' +
+            '<div class="res-row-main">' +
+              '<div class="res-row-title">' + escapeHtml(r.name) + '</div>' +
+              '<div class="res-row-meta">更新时间：' + escapeHtml(r.time) + '</div>' +
+            '</div>' +
+            '<div class="res-row-ops">' +
+              '<button type="button" class="res-icon-btn is-danger" data-op="del" aria-label="删除" title="删除">' +
+                '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+                  '<path d="M5 7.5h14" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' +
+                  '<path d="M9.2 4.5h5.6c.5 0 .9.4.9.9V7.5H8.3V5.4c0-.5.4-.9.9-.9Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>' +
+                  '<path d="M8 7.5l.7 11.2c.1.9.8 1.6 1.7 1.6h3.2c.9 0 1.6-.7 1.7-1.6L16 7.5" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>' +
+                  '<path d="M10.2 11v5.2M13.8 11v5.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' +
+                '</svg>' +
+              '</button>' +
+              '<div class="res-more">' +
+                '<button type="button" class="res-icon-btn" data-op="more" aria-label="更多" aria-haspopup="menu" aria-expanded="false" title="更多">' +
+                  '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="6" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></svg>' +
+                '</button>' +
+                '<div class="res-more-menu" role="menu" hidden>' +
+                  '<button type="button" role="menuitem" data-op="rename">重命名</button>' +
+                '</div>' +
+              '</div>' +
+            '</div></div>';
+        }).join("");
+      }
+
+      function addResource(item) {
+        state.resources[state.resType].push(item);
+        renderResources();
+        toast("已添加至" + state.resType);
+      }
+
+      function renderTree() {
+        treeEl.innerHTML = "";
+        SCHEME.forEach(function (unit) {
+          if (!branchHasVisible(unit)) return;
+          treeEl.appendChild(renderGroup(unit));
+        });
+        if (!treeEl.children.length) {
+          var empty = document.createElement("div");
+          empty.className = "empty";
+          empty.innerHTML = "<strong>暂无匹配课时</strong>切换筛选条件试试";
+          treeEl.appendChild(empty);
+        }
+      }
+
+      function renderGroup(node) {
+        if (isLeaf(node)) return renderLeaf(node);
+        var wrap = document.createElement("div");
+        wrap.className = "tree-group";
+        var branch = document.createElement("button");
+        branch.type = "button";
+        branch.className = "tree-branch";
+        branch.innerHTML = '<svg class="tree-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tree-branch-name">' + escapeHtml(node.name) + "</span>";
+        branch.addEventListener("click", function () { wrap.classList.toggle("is-collapsed"); });
+        var kids = document.createElement("div");
+        kids.className = "tree-kids";
+        (node.children || []).forEach(function (child) {
+          if (!branchHasVisible(child)) return;
+          kids.appendChild(isLeaf(child) ? renderLeaf(child) : renderGroup(child));
+        });
+        wrap.appendChild(branch); wrap.appendChild(kids);
+        return wrap;
+      }
+
+      function renderLeaf(node) {
+        if (!leafVisible(node)) {
+          var skip = document.createElement("span"); skip.hidden = true; return skip;
+        }
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tree-leaf" + (node.id === state.selectedId ? " is-on" : "");
+        var stLabel = node.status === "done" ? "已备" : "未备";
+        var stClass = node.status === "done" ? "st-ok" : "st-todo";
+        btn.innerHTML = '<span class="tree-leaf-name">' + escapeHtml(node.name) + '</span><span class="tree-hours">' + (Number(node.hours) || 1) + '课时</span><span class="st ' + stClass + '">' + stLabel + '</span>';
+        btn.addEventListener("click", function () {
+          state.selectedId = node.id;
+          renderTree();
+          renderResources();
+        });
+        return btn;
+      }
+
+      function isBPrepOpen() {
+        var full = findEl("bPrepFull");
+        return !!(full && full.classList.contains("is-open"));
+      }
+
+      function openAi() {
+        /* 方案 B 全屏盖住壳层 AI，改为本页 aiMask 挂到 overlay host */
+        if (isBPrepOpen()) {
+          var el = findEl("aiMask") || aiMask;
+          if (!el || el.classList.contains("is-open")) return;
+          if (!overlayHome) overlayHome = aiMask.parentNode;
+          mountOverlays([el]);
+          el.classList.add("is-open");
+          el.setAttribute("aria-hidden", "false");
+          return;
+        }
+        if (window.parent && window.parent !== window) {
+          try { window.parent.postMessage({ type: "beike-ai-open" }, "*"); return; } catch (err) {}
+        }
+        aiMask.classList.add("is-open");
+        aiMask.setAttribute("aria-hidden", "false");
+      }
+      function closeAi() {
+        var el = findEl("aiMask") || aiMask;
+        if (!el) return;
+        var wasOpen = el.classList.contains("is-open");
+        el.classList.remove("is-open");
+        el.setAttribute("aria-hidden", "true");
+        if (wasOpen && el.parentNode && el.parentNode.id === "beikeOverlayHost") {
+          releaseOverlays([el]);
+        }
+        try { window.parent.postMessage({ type: "beike-ai-close" }, "*"); } catch (err) {}
+      }
+
+      var overlayHome = null;
+      var overlayStyleReady = false;
+      var openOverlayCount = 0;
+
+      function canUseParentOverlay() {
+        try {
+          return !!(window.parent && window.parent !== window && window.parent.document && window.parent.document.body);
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function ensureOverlayStyles() {
+        if (!canUseParentOverlay()) return;
+        var pdoc = window.parent.document;
+        if (!overlayStyleReady && !pdoc.getElementById("beike-mine-overlay-style")) {
+          var css = "";
+          Array.prototype.forEach.call(document.querySelectorAll("style"), function (node) {
+            css += node.textContent + "\n";
+          });
+          Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"]'), function (link) {
+            try {
+              if (link.sheet) {
+                Array.prototype.forEach.call(link.sheet.cssRules || [], function (rule) {
+                  css += rule.cssText + "\n";
+                });
+              }
+            } catch (err) {}
+          });
+          var style = pdoc.createElement("style");
+          style.id = "beike-mine-overlay-style";
+          style.textContent = css +
+            "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;width:100%;height:100%;pointer-events:none;}";
+          pdoc.head.appendChild(style);
+        }
+        overlayStyleReady = true;
+        /* 每次刷新层叠：弹窗必须高于方案 B 全屏，否则点击「无反应」 */
+        var stack = pdoc.getElementById("beike-mine-overlay-stack");
+        if (!stack) {
+          stack = pdoc.createElement("style");
+          stack.id = "beike-mine-overlay-stack";
+          pdoc.head.appendChild(stack);
+        }
+        stack.textContent =
+          "#beikeOverlayHost{position:fixed;inset:0;z-index:240;width:100%;height:100%;pointer-events:none;}" +
+          /* 必须 absolute/fixed + inset 铺满宿主；relative 会按内容收缩，露出下方进度表 */
+          "#beikeOverlayHost .b-prep-full{pointer-events:auto;position:absolute;inset:0;z-index:1;width:100%;height:100%;display:none;flex-direction:column;background:#fff;}" +
+          "#beikeOverlayHost .b-prep-full.is-open{display:flex;}" +
+          "#beikeOverlayHost .b-prep-full-host{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}" +
+          "#beikeOverlayHost .b-prep-full-host .mine-prep-stage{flex:1 1 auto;min-height:0;height:100%;}" +
+          "#beikeOverlayHost .dlg-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
+          "#beikeOverlayHost .dlg-mask.is-open{display:grid !important;}" +
+          "#beikeOverlayHost .drawer-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
+          "#beikeOverlayHost .drawer-mask.is-open{display:block !important;}" +
+          "#beikeOverlayHost .drawer{pointer-events:auto;z-index:51 !important;}" +
+          "#beikeOverlayHost .ai-mask{pointer-events:auto;z-index:60 !important;}" +
+          "#beikeOverlayHost .ai-mask.is-open{display:flex !important;}" +
+          "#beikeOverlayHost .add-menu,#beikeOverlayHost .add-submenu{z-index:40 !important;}" +
+          "#mineSchemeFloat{position:fixed;z-index:320;cursor:grab;touch-action:none;user-select:none;}" +
+          "#mineSchemeFloat.is-dragging{cursor:grabbing;}";
+      }
+
+      function getOverlayHost() {
+        if (!canUseParentOverlay()) return null;
+        ensureOverlayStyles();
+        var pdoc = window.parent.document;
+        var host = pdoc.getElementById("beikeOverlayHost");
+        if (!host) {
+          host = pdoc.createElement("div");
+          host.id = "beikeOverlayHost";
+          pdoc.body.appendChild(host);
+        }
+        return host;
+      }
+
+      function findEl(id) {
+        var el = document.getElementById(id);
+        if (el) return el;
+        if (canUseParentOverlay()) return window.parent.document.getElementById(id);
+        return null;
+      }
+
+      function queryAllDeep(sel) {
+        var out = [];
+        Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { out.push(el); });
+        try {
+          if (canUseParentOverlay()) {
+            Array.prototype.forEach.call(window.parent.document.querySelectorAll(sel), function (el) {
+              if (out.indexOf(el) < 0) out.push(el);
+            });
+          }
+        } catch (err) {}
+        return out;
+      }
+
+      function forceClosePageVeil() {
+        try { window.parent.postMessage({ type: "beike-veil-force-close" }, "*"); } catch (err) {}
+        openOverlayCount = 0;
+      }
+
+      function mountOverlays(nodes, opts) {
+        var host = getOverlayHost();
+        if (!host) return;
+        ensureOverlayStyles();
+        opts = opts || {};
+        nodes.forEach(function (el) {
+          if (!el) return;
+          /* 始终挪到 host 末尾，保证盖在方案 B 全屏之上 */
+          host.appendChild(el);
+        });
+        /* 不透明全屏（方案 B 备课台）不必再开壳层蒙层，避免返回后计数卡住 */
+        if (!opts.skipVeil) {
+          try { window.parent.postMessage({ type: "beike-veil-open" }, "*"); } catch (err) {}
+          openOverlayCount += 1;
+        }
+      }
+
+      function releaseOverlays(nodes, opts) {
+        opts = opts || {};
+        try {
+          nodes.forEach(function (el) {
+            if (!el) return;
+            if (overlayHome && el.parentNode !== overlayHome) overlayHome.appendChild(el);
+          });
+        } catch (err) {}
+        if (opts.forceVeilClose) {
+          forceClosePageVeil();
+          return;
+        }
+        openOverlayCount = Math.max(0, openOverlayCount - 1);
+        if (openOverlayCount === 0) {
+          try { window.parent.postMessage({ type: "beike-veil-close" }, "*"); } catch (err2) {}
+        }
+      }
+
+      function openDlg(id) {
+        var el = findEl(id);
+        if (!el) return;
+        if (el.classList.contains("is-open")) return;
+        if (!overlayHome) overlayHome = el.parentNode;
+        mountOverlays([el]);
+        el.classList.add("is-open");
+        el.setAttribute("aria-hidden", "false");
+      }
+      function closeDlg(id) {
+        var el = findEl(id);
+        if (!el || !el.classList.contains("is-open")) return;
+        el.classList.remove("is-open");
+        el.setAttribute("aria-hidden", "true");
+        releaseOverlays([el]);
+      }
+
+      function openProgressDrawer() {
+        var mask = findEl("progressMask");
+        var drawer = findEl("progressDrawer");
+        if (!drawer) return;
+        if (drawer.classList.contains("is-open")) return;
+        renderProgressTable();
+        syncProgress();
+        if (!overlayHome && mask) overlayHome = mask.parentNode;
+        mountOverlays([mask, drawer]);
+        if (mask) mask.classList.add("is-open");
+        drawer.classList.add("is-open");
+      }
+      function closeProgressDrawer() {
+        var mask = findEl("progressMask");
+        var drawer = findEl("progressDrawer");
+        if (!drawer || !drawer.classList.contains("is-open")) return;
+        if (mask) mask.classList.remove("is-open");
+        drawer.classList.remove("is-open");
+        releaseOverlays([mask, drawer]);
+      }
+
+      function renderProgressTable() {
+        var tb = findEl("progressTbody") || document.getElementById("progressTbody");
+        if (!tb) return;
+        tb.innerHTML = buildProgressRows(false);
+      }
+
+      function renderBHomeTable() {
+        var tb = document.getElementById("bHomeTbody");
+        if (!tb) return;
+        tb.innerHTML = buildProgressRows(true);
+        syncProgress();
+      }
+
+      function buildProgressRows(withEnter) {
+        var rows = [];
+        function walk(nodes, depth) {
+          (nodes || []).forEach(function (node) {
+            if (isLeaf(node)) {
+              var st = node.status === "done" ? '<span class="st st-ok">已备</span>' : '<span class="st st-todo">未备</span>';
+              var indent = "progress-indent-" + Math.min(depth, 3);
+              var reprep = node.reprep ? '<span class="tag-reprep">有复备</span>' : "";
+              var ops = '<button type="button" class="btn-ghost" data-export-leaf="' + node.id + '">导出</button>';
+              if (withEnter) {
+                ops = '<div class="mine-b-ops">' + ops +
+                  '<button type="button" class="btn-enter" data-enter-prep="' + node.id + '">进入备课</button></div>';
+              }
+              rows.push(
+                '<tr class="progress-leaf" data-leaf-id="' + node.id + '">' +
+                  '<td><input type="checkbox" class="chk progress-row-chk" /></td>' +
+                  '<td class="' + indent + '"><span class="progress-leaf-name">' + escapeHtml(node.name) + "</span>" + reprep + "</td>" +
+                  "<td>" + (Number(node.hours) || 1) + "</td>" +
+                  "<td>" + st + "</td>" +
+                  "<td>" + ops + "</td>" +
+                "</tr>"
+              );
+              return;
+            }
+            rows.push(
+              '<tr class="progress-branch">' +
+                '<td></td>' +
+                '<td colspan="4" class="progress-indent-' + Math.min(depth, 3) + '">' + escapeHtml(node.name) + "</td>" +
+              "</tr>"
+            );
+            walk(node.children || [], depth + 1);
+          });
+        }
+        walk(SCHEME, 0);
+        return rows.join("");
+      }
+
+      function findLeafById(id) {
+        var hit = null;
+        function walk(nodes) {
+          (nodes || []).some(function (node) {
+            if (isLeaf(node) && node.id === id) { hit = node; return true; }
+            return walk(node.children || []);
+          });
+          return !!hit;
+        }
+        walk(SCHEME);
+        return hit;
+      }
+
+      function restorePrepWorkbench() {
+        var stage = findEl("prepWorkbench") || document.getElementById("prepWorkbench");
+        var work = document.getElementById("mineWork");
+        if (stage && work && stage.parentNode !== work) work.appendChild(stage);
+      }
+
+      function openBPrepFull(leafId) {
+        var leaf = findLeafById(leafId);
+        if (leaf) {
+          state.selectedId = leaf.id;
+          renderTree();
+          renderResources();
+        }
+        var full = findEl("bPrepFull") || document.getElementById("bPrepFull");
+        var host = findEl("bPrepFullHost") || document.getElementById("bPrepFullHost");
+        var stage = findEl("prepWorkbench") || document.getElementById("prepWorkbench");
+        var title = findEl("bPrepFullTitle") || document.getElementById("bPrepFullTitle");
+        if (!full || !host || !stage) return;
+        if (full.classList.contains("is-open") || full.getAttribute("data-opening") === "1") return;
+        full.setAttribute("data-opening", "1");
+        if (title) title.textContent = leaf ? leaf.name : "课时";
+        if (!overlayHome) overlayHome = full.parentNode;
+        /* 先标记打开，避免双击重复 mount；全屏白底无需壳层蒙层 */
+        full.classList.add("is-open");
+        full.setAttribute("aria-hidden", "false");
+        mountOverlays([full], { skipVeil: true });
+        host = findEl("bPrepFullHost") || host;
+        host.appendChild(stage);
+        full.removeAttribute("data-opening");
+      }
+
+      function closeBPrepFull() {
+        var full = findEl("bPrepFull") || document.getElementById("bPrepFull");
+        if (!full || !full.classList.contains("is-open")) {
+          restorePrepWorkbench();
+          forceClosePageVeil();
+          return;
+        }
+        full.classList.remove("is-open");
+        full.setAttribute("aria-hidden", "true");
+        full.removeAttribute("data-opening");
+        restorePrepWorkbench();
+        /* 强制清蒙层，避免 open/close 计数不一致导致整页点不动 */
+        releaseOverlays([full], { forceVeilClose: true });
+      }
+
+      function enableSchemeFloatDrag(bar) {
+        if (!bar || bar.__dragWired) return;
+        bar.__dragWired = true;
+        var active = false;
+        var dragging = false;
+        var startX = 0;
+        var startY = 0;
+        var origL = 0;
+        var origT = 0;
+        var pid = null;
+
+        function onMove(e) {
+          if (!active || (pid != null && e.pointerId !== pid)) return;
+          var dx = e.clientX - startX;
+          var dy = e.clientY - startY;
+          if (!dragging && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+            dragging = true;
+            bar.__suppressClick = true;
+            bar.classList.add("is-dragging");
+            var rect = bar.getBoundingClientRect();
+            origL = rect.left;
+            origT = rect.top;
+            startX = e.clientX;
+            startY = e.clientY;
+            bar.style.left = origL + "px";
+            bar.style.top = origT + "px";
+            bar.style.right = "auto";
+            try { bar.setPointerCapture(pid); } catch (err) {}
+          }
+          if (!dragging) return;
+          e.preventDefault();
+          var doc = bar.ownerDocument;
+          var maxX = Math.max(0, doc.documentElement.clientWidth - bar.offsetWidth);
+          var maxY = Math.max(0, doc.documentElement.clientHeight - bar.offsetHeight);
+          bar.style.left = Math.min(maxX, Math.max(0, origL + (e.clientX - startX))) + "px";
+          bar.style.top = Math.min(maxY, Math.max(0, origT + (e.clientY - startY))) + "px";
+        }
+
+        function onUp(e) {
+          if (!active || (pid != null && e.pointerId !== pid)) return;
+          var wasDragging = dragging;
+          active = false;
+          var doc = bar.ownerDocument;
+          doc.removeEventListener("pointermove", onMove, true);
+          doc.removeEventListener("pointerup", onUp, true);
+          doc.removeEventListener("pointercancel", onUp, true);
+          try { if (pid != null) bar.releasePointerCapture(pid); } catch (err) {}
+          pid = null;
+          bar.classList.remove("is-dragging");
+          dragging = false;
+          if (wasDragging) {
+            bar.__suppressClick = true;
+            setTimeout(function () { bar.__suppressClick = false; }, 80);
+          }
+        }
+
+        /* 整条可拖（含按钮）；移动超阈值才算拖，否则仍点切换 */
+        bar.addEventListener("pointerdown", function (e) {
+          if (e.button !== 0) return;
+          active = true;
+          dragging = false;
+          bar.__suppressClick = false;
+          pid = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          var doc = bar.ownerDocument;
+          doc.addEventListener("pointermove", onMove, true);
+          doc.addEventListener("pointerup", onUp, true);
+          doc.addEventListener("pointercancel", onUp, true);
+        });
+      }
+
+      function syncSchemeTabUi(which) {
+        var isA = which !== "b";
+        var tabs = [];
+        try {
+          if (canUseParentOverlay()) {
+            tabs = window.parent.document.querySelectorAll("#mineSchemeFloat .mine-scheme-tab");
+          }
+        } catch (err) {}
+        if (!tabs || !tabs.length) tabs = document.querySelectorAll("#mineSchemeFloat .mine-scheme-tab");
+        Array.prototype.forEach.call(tabs, function (tab) {
+          var on = tab.getAttribute("data-scheme") === (isA ? "a" : "b");
+          tab.classList.toggle("is-on", on);
+          tab.setAttribute("aria-selected", on ? "true" : "false");
+        });
+      }
+
+      function mountSchemeFloatToShell() {
+        var local = document.getElementById("mineSchemeFloat");
+        try { window.__mineSetScheme = setScheme; } catch (err0) {}
+        if (!canUseParentOverlay()) {
+          if (local) {
+            local.hidden = false;
+            enableSchemeFloatDrag(local);
+            wireSchemeTabs(local);
+          }
+          return;
+        }
+        ensureOverlayStyles();
+        var pdoc = window.parent.document;
+        if (local) local.hidden = true;
+        try { window.parent.__mineSetScheme = setScheme; } catch (err) {}
+
+        /* 壳层已内置悬浮钮：只对接，不再重建，避免把壳层监听拆掉 */
+        var hostBar = pdoc.getElementById("mineSchemeFloat");
+        if (hostBar && hostBar.getAttribute("data-host-owned") === "1") {
+          hostBar.hidden = false;
+          hostBar.classList.add("is-visible");
+          hostBar.setAttribute("aria-hidden", "false");
+          syncSchemeTabUi(document.getElementById("minePage") && document.getElementById("minePage").getAttribute("data-scheme") === "b" ? "b" : "a");
+          return;
+        }
+
+        if (hostBar && hostBar.parentNode) hostBar.parentNode.removeChild(hostBar);
+
+        var bar = pdoc.createElement("div");
+        bar.id = "mineSchemeFloat";
+        bar.className = "mine-scheme-float is-visible";
+        bar.setAttribute("role", "tablist");
+        bar.setAttribute("aria-label", "方案 A / 方案 B");
+        bar.innerHTML =
+          '<button type="button" class="mine-scheme-tab" role="tab" aria-selected="false" data-scheme="a">方案 A</button>' +
+          '<button type="button" class="mine-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="b">方案 B</button>';
+        /* 内联样式兜底，避免壳层未吃到模块 CSS 时按钮不可见/不可点 */
+        bar.setAttribute("style",
+          "position:fixed;top:12px;right:16px;z-index:320;display:inline-flex;align-items:center;gap:0;" +
+          "padding:3px;border:1px solid #dbe3ec;border-radius:10px;background:rgba(255,255,255,.96);" +
+          "box-shadow:0 6px 18px rgba(28,40,52,.14);cursor:grab;user-select:none;"
+        );
+        Array.prototype.forEach.call(bar.querySelectorAll(".mine-scheme-tab"), function (tab) {
+          tab.setAttribute("style",
+            "height:28px;padding:0 14px;border:0;border-radius:7px;background:transparent;" +
+            "color:#4d5b6b;font-size:12px;font-weight:500;cursor:pointer;"
+          );
+          if (tab.classList.contains("is-on")) {
+            tab.style.background = "#e8f1fd";
+            tab.style.color = "#1f6feb";
+            tab.style.fontWeight = "650";
+          }
+          tab.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (bar.__suppressClick) return;
+            setScheme(tab.getAttribute("data-scheme"));
+          });
+        });
+        pdoc.body.appendChild(bar);
+        enableSchemeFloatDrag(bar);
+      }
+
+      function fillCollective() {
+        document.getElementById("collectiveBody").innerHTML = COLLECTIVE.map(function (row) {
+          return '<tr data-type="' + row[4] + '"><td><input type="checkbox" class="chk" /></td><td><div class="file-cell"><span class="mini-ico file-ico ' + icoClass(row[4]) + '">' + icoText(row[4]) + '</span><span class="fname">' + escapeHtml(row[0]) + '</span></div></td><td>' + escapeHtml(row[1]) + '</td><td>' + escapeHtml(row[2]) + '</td><td>' + escapeHtml(row[3]) + '</td></tr>';
+        }).join("");
+      }
+
+      function fillMineRes() {
+        document.getElementById("mineResList").innerHTML = MINE_RES.map(function (r) {
+          return '<div class="mine-res-item"><input type="checkbox" class="chk" /><div class="file-ico ' + icoClass(r.type) + '">' + icoText(r.type) + '</div><div><div class="mine-res-title">' + escapeHtml(r.name) + '</div><div class="mine-res-meta">收藏时间: ' + escapeHtml(r.time) + '　来源: ' + escapeHtml(r.source) + '</div><div class="meta-tags">' + r.tags.map(function (t) { return '<span>' + escapeHtml(t) + '</span>'; }).join("") + '</div></div></div>';
+        }).join("");
+      }
+
+      function fillFinder() {
+        var html = '<div class="finder-group">过去7天</div>';
+        FINDER_FILES.forEach(function (name) {
+          var t = /\.pdf$/i.test(name) ? "pdf" : /\.ppt/i.test(name) ? "ppt" : "doc";
+          html += '<button type="button" class="finder-file" data-file="' + escapeHtml(name) + '" data-type="' + t + '"><span class="mini-ico file-ico ' + icoClass(t) + '">' + icoText(t) + '</span>' + escapeHtml(name) + '</button>';
+        });
+        document.getElementById("finderFiles").innerHTML = html;
+      }
+
+      function fillExport() {
+        var rows = currentResources().slice();
+        if (!rows.length) {
+          rows = [
+            { name: "七年级语文下册第一单元《邓稼先》教案.doc", type: "doc", time: "2026-12-09 20:03", kind: "教案" },
+            { name: "《邓稼先》课件.pptx", type: "ppt", time: "2026-12-09 20:03", kind: "课件" },
+            { name: "邓稼先练习题.pdf", type: "pdf", time: "2026-12-08 18:11", kind: "习题" },
+            { name: "教学反思.docx", type: "doc", time: "2026-12-07 09:22", kind: "教案" },
+            { name: "学案.docx", type: "doc", time: "2026-12-06 16:40", kind: "教案" },
+            { name: "配套素材.pptx", type: "ppt", time: "2026-12-05 11:05", kind: "课件" }
+          ];
+        }
+        var body = findEl("exportBody") || document.getElementById("exportBody");
+        if (!body) return;
+        body.innerHTML = rows.map(function (r) {
+          return '<tr><td><input type="checkbox" class="chk" checked /></td><td><div class="file-cell"><span class="mini-ico file-ico ' + icoClass(r.type) + '">' + icoText(r.type) + '</span>' + escapeHtml(r.name) + '</div></td><td>' + escapeHtml(r.time) + '</td><td>' + escapeHtml(r.kind || state.resType) + '</td></tr>';
+        }).join("");
+      }
+
+      function handlePrepUiClick(e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        var inPrep = t.closest("#prepWorkbench") || t.closest("#bPrepFull") || t.closest("#beikeOverlayHost");
+        if (!inPrep) return;
+
+        var rail = t.closest("[data-rail]");
+        if (rail) {
+          e.preventDefault();
+          e.stopPropagation();
+          var name = rail.getAttribute("data-rail");
+          if (name === "教学反思") openDlg("dlgReflect");
+          else if (name === "邀请听课") openDlg("dlgInvite");
+          else if (name === "导出") { fillExport(); openDlg("dlgExport"); }
+          return;
+        }
+
+        var ai = t.closest(".js-ai");
+        if (ai) {
+          e.preventDefault();
+          e.stopPropagation();
+          openAi();
+          return;
+        }
+
+        var addBtn = t.closest(".js-add-res");
+        if (addBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          var wrap = addBtn.closest(".add-wrap");
+          var menu = wrap && wrap.querySelector(".add-menu");
+          if (!menu) return;
+          var open = menu.hidden;
+          queryAllDeep(".add-menu").forEach(function (m) { m.hidden = true; });
+          queryAllDeep(".add-submenu").forEach(function (m) { m.hidden = true; });
+          menu.hidden = !open;
+          addBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          return;
+        }
+
+        var addItem = t.closest("[data-add]");
+        if (addItem) {
+          e.preventDefault();
+          e.stopPropagation();
+          var label = addItem.getAttribute("data-add");
+          var wrap2 = addItem.closest(".add-wrap");
+          var menu2 = wrap2 && wrap2.querySelector(".add-menu");
+          var sub2 = wrap2 && wrap2.querySelector(".add-submenu");
+          if (label === "新建在线文档") {
+            if (sub2) sub2.hidden = !sub2.hidden;
+            return;
+          }
+          if (menu2) menu2.hidden = true;
+          if (sub2) sub2.hidden = true;
+          if (label === "引用集备共案") openDlg("dlgCollective");
+          else if (label === "选择我的资源") openDlg("dlgMineRes");
+          else if (label === "上传本地文件") openDlg("dlgUpload");
+          return;
+        }
+
+        var docBtn = t.closest("[data-doc]");
+        if (docBtn) {
+          e.preventDefault();
+          e.stopPropagation();
+          state.newDocType = docBtn.getAttribute("data-doc");
+          var wrap3 = docBtn.closest(".add-wrap");
+          if (wrap3) {
+            var m3 = wrap3.querySelector(".add-menu");
+            var s3 = wrap3.querySelector(".add-submenu");
+            if (m3) m3.hidden = true;
+            if (s3) s3.hidden = true;
+          }
+          var titleEl = findEl("dlgNewDocTitle") || document.getElementById("dlgNewDocTitle");
+          var inputEl = findEl("newDocTitle") || document.getElementById("newDocTitle");
+          var countEl = findEl("newDocCount") || document.getElementById("newDocCount");
+          if (titleEl) titleEl.textContent = "新建";
+          if (inputEl) inputEl.value = "";
+          if (countEl) countEl.textContent = "0/50";
+          openDlg("dlgNewDoc");
+        }
+      }
+
+      /* events */
+      function setScheme(which) {
+        try {
+          var page = document.getElementById("minePage");
+          var paneA = document.getElementById("schemePaneA");
+          var paneB = document.getElementById("schemePaneB");
+          if (!page || !paneA || !paneB) return;
+          var isA = which !== "b";
+          /* 切方案时一律收起全屏备课并清蒙层，避免残留点不了 */
+          closeBPrepFull();
+          if (!isA) closeProgressDrawer();
+          page.setAttribute("data-scheme", isA ? "a" : "b");
+          paneA.hidden = !isA;
+          paneB.hidden = isA;
+          syncSchemeTabUi(isA ? "a" : "b");
+          /* 同步父页按钮高亮（含壳层 data-host-owned） */
+          try {
+            if (canUseParentOverlay()) {
+              Array.prototype.forEach.call(
+                window.parent.document.querySelectorAll("#mineSchemeFloat .mine-scheme-tab"),
+                function (tab) {
+                  var on = tab.getAttribute("data-scheme") === (isA ? "a" : "b");
+                  tab.classList.toggle("is-on", on);
+                  tab.setAttribute("aria-selected", on ? "true" : "false");
+                  if (tab.style && tab.getAttribute("style")) {
+                    tab.style.background = on ? "#e8f1fd" : "transparent";
+                    tab.style.color = on ? "#1f6feb" : "#4d5b6b";
+                    tab.style.fontWeight = on ? "650" : "500";
+                  }
+                }
+              );
+            }
+          } catch (err2) {}
+          if (!isA) renderBHomeTable();
+          else restorePrepWorkbench();
+          try {
+            window.parent.postMessage({ type: "beike-scheme-changed", scheme: isA ? "a" : "b" }, "*");
+          } catch (err3) {}
+        } catch (err) {
+          try { toast("切换方案失败：" + (err && err.message ? err.message : "未知错误")); } catch (e2) {}
+        }
+      }
+      function wireSchemeTabs(root) {
+        var scope = root || document;
+        var tabs = [];
+        if (scope && scope.querySelectorAll) {
+          tabs = scope.id === "mineSchemeFloat"
+            ? scope.querySelectorAll(".mine-scheme-tab")
+            : scope.querySelectorAll("#mineSchemeFloat .mine-scheme-tab");
+        }
+        Array.prototype.forEach.call(tabs, function (tab) {
+          tab.__schemeWired = false;
+          tab.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var bar = tab.closest ? tab.closest("#mineSchemeFloat") : null;
+            if (bar && bar.__suppressClick) return;
+            setScheme(tab.getAttribute("data-scheme"));
+          });
+          tab.__schemeWired = true;
+        });
+      }
+
+      document.querySelectorAll(".mine-filter-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.filter = btn.getAttribute("data-filter");
+          document.querySelectorAll(".mine-filter-btn").forEach(function (b) {
+            var on = b === btn; b.classList.toggle("is-on", on); b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          renderTree();
+        });
+      });
+
+      document.getElementById("filterTerm").addEventListener("change", function () {
+        var el = document.getElementById("filterTerm");
+        toast("已切换学期：" + el.options[el.selectedIndex].text);
+      });
+      document.getElementById("filterGroup").addEventListener("change", function () {
+        var el = document.getElementById("filterGroup");
+        toast("已切换备课组：" + el.options[el.selectedIndex].text);
+      });
+
+      document.querySelectorAll(".res-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.resType = btn.getAttribute("data-res");
+          document.querySelectorAll(".res-tab").forEach(function (b) {
+            var on = b === btn; b.classList.toggle("is-on", on); b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          renderResources();
+        });
+      });
+
+      function closeAddMenus() {
+        queryAllDeep(".add-menu").forEach(function (m) { m.hidden = true; });
+        queryAllDeep(".add-submenu").forEach(function (m) { m.hidden = true; });
+      }
+      document.addEventListener("click", closeAddMenus);
+      try {
+        if (canUseParentOverlay()) window.parent.document.addEventListener("click", closeAddMenus);
+      } catch (err) {}
+
+      document.getElementById("btnProgress").addEventListener("click", openProgressDrawer);
+      document.getElementById("progressMask").addEventListener("click", closeProgressDrawer);
+      document.getElementById("progressClose").addEventListener("click", closeProgressDrawer);
+      document.getElementById("btnBatchExportProgress").addEventListener("click", function () {
+        fillExport();
+        openDlg("dlgExport");
+      });
+      document.getElementById("progressTbody").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-export-leaf]");
+        if (!btn) return;
+        fillExport();
+        openDlg("dlgExport");
+      });
+      document.getElementById("progressCheckAll").addEventListener("change", function () {
+        var on = document.getElementById("progressCheckAll").checked;
+        var tb = findEl("progressTbody") || document.getElementById("progressTbody");
+        if (!tb) return;
+        tb.querySelectorAll(".progress-row-chk").forEach(function (c) { c.checked = on; });
+      });
+
+      document.getElementById("btnBBatchExport").addEventListener("click", function () {
+        fillExport();
+        openDlg("dlgExport");
+      });
+      document.getElementById("bHomeTbody").addEventListener("click", function (e) {
+        var enter = e.target.closest("[data-enter-prep]");
+        if (enter) {
+          openBPrepFull(enter.getAttribute("data-enter-prep"));
+          return;
+        }
+        var exp = e.target.closest("[data-export-leaf]");
+        if (!exp) return;
+        fillExport();
+        openDlg("dlgExport");
+      });
+      document.getElementById("bHomeCheckAll").addEventListener("change", function () {
+        var on = document.getElementById("bHomeCheckAll").checked;
+        document.querySelectorAll("#bHomeTbody .progress-row-chk").forEach(function (c) { c.checked = on; });
+      });
+      document.getElementById("bPrepFullClose").addEventListener("click", closeBPrepFull);
+
+      document.querySelectorAll("[data-close]").forEach(function (btn) {
+        btn.addEventListener("click", function () { closeDlg(btn.getAttribute("data-close")); });
+      });
+      document.querySelectorAll(".dlg-mask").forEach(function (mask) {
+        mask.addEventListener("click", function (e) { if (e.target === mask) closeDlg(mask.id); });
+      });
+
+      document.getElementById("btnCollectiveOk").addEventListener("click", function () {
+        var picks = [];
+        document.querySelectorAll("#collectiveBody tr").forEach(function (tr) {
+          var chk = tr.querySelector("input[type=checkbox]");
+          if (chk && chk.checked) {
+            var nameEl = tr.querySelector(".fname");
+            var name = (nameEl && nameEl.textContent) || "引用资源";
+            var t = tr.getAttribute("data-type") || "doc";
+            picks.push({ name: name.trim(), type: t, time: "2026-12-17 11:00", kind: state.resType });
+          }
+        });
+        if (!picks.length) {
+          picks = [
+            { name: "第一单元《邓稼先》教案.docx", type: "doc", time: "2026-12-09 20:03", kind: state.resType },
+            { name: "《邓稼先》教学设计.docx", type: "doc", time: "2026-12-09 19:41", kind: state.resType },
+            { name: "邓稼先课时教案.docx", type: "doc", time: "2026-12-08 16:22", kind: state.resType },
+            { name: "配套学案.docx", type: "doc", time: "2026-12-07 10:15", kind: state.resType }
+          ];
+        }
+        picks.forEach(function (p) { state.resources[state.resType].push(p); });
+        renderResources();
+        toast("已添加 " + picks.length + " 个资源至" + state.resType);
+        closeDlg("dlgCollective");
+      });
+      document.getElementById("colCheckAll").addEventListener("change", function () {
+        var on = document.getElementById("colCheckAll").checked;
+        document.querySelectorAll("#collectiveBody input[type=checkbox]").forEach(function (c) { c.checked = on; });
+      });
+      document.getElementById("btnMineResOk").addEventListener("click", function () {
+        var picks = [];
+        document.querySelectorAll("#mineResList .mine-res-item").forEach(function (item) {
+          var chk = item.querySelector("input[type=checkbox]");
+          if (chk && chk.checked) {
+            var name = (item.querySelector(".mine-res-title") || {}).textContent || "我的资源";
+            var ico = item.querySelector(".file-ico");
+            var t = ico && ico.classList.contains("ppt") ? "ppt" : ico && ico.classList.contains("vod") ? "vod" : "doc";
+            picks.push({ name: name.trim(), type: t, time: "2026-12-17 11:01", kind: state.resType });
+          }
+        });
+        if (!picks.length) picks.push({ name: "收藏·《春》精读课件.pptx", type: "ppt", time: "2026-12-17 11:01", kind: state.resType });
+        picks.forEach(function (p) { state.resources[state.resType].push(p); });
+        renderResources();
+        toast("已添加 " + picks.length + " 个资源至" + state.resType);
+        closeDlg("dlgMineRes");
+      });
+
+      document.getElementById("finderFiles").addEventListener("click", function (e) {
+        var btn = e.target.closest(".finder-file");
+        if (!btn) return;
+        document.querySelectorAll(".finder-file").forEach(function (b) { b.classList.remove("is-on"); });
+        btn.classList.add("is-on");
+        state.finderPick = btn.getAttribute("data-file");
+        state.finderType = btn.getAttribute("data-type");
+      });
+      document.getElementById("btnUploadOpen").addEventListener("click", function () {
+        if (!state.finderPick) { toast("请先选择文件"); return; }
+        addResource({ name: state.finderPick, type: state.finderType || "doc", time: "2026-12-17 11:02", kind: state.resType });
+        closeDlg("dlgUpload");
+      });
+
+      document.getElementById("newDocTitle").addEventListener("input", function () {
+        var v = document.getElementById("newDocTitle").value.slice(0, 50);
+        document.getElementById("newDocTitle").value = v;
+        document.getElementById("newDocCount").textContent = v.length + "/50";
+      });
+      document.getElementById("btnNewDocOk").addEventListener("click", function () {
+        var title = document.getElementById("newDocTitle").value.trim() || ("未命名" + state.newDocType);
+        var ext = state.newDocType === "PPT" ? "pptx" : state.newDocType === "EXCEL" ? "xlsx" : "docx";
+        var type = state.newDocType === "PPT" ? "ppt" : "doc";
+        addResource({ name: title + "." + ext, type: type, time: "2026-12-17 11:03", kind: state.resType });
+        closeDlg("dlgNewDoc");
+      });
+
+      function closeResMoreMenus(except) {
+        resList.querySelectorAll(".res-more-menu").forEach(function (menu) {
+          if (except && menu === except) return;
+          menu.hidden = true;
+          var trigger = menu.parentNode && menu.parentNode.querySelector('[data-op="more"]');
+          if (trigger) trigger.setAttribute("aria-expanded", "false");
+        });
+      }
+
+      resList.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-op]");
+        var row = e.target.closest(".res-row");
+        if (!row) return;
+        var idx = Number(row.getAttribute("data-idx"));
+        var list = currentResources();
+
+        if (btn) {
+          e.preventDefault();
+          e.stopPropagation();
+          var op = btn.getAttribute("data-op");
+          if (op === "more") {
+            var menu = row.querySelector(".res-more-menu");
+            var open = menu && menu.hidden;
+            closeResMoreMenus(menu);
+            if (menu) {
+              menu.hidden = !open;
+              btn.setAttribute("aria-expanded", open ? "true" : "false");
+            }
+            return;
+          }
+          closeResMoreMenus();
+          if (op === "del") { list.splice(idx, 1); renderResources(); toast("已删除"); }
+          else if (op === "rename") toast("重命名（示意）");
+          return;
+        }
+
+        closeResMoreMenus();
+        toast("进入在线编辑（示意）：" + ((list[idx] && list[idx].name) || "文档"));
+      });
+
+      resList.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        var row = e.target.closest(".res-row");
+        if (!row || e.target.closest("[data-op]")) return;
+        e.preventDefault();
+        row.click();
+      });
+
+      document.addEventListener("click", function (e) {
+        if (e.target.closest && e.target.closest(".res-more")) return;
+        closeResMoreMenus();
+      });
+
+      document.querySelectorAll("[data-rail]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var name = btn.getAttribute("data-rail");
+          if (name === "教学反思") openDlg("dlgReflect");
+          else if (name === "邀请听课") openDlg("dlgInvite");
+          else if (name === "导出") { fillExport(); openDlg("dlgExport"); }
+        });
+      });
+      /* 方案 B 全屏挂到壳层后，在父文档捕获阶段再绑一层，避免点击无响应 */
+      try {
+        if (canUseParentOverlay()) {
+          window.parent.document.addEventListener("click", handlePrepUiClick, true);
+        }
+      } catch (err) {}
+
+      document.querySelectorAll("[data-invite-tab]").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          document.querySelectorAll("[data-invite-tab]").forEach(function (t) { t.classList.toggle("is-on", t === tab); });
+          var which = tab.getAttribute("data-invite-tab");
+          document.getElementById("inviteForm").hidden = which !== "form";
+          document.getElementById("inviteRecords").hidden = which !== "records";
+          document.getElementById("inviteFooter").hidden = which !== "form";
+        });
+      });
+
+      document.querySelectorAll(".filter-tags").forEach(function (row) {
+        row.addEventListener("click", function (e) {
+          var tag = e.target.closest(".ftag");
+          if (!tag) return;
+          row.querySelectorAll(".ftag").forEach(function (t) { t.classList.toggle("is-on", t === tag); });
+        });
+      });
+
+      document.getElementById("btnReflectPublish").addEventListener("click", function () {
+        toast("反思已发表（示意）");
+      });
+
+      document.getElementById("aiClose").addEventListener("click", closeAi);
+      aiMask.addEventListener("click", function (e) { if (e.target === aiMask) closeAi(); });
+      function closeAllOverlays() {
+        closeAi();
+        closeProgressDrawer();
+        closeBPrepFull();
+        ["dlgCollective", "dlgMineRes", "dlgUpload", "dlgNewDoc", "dlgReflect", "dlgInvite", "dlgExport"].forEach(function (id) {
+          var el = findEl(id);
+          if (el && el.classList.contains("is-open")) closeDlg(id);
+        });
+      }
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape") return;
+        closeAllOverlays();
+      });
+      if (canUseParentOverlay()) {
+        try {
+          window.parent.document.addEventListener("keydown", function (e) {
+            if (e.key !== "Escape") return;
+            closeAllOverlays();
+          });
+        } catch (err) {}
+      }
+      document.querySelectorAll(".mode-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var mode = btn.getAttribute("data-mode");
+          document.querySelectorAll(".mode-tab").forEach(function (b) {
+            var on = b === btn; b.classList.toggle("is-on", on); b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          panelLesson.hidden = mode !== "lesson";
+          panelUnit.hidden = mode !== "unit";
+        });
+      });
+
+      function findLeafByName(name) {
+        var hit = null;
+        walkLeaves(SCHEME, []).some(function (leaf) {
+          if (leaf.name === name) { hit = leaf; return true; }
+          return false;
+        });
+        return hit;
+      }
+
+      function openUploadedLesson(data) {
+        var leaf = (data.leafId && findLeafById(data.leafId)) || (data.leafName && findLeafByName(data.leafName));
+        if (leaf) state.selectedId = leaf.id;
+        state.resType = data.resType || "教案";
+        document.querySelectorAll(".res-tab").forEach(function (b) {
+          var on = b.getAttribute("data-res") === state.resType;
+          b.classList.toggle("is-on", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        var list = state.resources[state.resType] || (state.resources[state.resType] = []);
+        (data.files || []).forEach(function (file) {
+          if (!file || !file.name) return;
+          var exists = list.some(function (row) { return row.name === file.name; });
+          if (exists) return;
+          list.push({
+            name: file.name,
+            type: file.type || "doc",
+            time: "2026-12-21 15:10",
+            kind: state.resType
+          });
+        });
+        renderTree();
+        renderResources();
+        var page = document.getElementById("minePage");
+        var scheme = page ? page.getAttribute("data-scheme") : "b";
+        if (leaf && scheme !== "a") {
+          if (isBPrepOpen()) {
+            var title = findEl("bPrepFullTitle") || document.getElementById("bPrepFullTitle");
+            if (title) title.textContent = leaf.name;
+            renderResources();
+          } else {
+            openBPrepFull(leaf.id);
+          }
+        }
+      }
+
+      window.addEventListener("message", function (e) {
+        var data = e && e.data;
+        if (!data || !data.type) return;
+        if (data.type === "beike-set-scheme") {
+          setScheme(data.scheme === "b" ? "b" : "a");
+          return;
+        }
+        if (data.type === "beike-mine-open-lesson") openUploadedLesson(data);
+      });
+
+      mountAddActions();
+      fillCollective();
+      fillMineRes();
+      fillFinder();
+      syncProgress();
+      renderTree();
+      renderResources();
+      closeAi();
+      mountSchemeFloatToShell();
+      /* 进入我的备课默认优先方案 B */
+      setScheme("b");
+      try {
+        var pendingLesson = sessionStorage.getItem("beike-mine-open-lesson");
+        if (pendingLesson) {
+          sessionStorage.removeItem("beike-mine-open-lesson");
+          openUploadedLesson(JSON.parse(pendingLesson));
+        }
+      } catch (errPending) {}
+    })();
+  </script>
+</body>
+</html>
