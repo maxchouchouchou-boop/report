@@ -121,7 +121,7 @@ def build_home_embed() -> None:
         raise SystemExit("home content region not found")
     body = src[start:end].strip()
     # drop leftover closing tags from standalone chrome
-    body = re.sub(r"</main>\s*</div>\s*(?=<input type=\"file\")", "", body)
+    body = re.sub(r"</main>\s*</div>\s*(?=<div class=\"dlg-mask\")", "", body)
     body = re.sub(r"\s*</main>\s*</div>\s*$", "", body).strip()
     html = f"""<!DOCTYPE html>
 <!-- generated from modules/home.html by rebuild-embeds.py; do not edit -->

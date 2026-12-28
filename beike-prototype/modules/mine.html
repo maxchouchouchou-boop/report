@@ -3245,6 +3245,13 @@
       mountSchemeFloatToShell();
       /* 进入我的备课默认优先方案 B */
       setScheme("b");
+      try {
+        var pendingLesson = sessionStorage.getItem("beike-mine-open-lesson");
+        if (pendingLesson) {
+          sessionStorage.removeItem("beike-mine-open-lesson");
+          openUploadedLesson(JSON.parse(pendingLesson));
+        }
+      } catch (errPending) {}
     })();
   </script>
 </body>
