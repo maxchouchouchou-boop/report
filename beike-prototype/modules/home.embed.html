@@ -514,7 +514,6 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 16px;
     }
-    .form-row.is-single { grid-template-columns: minmax(0, 1fr); }
     .hours-line {
       display: flex;
       align-items: center;
@@ -683,7 +682,7 @@
     .prompt {
       display: block;
       width: 100%;
-      min-height: 128px;
+      min-height: 104px;
       border: 0;
       border-radius: 8px;
       resize: vertical;
@@ -710,7 +709,6 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: -4px;
     }
     .tool-wrap { position: relative; }
     .tool-btn {
@@ -732,7 +730,6 @@
       color: #2f6fed;
       background: #f5f9ff;
     }
-    .tool-summary { color: #7a8796; font-size: 12px; }
     .add-menu {
       position: absolute;
       top: calc(100% + 8px);
@@ -764,7 +761,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
+      min-width: 0;
     }
     .ref-list:empty { display: none; }
     .ref-chip {
@@ -1704,36 +1701,6 @@
                     <div class="dd-panel is-cascader" id="contentPanel" hidden></div>
                   </div>
                 </div>
-                <div class="form-field">
-                  <label class="form-label" for="lessonPrompt">补充要求<span class="opt">选填</span></label>
-                  <div class="prompt-wrap">
-                    <textarea class="prompt" id="lessonPrompt" maxlength="2000" placeholder="若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。"></textarea>
-                    <span class="prompt-count" id="lessonPromptCount" aria-hidden="true">0/2000</span>
-                  </div>
-                </div>
-                <div class="form-field">
-                  <div class="form-tools">
-                    <div class="tool-wrap">
-                      <button type="button" class="tool-btn" id="lessonUpload" aria-haspopup="menu" aria-expanded="false" aria-controls="lessonUploadMenu">
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V5M12 5l-4 4M12 5l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                        上传文件
-                      </button>
-                      <div class="add-menu" id="lessonUploadMenu" role="menu" aria-label="上传文件" hidden>
-                        <button type="button" role="menuitem" data-ref="dlgCollective">引用集备共案</button>
-                        <button type="button" role="menuitem" data-ref="dlgMineRes">选择我的资源</button>
-                        <button type="button" role="menuitem" data-ref="dlgUpload">上传本地文件</button>
-                      </div>
-                    </div>
-                    <button type="button" class="tool-btn" id="lessonXq" aria-haspopup="dialog">
-                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.8-3 2.9-4.6 5.5-4.6s4.7 1.6 5.5 4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 5.5v7M20 8v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                      学情设置
-                    </button>
-                    <span class="tool-summary" id="lessonXqSummary" aria-live="polite"></span>
-                  </div>
-                  <div class="ref-list" id="lessonRefs" aria-label="已添加的参考资料"></div>
-                </div>
-            </div>
-            <div class="form-card">
                 <div class="form-row">
                 <div class="form-field">
                   <div class="form-label" id="typeField"><span class="req" aria-hidden="true">*</span>课型设置<svg class="form-info" viewBox="0 0 24 24" fill="none" role="img" aria-label="按课型组织教学环节"><title>按课型组织教学环节</title><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/></svg></div>
@@ -1748,6 +1715,17 @@
                   </div>
                 </div>
                 <div class="form-field">
+                  <div class="form-label" id="lessonXqField">学情设置<svg class="form-info" viewBox="0 0 24 24" fill="none" role="img" aria-label="选择用于学情分析的数据来源"><title>选择用于学情分析的数据来源</title><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/></svg></div>
+                  <div class="dd">
+                    <button type="button" class="dd-trigger" id="lessonXq" aria-haspopup="dialog" aria-controls="dlgXq" aria-labelledby="lessonXqField lessonXqSummary">
+                      <span class="dd-text" id="lessonXqSummary" aria-live="polite"></span>
+                      <svg class="dd-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                  </div>
+                </div>
+                </div>
+                <div class="form-row">
+                <div class="form-field">
                   <div class="form-label" id="lessonTplField"><span class="req" aria-hidden="true">*</span>选择模板<svg class="form-info" viewBox="0 0 24 24" fill="none" role="img" aria-label="按所选模板的结构生成教学设计"><title>按所选模板的结构生成教学设计</title><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/></svg></div>
                   <div class="dd" id="lessonTplDd">
                     <button type="button" class="dd-trigger" id="lessonTplTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="lessonTplField lessonTplLabel">
@@ -1758,7 +1736,6 @@
                       <div class="dd-menu" id="lessonTplMenu" role="listbox" aria-label="选择模板"></div>
                     </div>
                   </div>
-                </div>
                 </div>
                 <div class="form-field">
                   <div class="form-label">课时安排<svg class="form-info" viewBox="0 0 24 24" fill="none" role="img" aria-label="课时数来自备课内容，勾选后按每个课时分别生成"><title>课时数来自备课内容，勾选后按每个课时分别生成</title><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/></svg></div>
@@ -1771,11 +1748,38 @@
                     <span class="hours-ph">选择教学内容后显示计划课时</span>
                   </div>
                 </div>
+                </div>
+            </div>
+            <div class="form-card">
+                <div class="form-field">
+                  <div class="form-label">参考资料<span class="opt">选填</span></div>
+                  <div class="form-tools">
+                    <div class="tool-wrap">
+                      <button type="button" class="tool-btn" id="lessonUpload" aria-haspopup="menu" aria-expanded="false" aria-controls="lessonUploadMenu">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V5M12 5l-4 4M12 5l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        上传文件
+                      </button>
+                      <div class="add-menu" id="lessonUploadMenu" role="menu" aria-label="上传文件" hidden>
+                        <button type="button" role="menuitem" data-ref="dlgCollective">引用集备共案</button>
+                        <button type="button" role="menuitem" data-ref="dlgMineRes">选择我的资源</button>
+                        <button type="button" role="menuitem" data-ref="dlgUpload">上传本地文件</button>
+                      </div>
+                    </div>
+                    <div class="ref-list" id="lessonRefs" aria-label="已添加的参考资料"></div>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="lessonPrompt">补充要求<span class="opt">选填</span></label>
+                  <div class="prompt-wrap">
+                    <textarea class="prompt" id="lessonPrompt" maxlength="2000" placeholder="若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。"></textarea>
+                    <span class="prompt-count" id="lessonPromptCount" aria-hidden="true">0/2000</span>
+                  </div>
+                </div>
             </div>
             <div class="form-actions">
               <button type="button" class="send-btn" id="lessonSend">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11.5L20 4l-5.5 16-2.6-6.9L4 11.5z" fill="currentColor"/></svg>
-                生成教案
+                生成
               </button>
             </div>
           </section>
@@ -1794,37 +1798,16 @@
                     </div>
                   </div>
                 </div>
+                <div class="form-row">
                 <div class="form-field">
-                  <label class="form-label" for="unitPrompt">补充要求<span class="opt">选填</span></label>
-                  <div class="prompt-wrap">
-                    <textarea class="prompt" id="unitPrompt" maxlength="2000" placeholder="若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。"></textarea>
-                    <span class="prompt-count" id="unitPromptCount" aria-hidden="true">0/2000</span>
-                  </div>
-                </div>
-                <div class="form-field">
-                  <div class="form-tools">
-                    <div class="tool-wrap">
-                      <button type="button" class="tool-btn" id="unitUpload" aria-haspopup="menu" aria-expanded="false" aria-controls="unitUploadMenu">
-                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V5M12 5l-4 4M12 5l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                        上传文件
-                      </button>
-                      <div class="add-menu" id="unitUploadMenu" role="menu" aria-label="上传文件" hidden>
-                        <button type="button" role="menuitem" data-ref="dlgCollective">引用集备共案</button>
-                        <button type="button" role="menuitem" data-ref="dlgMineRes">选择我的资源</button>
-                        <button type="button" role="menuitem" data-ref="dlgUpload">上传本地文件</button>
-                      </div>
-                    </div>
-                    <button type="button" class="tool-btn" id="unitXq" aria-haspopup="dialog">
-                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 19c.8-3 2.9-4.6 5.5-4.6s4.7 1.6 5.5 4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17 5.5v7M20 8v4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                      学情设置
+                  <div class="form-label" id="unitXqField">学情设置<svg class="form-info" viewBox="0 0 24 24" fill="none" role="img" aria-label="选择用于学情分析的数据来源"><title>选择用于学情分析的数据来源</title><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/></svg></div>
+                  <div class="dd">
+                    <button type="button" class="dd-trigger" id="unitXq" aria-haspopup="dialog" aria-controls="dlgXq" aria-labelledby="unitXqField unitXqSummary">
+                      <span class="dd-text" id="unitXqSummary" aria-live="polite"></span>
+                      <svg class="dd-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </button>
-                    <span class="tool-summary" id="unitXqSummary" aria-live="polite"></span>
                   </div>
-                  <div class="ref-list" id="unitRefs" aria-label="已添加的参考资料"></div>
                 </div>
-            </div>
-            <div class="form-card">
-                <div class="form-row is-single">
                 <div class="form-field">
                   <div class="form-label" id="unitTplField"><span class="req" aria-hidden="true">*</span>选择模板<svg class="form-info" viewBox="0 0 24 24" fill="none" role="img" aria-label="按所选模板的结构生成教学设计"><title>按所选模板的结构生成教学设计</title><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/></svg></div>
                   <div class="dd" id="unitTplDd">
@@ -1850,10 +1833,36 @@
                   </div>
                 </div>
             </div>
+            <div class="form-card">
+                <div class="form-field">
+                  <div class="form-label">参考资料<span class="opt">选填</span></div>
+                  <div class="form-tools">
+                    <div class="tool-wrap">
+                      <button type="button" class="tool-btn" id="unitUpload" aria-haspopup="menu" aria-expanded="false" aria-controls="unitUploadMenu">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V5M12 5l-4 4M12 5l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                        上传文件
+                      </button>
+                      <div class="add-menu" id="unitUploadMenu" role="menu" aria-label="上传文件" hidden>
+                        <button type="button" role="menuitem" data-ref="dlgCollective">引用集备共案</button>
+                        <button type="button" role="menuitem" data-ref="dlgMineRes">选择我的资源</button>
+                        <button type="button" role="menuitem" data-ref="dlgUpload">上传本地文件</button>
+                      </div>
+                    </div>
+                    <div class="ref-list" id="unitRefs" aria-label="已添加的参考资料"></div>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="unitPrompt">补充要求<span class="opt">选填</span></label>
+                  <div class="prompt-wrap">
+                    <textarea class="prompt" id="unitPrompt" maxlength="2000" placeholder="若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。"></textarea>
+                    <span class="prompt-count" id="unitPromptCount" aria-hidden="true">0/2000</span>
+                  </div>
+                </div>
+            </div>
             <div class="form-actions">
               <button type="button" class="send-btn" id="unitSend">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11.5L20 4l-5.5 16-2.6-6.9L4 11.5z" fill="currentColor"/></svg>
-                生成教案
+                生成
               </button>
             </div>
           </section>
@@ -3592,7 +3601,9 @@
       }
       function renderXqSummary(m) {
         var names = xqNames(m);
-        document.getElementById(m + "XqSummary").textContent = names.length ? "学情来源：" + names.join("、") : "未选择学情来源";
+        var label = document.getElementById(m + "XqSummary");
+        label.textContent = names.length ? names.join("、") : "未选择学情来源";
+        label.classList.toggle("is-ph", !names.length);
       }
       function renderRefs(m) {
         var box = document.getElementById(m + "Refs");
