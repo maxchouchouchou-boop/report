@@ -1593,15 +1593,20 @@
       max-height: min(62vh, 520px);
       overflow: auto;
     }
+    .export-panel .panel-f {
+      align-items: center;
+      padding-top: 12px;
+      border-top: 1px solid #e8edf5;
+    }
     .export-all {
-      margin-left: auto;
-      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-right: auto;
       padding: 0 10px;
-      border: 1px solid #d6e0ee;
-      border-radius: 6px;
-      background: #fff;
-      color: #2f6fed;
-      font-size: 12px;
+      color: #344054;
+      font-size: 13px;
+      cursor: pointer;
     }
     .export-group { margin-bottom: 14px; }
     .export-group:last-child { margin-bottom: 0; }
@@ -2089,10 +2094,10 @@
     <div class="panel export-panel" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
       <div class="panel-h">
         <span id="exportTitle">选择导出内容</span>
-        <button type="button" class="export-all" id="exportSelectAll">全选</button>
       </div>
       <div class="panel-b" id="exportBody"></div>
       <div class="panel-f">
+        <label class="export-all"><input type="checkbox" id="exportSelectAll" />全选</label>
         <button type="button" class="btn" id="exportCancel">取消</button>
         <button type="button" class="btn btn-primary" id="exportOk">确定</button>
       </div>
@@ -3533,7 +3538,7 @@
           }
           exportBody.appendChild(wrap);
         });
-        document.getElementById("exportSelectAll").textContent = "全选";
+        syncExportSelectAll();
       }
 
       function selectedExportItems() {
@@ -3595,7 +3600,7 @@
           type: "beike-mine-open-lesson",
           leafId: leaf && leaf.id,
           leafName: (leaf && leaf.name) || contentName(),
-          resType: "教案",
+          resType: files && files.length && files.every(function (file) { return file.kind === "课件"; }) ? "课件" : "教案",
           files: (files || []).map(function (file) {
             return { name: file.name, type: file.kind === "课件" ? "ppt" : "doc", kind: file.kind || "教案" };
           })
@@ -3644,12 +3649,19 @@
         if (aiSession.byPeriod) openExportModal("upload");
         else finishUpload(defaultExportItems());
       });
-      document.getElementById("exportSelectAll").addEventListener("click", function () {
-        var boxes = exportBody.querySelectorAll(".export-chk");
-        var allOn = Array.prototype.every.call(boxes, function (chk) { return chk.checked; });
-        Array.prototype.forEach.call(boxes, function (chk) { chk.checked = !allOn; });
-        document.getElementById("exportSelectAll").textContent = allOn ? "全选" : "取消全选";
+      function syncExportSelectAll() {
+        var all = document.getElementById("exportSelectAll");
+        var total = exportBody.querySelectorAll(".export-chk").length;
+        var picked = exportBody.querySelectorAll(".export-chk:checked").length;
+        all.checked = total > 0 && picked === total;
+        all.indeterminate = picked > 0 && picked < total;
+      }
+      document.getElementById("exportSelectAll").addEventListener("change", function () {
+        var on = this.checked;
+        Array.prototype.forEach.call(exportBody.querySelectorAll(".export-chk"), function (chk) { chk.checked = on; });
+        syncExportSelectAll();
       });
+      exportBody.addEventListener("change", syncExportSelectAll);
       document.getElementById("exportCancel").addEventListener("click", closeExportModal);
       exportMask.addEventListener("click", function (e) {
         if (e.target === exportMask) closeExportModal();

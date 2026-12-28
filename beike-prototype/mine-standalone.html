@@ -3654,21 +3654,22 @@ body.mod {
         var leaf = (data.leafId && findLeafById(data.leafId)) || (data.leafName && findLeafByName(data.leafName));
         if (leaf) state.selectedId = leaf.id;
         state.resType = data.resType || "教案";
-        document.querySelectorAll(".res-tab").forEach(function (b) {
+        queryAllDeep(".res-tab").forEach(function (b) {
           var on = b.getAttribute("data-res") === state.resType;
           b.classList.toggle("is-on", on);
           b.setAttribute("aria-selected", on ? "true" : "false");
         });
-        var list = state.resources[state.resType] || (state.resources[state.resType] = []);
         (data.files || []).forEach(function (file) {
           if (!file || !file.name) return;
+          var target = file.kind === "课件" ? "课件" : state.resType;
+          var list = state.resources[target] || (state.resources[target] = []);
           var exists = list.some(function (row) { return row.name === file.name; });
           if (exists) return;
           list.push({
             name: file.name,
             type: file.type || "doc",
             time: "2026-12-21 15:10",
-            kind: state.resType
+            kind: target
           });
         });
         renderTree();
