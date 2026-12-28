@@ -13,6 +13,16 @@
       overflow: auto;
     }
 
+    html.modal-cover, html.modal-cover body.mod {
+      background: transparent !important;
+      overflow: hidden;
+    }
+    html.modal-cover .an-page {
+      position: fixed;
+      min-height: 0;
+      overflow: hidden;
+    }
+
     .an-page {
       padding: 8px 20px 28px;
       background: #fff;
@@ -404,6 +414,306 @@
     .an-table a {
       color: #2f6fed;
       text-decoration: none;
+    }
+
+    .grid-table th, .grid-table td { border: 1px solid #e6edf5; padding: 10px 8px; }
+    .grid-table thead th { color: #3d4a5c; }
+    .grid-table th.wrap, .grid-table td.wrap { white-space: normal; line-height: 1.45; }
+    .grid-table .col-dim { min-width: 72px; }
+    .grid-table thead .col-dim { font-size: 12px; padding: 8px 6px; }
+    .grid-table .col-file { min-width: 110px; }
+    .grid-table .col-overall { background: #e7f3ff; font-weight: 650; min-width: 72px; }
+    .grid-table thead .col-overall { background: #d6ebff; color: #1c4fbf; }
+    .grid-table .col-text { min-width: 150px; max-width: 280px; text-align: left; color: #3d4a5c; }
+    .grid-table thead .col-text { text-align: center; }
+    .grid-table .col-sticky {
+      position: sticky;
+      right: 0;
+      z-index: 1;
+      background: #fff;
+      box-shadow: -6px 0 8px -6px rgba(28, 40, 52, 0.18);
+    }
+    .grid-table thead .col-sticky { background: #f4f7fb; }
+    .grid-table tbody tr:hover .col-sticky { background: #f7fbff; }
+    .row-actions { display: inline-flex; gap: 12px; }
+
+    .eval-btn {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #2f6fed;
+      font-size: 13px;
+    }
+    .eval-btn:hover { color: #1c4fbf; }
+
+    .wide-modal {
+      display: flex;
+      flex-direction: column;
+      width: min(1360px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow: hidden;
+    }
+    .wide-modal .modal-b { overflow: auto; padding: 16px 20px 24px; }
+    .modal-x {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #8a96a3;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .modal-x:hover { background: #f5f8fb; color: #1c2834; }
+
+    .res-download { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+    .res-download .text-btn { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+    .res-download svg { width: 16px; height: 16px; }
+    .res-panel { padding: 16px 14px 14px; border: 1px solid #dbe3ec; }
+    .res-panel h3 { margin: 0 0 6px; font-size: 16px; text-align: center; }
+    .res-meta { display: flex; justify-content: center; gap: 18px; margin: 0 0 18px; font-size: 13px; color: #3d4a5c; }
+    .res-file { display: inline-flex; align-items: center; gap: 6px; }
+    .res-file svg { width: 15px; height: 15px; flex: none; }
+    .stat-summary { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; font-weight: 650; }
+    .stat-summary i { width: 3px; height: 14px; border-radius: 2px; background: #2f6fed; }
+
+    #wideMask { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+    .grid-table.stat-grid { border-collapse: separate; border-spacing: 0; }
+    #deptStat .table-scroll::-webkit-scrollbar { height: 8px; }
+    #deptStat .table-scroll::-webkit-scrollbar-track { background: #f4f7fb; }
+    #deptStat .table-scroll::-webkit-scrollbar-thumb { background: #c3cedb; border-radius: 4px; }
+    .grid-table.stat-grid th, .grid-table.stat-grid td { padding: 12px 16px; border: 0; border-right: 1px solid #e6edf5; border-bottom: 1px solid #e6edf5; }
+    .grid-table.stat-grid thead th { white-space: nowrap; }
+    .grid-table.stat-grid .col-text { min-width: 280px; max-width: 320px; }
+    .stat-grid .pin-index, .stat-grid .pin-group { position: sticky; z-index: 1; background: #fff; }
+    .stat-grid thead .pin-index, .stat-grid thead .pin-group { background: #f4f7fb; }
+    .stat-grid tbody tr:hover .pin-index, .stat-grid tbody tr:hover .pin-group { background: #f7fbff; }
+    .grid-table.stat-grid .pin-index { left: 0; width: 64px; min-width: 64px; max-width: 64px; padding-left: 0; padding-right: 0; }
+    .stat-grid .pin-group { left: 64px; box-shadow: 6px 0 8px -6px rgba(28, 40, 52, 0.18); }
+    .grid-table.stat-grid .col-sticky { border-left: 1px solid #e6edf5; border-right: 0; }
+    .stat-grid .row-actions { gap: 14px; white-space: nowrap; }
+    .toast { z-index: 50; }
+
+    .qa-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      background: #f5f8fb;
+    }
+
+    .qa-side-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+
+    .qa-side-bar strong {
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .qa-mask[hidden] { display: none; }
+
+    .qa-body {
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .qa-side {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 14px 12px;
+      border-right: 1px solid #e6edf5;
+      background: #fff;
+    }
+
+    .qa-side label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+      color: #5b6775;
+      font-size: 12px;
+    }
+
+    .qa-side .field { width: 100%; min-width: 0; }
+
+    .qa-list {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    .qa-item {
+      display: block;
+      width: 100%;
+      margin: 0 0 6px;
+      padding: 9px 10px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      text-align: left;
+    }
+
+    .qa-item b {
+      display: block;
+      color: #1c2834;
+      font-size: 13px;
+      font-weight: 650;
+    }
+
+    .qa-item span {
+      display: block;
+      margin-top: 2px;
+      color: #5b6775;
+      font-size: 12px;
+    }
+
+    .qa-item.is-on {
+      border-color: #c9dcff;
+      background: #eef4ff;
+    }
+
+    .qa-main {
+      min-width: 0;
+      overflow: auto;
+      padding: 16px 18px 28px;
+    }
+
+    .qa-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 14px;
+    }
+
+    .report-block p {
+      margin: 0;
+      color: #3d4a5c;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .report-block {
+      margin-bottom: 12px;
+      padding: 14px 16px;
+      border: 1px solid #e6edf5;
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .report-block h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .report-block ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: #3d4a5c;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .media-player {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: #1c2834;
+      color: #fff;
+    }
+
+    .media-play {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      background: #2f6fed;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .media-player strong { display: block; font-size: 14px; }
+    .media-player span { color: #c5d0dc; font-size: 12px; }
+
+    .media-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: #3d4a5c;
+    }
+
+    .media-bar i {
+      display: block;
+      width: 18%;
+      height: 100%;
+      border-radius: 2px;
+      background: #4c9bff;
+    }
+
+    .ai-note {
+      margin: 8px 0 12px;
+      color: #8a96a3;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .keyword-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .keyword-row span {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eef4ff;
+      color: #2f6fed;
+      font-size: 12px;
+    }
+
+    .chapter {
+      margin: 0 0 8px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f5f8fb;
+    }
+
+    .chapter b { display: block; margin-bottom: 4px; font-size: 13px; }
+
+    .transcript-line { margin: 0 0 12px; }
+
+    .transcript-line .who {
+      margin-bottom: 4px;
+      color: #5b6775;
+      font-size: 12px;
+    }
+
+    .transcript-line p {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #e6edf5;
+      color: #1c2834;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 1100px) {
+      .qa-body { grid-template-columns: 1fr; }
     }
 
     .pending {
@@ -857,6 +1167,30 @@
       <div class="modal-b" id="detailBody"></div>
     </div>
   </div>
+  <div class="modal-mask" id="wideMask" hidden>
+    <div class="modal wide-modal" role="dialog" aria-modal="true" aria-labelledby="wideTitle">
+      <div class="modal-h">
+        <span id="wideTitle">查看详情</span>
+        <button type="button" class="modal-x" id="wideClose" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-b" id="wideBody"></div>
+    </div>
+  </div>
+  <div class="qa-mask" id="qualityDetailMask" hidden>
+    <div class="qa-body">
+      <aside class="qa-side">
+        <div class="qa-side-bar">
+          <strong>备课组</strong>
+          <button type="button" class="btn btn-ghost" id="qualityDetailClose">返回</button>
+        </div>
+        <label>备课组
+          <select class="field" id="qualityDetailGroup" aria-label="详情备课组筛选"></select>
+        </label>
+        <div class="qa-list" id="qualityDetailList"></div>
+      </aside>
+      <div class="qa-main" id="qualityDetailMain"></div>
+    </div>
+  </div>
   <div class="toast" id="toast" hidden></div>
 
   <script>
@@ -1023,15 +1357,6 @@
             { name: "许老师", main: 0, join: 1, edit: 0, note: 0, video: 0 }
           ]
         },
-        group: {
-          label: "备课组",
-          rows: [
-            { name: "初一语文备课组", main: 1, join: 3, edit: 0, note: 0, video: 0 },
-            { name: "初二语文备课组", main: 1, join: 1, edit: 2, note: 1, video: 1 },
-            { name: "初一数学备课组", main: 1, join: 1, edit: 2, note: 1, video: 1 },
-            { name: "小学语文备课组", main: 1, join: 1, edit: 2, note: 1, video: 1 }
-          ]
-        },
         subject: {
           label: "学科",
           rows: [
@@ -1049,9 +1374,61 @@
         }
       };
 
+      var QUALITY_DIMS = [
+        "教学目标与核心素养的关联",
+        "学习内容选择与任务结构",
+        "学习方式选择与学习方式",
+        "学习资源、媒介与技术支持",
+        "评价设计与评价标准、以评促学",
+        "学生发展与思维进阶",
+        "文化传承、审美创造与价值导向",
+        "学情分析与尊重差异匹配",
+        "课程实施与教—学—评结构一致性"
+      ];
+      var RESOURCE_EVALS = [
+        { teacher: "沈悦", time: "2026-09-18 16:20:11", overall: "A", scores: ["A", "A", "A-", "A", "A-", "A-", "A+", "A-", "A"] },
+        { teacher: "沈悦", time: "2026-09-11 15:42:06", overall: "A-", scores: ["A", "A-", "A-", "A-", "B", "A-", "A", "A-", "A-"] },
+        { teacher: "林老师", time: "2026-09-04 17:05:33", overall: "B", scores: ["A-", "B", "B", "B", "B", "C", "A-", "B", "B"] },
+        { teacher: "何杨", time: "2026-09-03 10:12:48", overall: "A", scores: ["A", "A", "A-", "A", "A-", "A-", "A", "A-", "A"] },
+        { teacher: "赵倩", time: "2026-09-05 14:30:20", overall: "A+", scores: ["A+", "A", "A", "A", "A+", "A", "A", "A", "A"] },
+        { teacher: "李建朗", time: "2026-09-10 09:26:54", overall: "A-", scores: ["A", "A-", "A-", "A-", "B", "A-", "B", "A-", "A-"] },
+        { teacher: "张红", time: "2026-11-20 16:08:37", overall: "A-", scores: ["A-", "A", "A-", "B", "A-", "B", "A-", "A-", "A-"] }
+      ];
+      var GROUP_STATS = [
+        { name: "初一语文备课组", summary: "研讨围绕教学设计展开，后续可把活动环节的讨论再往前推进一步。", grade: "七年级", subject: "语文", lead: "何杨", assist: 5, topics: ["第一单元·四时景物", "邓稼先", "散步", "秋天的怀念"], done: 3, result: 24, edit: 12, note: 8, video: 4, join: "本组6人。近4次研讨中有3次全员发言，另1次有1名教师未发言。", topic: "主要讨论单元学习目标、课文重难点，以及课堂提问如何落到学生活动上。" },
+        { name: "初一数学备课组", summary: "研讨聚焦教学难点，后续可加强对分层练习评价标准的讨论。", grade: "七年级", subject: "数学", lead: "李建朗", assist: 4, topics: ["有理数", "数轴", "有理数加法", "绝对值"], done: 4, result: 18, edit: 9, note: 6, video: 4, join: "本组5人。4次研讨均有发言记录，其中2次为全员发言。", topic: "集中讨论有理数概念、易错点和分层练习的安排。" },
+        { name: "初二语文备课组", summary: "研讨参与充分、主题集中，后续可继续细化作业评价标准。", grade: "八年级", subject: "语文", lead: "赵倩", assist: 5, topics: ["新闻阅读", "回忆我的母亲", "中国石拱桥"], done: 3, result: 21, edit: 14, note: 10, video: 3, join: "本组6人。3次研讨均为全员参与，发言比较均衡。", topic: "通常讨论说明文阅读方法、新闻单元任务，以及读写结合的作业。" },
+        { name: "初三语文备课组", summary: "研讨以复习安排为主，后续需提高参与度并加强学情分析。", grade: "九年级", subject: "语文", lead: "钱进", assist: 4, topics: ["古诗文复习", "中考作文讲评", "名著阅读检测"], done: 2, result: 11, edit: 4, note: 3, video: 3, join: "本组5人。近3次研讨中有1次仅3人发言，参与不够均衡。", topic: "主要讨论复习专题划分、作文讲评和阶段检测安排。" },
+        { name: "小学语文备课组", summary: "研讨参与充分，内容贴近日常教学，整体协作顺畅。", grade: "四年级", subject: "语文", lead: "沈悦", assist: 3, topics: ["秋天到", "火红的枫叶", "语文天地", "观潮"], done: 4, result: 16, edit: 7, note: 5, video: 4, join: "本组4人。4次研讨均全员参与，主备和协备都有发言。", topic: "通常讨论识字写字、朗读指导和单元整组教学安排。" }
+      ];
+      var EVAL_PLAN_DIMS = [
+        ["教学目标与核心素养的关联", 15, "A-", "学习目标", "学生将能够有感情地朗读课文，圈画并批注关键语句", "目标与语言运用、审美创造等核心素养对应清楚", "学习目标", "理解课文思路，体会作者情感", "部分目标缺少可观察的达成标准", "目标落地时间不足", "把理解类目标改写为可观察的表现，并在每个活动旁标注对应目标"],
+        ["学习内容选择与任务结构", 15, "B+", "学习活动设计", "整体感知、品读赏析、迁移表达依次展开", "内容覆盖课文重点，任务层次清楚", "教学过程", "品读环节安排多处关键语句", "品读内容偏多，部分任务时间偏紧", "内容容量偏大", "精选两到三处关键语句深读，其余内容作为学生自主批注任务"],
+        ["学习方式选择与学习方式", 10, "B", "学习活动设计", "分组认领品读任务，推选代表交流", "包含朗读、批注和合作交流等多种学习方式", "教学过程", "教师巡视并追问关键词的表达作用", "小组分工和交流规则不够具体", "合作流于形式", "为小组设置朗读、记录、汇报等角色，并给出交流时间与产出要求"],
+        ["学习资源、媒介与技术支持", 5, "B-", "教学过程", "出示景物图片，由生活经验引入课题", "使用图片和范读支持课堂导入", "学习活动设计", "听教师范读或朗读音频", "数字资源和在线互动工具使用较少", "资源支撑单一", "补充朗读音频和景物短视频，并用学习单收集学生的批注结果"],
+        ["评价设计与评价标准、以评促学", 15, "B", "学习评价设计", "评价贯穿朗读、品读和表达三个位置", "设置了分档的达成标准", "作业设计", "摘录关键语句并写明其特点", "评价结果如何用于调整教学说明较少", "评价反馈滞后", "增加课堂即时反馈环节，根据当堂表达情况调整下一环节的支架"],
+        ["学生发展与思维进阶", 10, "B+", "学习活动设计", "先整体感知，再品读，最后迁移表达", "任务由感知逐步走向表达", "学习难点", "把阅读感受转化为有依据的表达", "比较、归纳等高阶思维任务偏少", "思维深度不足", "增加比较不同写法表达效果的问题，引导学生归纳写作方法"],
+        ["文化传承、审美创造与价值导向", 10, "A-", "教材分析", "感受自然之美，学习朗读和品味语言", "审美体验与情感态度融入阅读过程", "作业设计", "仿照课文写法写一段景物", "审美创造的展示与分享机会较少", "成果展示不足", "安排优秀片段朗读分享，引导学生欣赏同伴的表达"],
+        ["学情分析与尊重差异匹配", 10, "B-", "学情分析", "学生已具备初步朗读和概括能力", "分析了学生已有基础和主要困难", "学情分析", "具体班级数据待教师确认", "缺少针对不同层次学生的差异化任务", "差异照顾不足", "结合班级学情数据，为品读任务设置基础和提升两档要求"],
+        ["课程实施与教—学—评结构一致性", 10, "B", "教学过程", "各环节写明教师活动、学生活动和设计意图", "教学流程与学习目标基本一致", "课后反思", "待教师根据实际上课情况填写", "部分活动缺少对应的评价证据", "教评衔接偏弱", "为每个学习活动补充一项可收集的评价证据"]
+      ];
+      var EVAL_MATH_DIMS = [
+        ["", 15, "", "学习目标", "学生将能够理解正数和负数的意义", "目标与数感、抽象能力等核心素养对应", "学习目标", "体会数学与生活的联系", "部分目标缺少可观察的行为描述", "目标可测性不足", "补充可观察的行为动词和达成条件"],
+        ["", 15, "", "学习活动设计", "情境引入、概念探究、练习巩固依次展开", "内容覆盖本课重点，任务层次清楚", "教学过程", "完成课本练习", "练习与探究任务的衔接不够紧密", "任务之间过渡生硬", "用一个核心问题串联各学习任务"],
+        ["", 10, "", "学习活动设计", "小组讨论生活中的正负数", "包含自主思考和合作交流", "教学过程", "教师讲解数轴的三要素", "讲授时间偏长", "学生参与度不足", "增加学生自主画数轴并说明理由的环节"],
+        ["", 5, "", "教学过程", "出示温度计图片，由生活经验引入课题", "使用图片和数轴支持课堂导入", "学习活动设计", "观察数轴", "数字化工具使用较少", "直观呈现方式单一", "借助动态数轴演示相反数和绝对值"],
+        ["", 15, "", "学习评价设计", "评价贯穿探究、练习和小结三个位置", "设置了分档的达成标准", "作业设计", "完成课后习题", "作业缺少评价标准", "评价证据不完整", "为作业补充评分要点和订正要求"],
+        ["", 10, "", "学习活动设计", "先认识正负数，再理解数轴，最后比较大小", "任务由具体逐步走向抽象", "学习难点", "理解负数的大小关系", "缺少思维支架", "难点突破不充分", "借助数轴位置比较负数大小"],
+        ["", 10, "", "教材分析", "介绍我国古代对负数的认识", "融入数学文化内容", "作业设计", "完成计算练习", "数学文化未延伸到课后", "文化渗透较浅", "布置一项查找生活中负数应用的小调查"],
+        ["", 10, "", "学情分析", "学生已掌握自然数和分数的运算", "分析了学生已有基础和主要困难", "学情分析", "部分学生理解较慢", "缺少具体班级数据", "差异化支持不足", "依据前测结果设置分层任务"],
+        ["", 10, "", "教学过程", "各环节写明教师活动、学生活动和设计意图", "教学流程与学习目标基本一致", "课后反思", "根据课堂情况调整", "缺少评价结果的使用说明", "教学评衔接不紧", "为每个学习活动标注对应的评价证据"]
+      ];
+
       var currentView = "lead";
       var deptTab = "check";
       var deptStatTab = "person";
+      var qualityDetail = { key: "", record: 0 };
+      var wideState = { kind: "", idx: 0, tab: 0 };
       var deptSelected = {};
       var toastEl = document.getElementById("toast");
       var toastTimer = null;
@@ -1337,7 +1714,7 @@
         document.getElementById("detailBody").innerHTML = lines.map(function (line) {
           return "<p style='margin:0 0 8px'><span class='muted'>" + line[0] + "：</span>" + line[1] + "</p>";
         }).join("");
-        document.getElementById("detailMask").hidden = false;
+        showModal("detailMask", true);
       }
 
       function deptCheckRows() {
@@ -1371,6 +1748,14 @@
       }
 
       function renderDeptStat() {
+        var isGroup = deptStatTab === "group";
+        document.getElementById("deptStatHead").parentNode.classList.toggle("grid-table", isGroup);
+        document.getElementById("deptStatHead").parentNode.classList.toggle("stat-grid", isGroup);
+        if (isGroup) {
+          document.getElementById("deptStatSource").hidden = true;
+          renderGroupStat();
+          return;
+        }
         var pack = DEPT_STATS[deptStatTab];
         var showSource = deptStatTab === "subject" || deptStatTab === "grade";
         document.getElementById("deptStatSource").hidden = !showSource;
@@ -1378,6 +1763,311 @@
         document.getElementById("deptStatBody").innerHTML = pack.rows.map(function (row, idx) {
           return "<tr><td>" + (idx + 1) + "</td><td class='left'>" + row.name + "</td><td>" + row.main + "</td><td>" + row.join + "</td><td>" + row.edit + "</td><td>" + row.note + "</td><td>" + row.video + "</td><td><a href='#' data-dept-stat='" + deptStatTab + ":" + idx + "'>查看详情</a></td></tr>";
         }).join("");
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      var modalFrame = null;
+      var modalScroll = [0, 0];
+      var anPage = document.querySelector(".an-page");
+
+      function placeModalBackdrop() {
+        var rect = modalFrame.parentNode.getBoundingClientRect();
+        anPage.style.left = rect.left + "px";
+        anPage.style.top = rect.top + "px";
+        anPage.style.width = rect.width + "px";
+        anPage.style.height = rect.height + "px";
+      }
+
+      function syncModalCover() {
+        var open = !document.getElementById("wideMask").hidden || !document.getElementById("detailMask").hidden;
+        var root = document.documentElement;
+        if (open && !modalFrame) {
+          var frameEl = null;
+          try { frameEl = window.frameElement; } catch (err) {}
+          if (!frameEl || !frameEl.parentNode) return;
+          modalFrame = frameEl;
+          modalScroll = [root.scrollTop, document.body.scrollTop];
+          root.classList.add("modal-cover");
+          placeModalBackdrop();
+          modalFrame.classList.add("is-modal-cover");
+          modalFrame.style.cssText = "position:fixed;inset:0;z-index:360;width:100%;height:100%;background:transparent;";
+          anPage.scrollTop = modalScroll[0] + modalScroll[1];
+          window.addEventListener("resize", placeModalBackdrop);
+        } else if (!open && modalFrame) {
+          window.removeEventListener("resize", placeModalBackdrop);
+          modalFrame.classList.remove("is-modal-cover");
+          modalFrame.removeAttribute("style");
+          modalFrame = null;
+          root.classList.remove("modal-cover");
+          anPage.removeAttribute("style");
+          root.scrollTop = modalScroll[0];
+          document.body.scrollTop = modalScroll[1];
+        }
+      }
+
+      function showModal(id, on) {
+        document.getElementById(id).hidden = !on;
+        syncModalCover();
+      }
+
+      window.__analysisCloseModals = function () {
+        document.getElementById("wideMask").hidden = true;
+        document.getElementById("detailMask").hidden = true;
+        syncModalCover();
+      };
+
+      function openWide(title, html) {
+        document.getElementById("wideTitle").textContent = title;
+        document.getElementById("wideBody").innerHTML = html;
+        showModal("wideMask", true);
+        document.getElementById("wideBody").scrollTop = 0;
+      }
+
+      function closeWide() {
+        showModal("wideMask", false);
+      }
+
+      function renderResourceDetail() {
+        var idx = wideState.idx;
+        var row = DEPT_RESOURCES[idx];
+        var info = RESOURCE_EVALS[idx];
+        var ev = info;
+        var file = row.title + ".docx";
+        return '<div class="res-download"><button type="button" class="text-btn" data-wide-toast="已开始下载个备资源（示意）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15V6.5A1.5 1.5 0 015.5 5h13A1.5 1.5 0 0120 6.5V15M12 10v9M8.5 15.5L12 19l3.5-3.5"/></svg>下载个备资源</button></div>' +
+          '<div class="res-panel"><h3>' + row.title + "（" + row.hours + "）</h3>" +
+          '<p class="res-meta"><span>提交教师：' + info.teacher + "</span><span>完成时间：" + info.time + "</span></p>" +
+          '<div class="table-scroll"><table class="table an-table grid-table"><thead><tr><th>资源类型</th><th>备课资源</th><th class="col-overall">整体评估</th>' +
+          QUALITY_DIMS.map(function (dim) { return '<th class="wrap col-dim">' + dim + "</th>"; }).join("") +
+          '<th class="col-sticky">操作</th></tr></thead><tbody><tr><td>教案</td>' +
+          '<td class="wrap col-file"><a href="#" class="res-file" data-wide-toast="预览' + file + '（示意）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4V20.5H6zM9 12h6M9 15.5h6"/></svg>' + file + "</a></td>" +
+          '<td class="col-overall">' + ev.overall + "</td>" +
+          ev.scores.map(function (s) { return "<td>" + s + "</td>"; }).join("") +
+          '<td class="col-sticky"><button type="button" class="eval-btn" data-eval-open="1">评价结果</button></td></tr></tbody></table></div></div>';
+      }
+
+      function evalReportHtml(idx) {
+        var row = DEPT_RESOURCES[idx];
+        var ev = RESOURCE_EVALS[idx];
+        var target = "教案";
+        var topic = row.title;
+        var title = "《" + topic + "》" + target + "评估";
+        var e = escapeHtml;
+        var overall = "本份" + target + "以《" + topic + "》为内容，围绕朗读、品读和有依据的表达组织教学，学习目标与语文核心素养关联清楚，教学过程各环节都写明了教师活动、学生活动和设计意图。评价设计贯穿课堂，并给出了分档的达成标准。后续可进一步结合班级学情数据设置差异化任务，丰富学习资源与技术支持，并为每个学习活动补充对应的评价证据，使教、学、评更加一致。";
+        var dims = row.subject === "数学" ? EVAL_MATH_DIMS : EVAL_PLAN_DIMS;
+        var rows = dims.map(function (d, i) {
+          var n = i + 1;
+          var g = "G" + (n < 10 ? "0" + n : n);
+          var grade = ev.scores[i];
+          var l1 = "L" + (8 + i * 6), l2 = "L" + (10 + i * 6), l3 = "L" + (12 + i * 6);
+          var judge = "触发" + grade.charAt(0) + "档触发器①②，两轮判定一致（" + grade + "）。" + (grade === "A+" ? "各项证据充分。" : "因「" + d[9] + "」，未进入更高档位。");
+          return "<tr><td>" + n + "." + e(QUALITY_DIMS[i]) + "</td><td class=\"c\">" + d[1] + "%</td><td class=\"c g\">" + grade + "</td>" +
+            "<td>1. " + l1 + "「" + e(d[4]) + "…」，对应" + g + "。<br>2. " + l2 + "「" + e(d[3]) + "」：" + e(d[5]) + "，对应" + g + "。</td>" +
+            "<td>1. " + l3 + "「" + e(d[7]) + "…」，对应" + g + "。" + e(d[8]) + "。</td>" +
+            "<td>" + e(judge) + "</td><td>" + e(d[9]) + "</td>" +
+            "<td>" + n + ")【对应原文位置】" + l3 + "「" + e(d[6]) + "」【对应指南】" + g + "「" + e(QUALITY_DIMS[i]) + "」【诊断】" + e(d[8]) + "【可粘贴模板】" + e(d[10]) + "。</td></tr>";
+        }).join("");
+        var feedback = ["教学主线清楚，从整体感知到品读赏析再到迁移表达，符合阅读教学的规律。", "句式支架为突破学习难点提供了有效支持，学生表达更有依据。", "建议进一步细化小组合作规则，并利用课堂评价结果及时调整教学节奏。"];
+        var advice = ["研读义务教育语文课程标准中第四学段的学业质量描述。", "学习教学评一致性的设计方法，尝试用逆向设计梳理目标、评价和活动。", "观摩同课异构课例，借鉴差异化教学和课堂即时评价的做法。"];
+        if (row.subject === "数学") {
+          overall = "本份" + target + "以《" + topic + "》为内容，围绕概念理解、例题探究和分层练习组织教学，学习目标与数学核心素养关联清楚，教学过程各环节都写明了教师活动、学生活动和设计意图。评价设计贯穿课堂，并给出了分档的达成标准。后续可进一步结合班级学情数据设置差异化任务，丰富学习资源与技术支持，并为每个学习活动补充对应的评价证据，使教、学、评更加一致。";
+          feedback = ["教学主线清楚，从情境引入到概念探究再到练习巩固，符合数学概念教学的规律。", "数轴等直观工具为突破学习难点提供了有效支持，学生理解更具体。", "建议进一步细化小组合作规则，并利用课堂评价结果及时调整教学节奏。"];
+          advice = ["研读义务教育数学课程标准中第四学段的学业质量描述。", advice[1], advice[2]];
+        }
+        var list = function (arr) { return "<ol>" + arr.map(function (x) { return "<li>" + e(x) + "</li>"; }).join("") + "</ol>"; };
+        var heads = ["一、总体评价", "二、九个维度评价", "三、写给教师的专业反馈", "四、给教师的学习建议"];
+        var body = "<h1>" + e(title) + "</h1>" +
+          "<p class=\"meta\"><b>评估对象：</b>" + e(target) + "</p><p class=\"meta\"><b>整体等级：</b>" + ev.overall + "</p>" +
+          "<p class=\"src\">评价维度来源：备课管理 · 教案评价指标（" + e(row.grade) + "）</p>" +
+          "<h2 id=\"s1\">" + heads[0] + "</h2><p>" + e(overall) + "</p>" +
+          "<h2 id=\"s2\">" + heads[1] + "</h2><div class=\"tw\"><table><thead><tr><th>维度</th><th>权重</th><th>等级</th><th>支持证据（≥2条，L+G+短摘录）</th><th>缺口/反证（≥1条，L+G+短摘录）</th><th>判定说明（触发器/封顶/双轮/邻档）</th><th>主要风险（≤3条）</th><th>逐条改进建议</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+          "<h2 id=\"s3\">" + heads[2] + "</h2>" + list(feedback) +
+          "<h2 id=\"s4\">" + heads[3] + "</h2>" + list(advice);
+        var css = "body{margin:0;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;color:#1f2937;background:#fff}" +
+          "header{position:sticky;top:0;z-index:2;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid #eef0f3;background:#fff;font-weight:650;font-size:15px}" +
+          "header button{border:1px solid #dfe5ee;background:#fff;border-radius:8px;height:32px;padding:0 14px;font-size:13px;color:#344054;cursor:pointer}header button:hover{color:#2f6fed;border-color:#b7d0f8}" +
+          ".wrap{display:flex;align-items:flex-start}nav{position:sticky;top:52px;width:200px;flex:0 0 200px;padding:20px 16px 20px 28px;box-sizing:border-box}" +
+          "nav .t{font-size:13px;font-weight:600;color:#475467;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+          "nav a{display:block;padding:5px 0;font-size:13px;color:#667085;text-decoration:none}nav a:hover{color:#2f6fed}" +
+          "main{flex:1;min-width:0;padding:20px 32px 60px 12px}h1{font-size:22px;margin:0 0 20px}h2{font-size:18px;margin:36px 0 12px;scroll-margin-top:72px}" +
+          "p,li{font-size:14px;line-height:1.8;margin:0 0 8px}.meta{font-size:15px}.src{color:#98a2b3;font-size:12px}" +
+          ".tw{overflow-x:auto}table{width:100%;min-width:1080px;border-collapse:collapse;font-size:13px;line-height:1.7}" +
+          "th{background:#f5f7fa;text-align:left;font-weight:650;padding:12px 10px;border-bottom:1px solid #e5e7eb}td{padding:12px 10px;vertical-align:top;border-bottom:1px solid #eef0f3}" +
+          "th:first-child{width:110px}td.c{white-space:nowrap;text-align:center}td.g{color:#2f6fed;font-weight:650}" +
+          "@media(max-width:800px){nav{display:none}main{padding:16px}}";
+        var script = "document.getElementById('dl').onclick=function(){var h='<html><head><meta charset=\"utf-8\"><style>table{border-collapse:collapse}th,td{border:1px solid #999;padding:6px;vertical-align:top}</style></head><body>'+document.getElementById('r').innerHTML+'</body></html>';var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\\ufeff'+h],{type:'application/msword'}));a.download=document.title+'.doc';document.body.appendChild(a);a.click();a.remove();};";
+        return "<!DOCTYPE html><html lang=\"zh-Hans\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>" + e(title) + "</title><style>" + css + "</style></head><body>" +
+          "<header><span>教案评估</span><button type=\"button\" id=\"dl\">下载</button></header>" +
+          "<div class=\"wrap\"><nav><div class=\"t\">" + e(title) + "</div>" + heads.map(function (h, i) { return "<a href=\"#s" + (i + 1) + "\">" + h + "</a>"; }).join("") + "</nav>" +
+          "<main id=\"r\">" + body + "</main></div><script>" + script + "<\/script></body></html>";
+      }
+
+      function openEvalReport() {
+        var url = URL.createObjectURL(new Blob([evalReportHtml(wideState.idx)], { type: "text/html;charset=utf-8" }));
+        var win = window.open(url, "_blank");
+        if (!win) toast("请允许浏览器打开新窗口后重试");
+      }
+
+      function groupRate(g) {
+        return Math.round(g.done / g.topics.length * 100) + "%";
+      }
+
+      function renderGroupStat() {
+        var help = function (tip) { return '<span class="help" title="' + tip + '">?</span>'; };
+        document.getElementById("deptStatHead").innerHTML =
+          '<tr><th rowspan="2" class="pin-index">序号</th><th rowspan="2" class="pin-group">备课组</th><th rowspan="2">年级</th><th rowspan="2">学科</th><th colspan="4">集备完成度</th><th colspan="3">集备活跃度</th><th rowspan="2" class="col-text">全员参与情况</th><th rowspan="2" class="col-text">通常讨论主题</th><th rowspan="2" class="col-sticky">操作</th></tr>' +
+          "<tr><th>集备活动</th><th>实际完成集备" + help("已完成的集备活动数") + "</th><th>集备成果数</th><th>集备实际完成率" + help("实际完成集备 / 集备活动") + "</th><th>文档修改数" + help("集备文档被修改的次数") + "</th><th>批注条数</th><th>视频讨论</th></tr>";
+        document.getElementById("deptStatBody").innerHTML = GROUP_STATS.map(function (g, idx) {
+          return "<tr><td class='pin-index'>" + (idx + 1) + "</td><td class='left pin-group'>" + g.name + "</td><td>" + g.grade + "</td><td>" + g.subject + "</td><td>" + g.topics.length + "</td><td>" + g.done + "</td><td>" + g.result + "</td><td>" + groupRate(g) + "</td><td>" + g.edit + "</td><td>" + g.note + "</td><td>" + g.video + "</td>" +
+            "<td class='wrap col-text'>" + g.join + "</td><td class='wrap col-text'>" + g.topic + "</td>" +
+            "<td class='col-sticky'><span class='row-actions'><a href='#' data-group-detail='" + idx + "'>查看详情</a><a href='#' data-group-quality='" + idx + "'>AI质量分析</a></span></td></tr>";
+        }).join("");
+      }
+
+      function splitCount(total, n) {
+        var out = [];
+        for (var i = 0; i < n; i++) out.push(Math.floor(total / n) + (i < total % n ? 1 : 0));
+        return out;
+      }
+
+      function renderGroupDetail() {
+        var g = GROUP_STATS[wideState.idx];
+        var n = g.topics.length;
+        var tabs = [["集备活动", n], ["文档修改", g.edit], ["文档批注", g.note], ["视频讨论", g.video]];
+        var tabHtml = tabs.map(function (t, i) {
+          return '<button type="button" class="an-tab' + (i === wideState.tab ? " is-on" : "") + '" data-wide-tab="' + i + '">' + t[0] + "（" + t[1] + "）</button>";
+        }).join("");
+        var dates = ["2026-09-01至2026-09-25", "2026-09-28至2026-10-23", "2026-10-26至2026-11-20", "2026-11-23至2026-12-18"];
+        var head, rows;
+        if (wideState.tab === 0) {
+          var results = splitCount(g.result, n);
+          head = ["序号", "集备活动时间", "活动开始教学周", "集备活动名称", "活动子主题", "主备人", "协备人", "活动成果", "操作"];
+          rows = g.topics.map(function (t, i) {
+            return [i + 1, dates[i], i * 4 + 1, t, t, g.lead, g.assist, results[i],
+              '<span class="row-actions"><a href="#" data-wide-toast="查看' + t + '集备记录表（示意）">集备记录表</a><a href="#" data-wide-toast="查看' + t + '活动成果（示意）">活动成果</a></span>'];
+          });
+        } else if (wideState.tab === 3) {
+          head = ["序号", "集备活动名称", "讨论时间", "发起人", "参与人数", "讨论时长"];
+          rows = g.topics.slice(0, g.video).map(function (t, i) {
+            return [i + 1, t, dates[i].slice(0, 10) + " 15:30", g.lead, g.assist + 1, (24 + i * 3) + "分钟"];
+          });
+        } else {
+          var isEdit = wideState.tab === 1;
+          var counts = splitCount(isEdit ? g.edit : g.note, n);
+          head = ["序号", "集备活动名称", "文档名称", isEdit ? "修改次数" : "批注条数", "最近更新人"];
+          rows = g.topics.map(function (t, i) {
+            return [i + 1, t, t + "教学设计.docx", counts[i], g.lead];
+          }).filter(function (r) { return r[3] > 0; });
+        }
+        var summary = wideState.tab === 0 ? "已完成集备数" + g.done + "，集备完成率" + groupRate(g) : tabs[wideState.tab][0] + "共" + tabs[wideState.tab][1] + (wideState.tab === 2 ? "条" : "次");
+        return '<div class="an-tabs" role="tablist">' + tabHtml + '</div><p class="stat-summary"><i></i>' + summary + "</p>" +
+          '<div class="table-scroll"><table class="table an-table grid-table"><thead><tr>' + head.map(function (h) { return '<th class="left">' + h + "</th>"; }).join("") + "</tr></thead><tbody>" +
+          rows.map(function (r) { return "<tr>" + r.map(function (c) { return '<td class="left">' + c + "</td>"; }).join("") + "</tr>"; }).join("") +
+          "</tbody></table></div>";
+      }
+
+      function refreshWide() {
+        document.getElementById("wideBody").innerHTML = wideState.kind === "resource" ? renderResourceDetail() : renderGroupDetail();
+      }
+
+      function groupRecords(row) {
+        return [
+          {
+            kind: "视频",
+            title: row.group + "第1次集体备课",
+            duration: "27:30",
+            keywords: ["集体备课", "学习目标", "重难点", "课堂活动", "作业设计"],
+            summary: row.group + "本次研讨先对齐单元目标，再讨论重难点和课堂活动安排。主备说明了设计意图，其他教师补充了学生可能遇到的困难。",
+            chapters: [
+              { time: "00:00", title: "确认本次研讨主题", text: "备课组长说明本次要讨论的课题、课时和需要形成的共识。" },
+              { time: "06:20", title: "讨论重难点与活动", text: "教师围绕学生可能卡住的地方，讨论提问和练习如何配合。" },
+              { time: "18:40", title: "形成后续分工", text: "明确主备修订教案，其他教师课后补充学情和作业建议。" }
+            ],
+            lines: [
+              { who: "备课组长", time: "00:25", text: "今天先把这节课的目标和重难点对齐，再看活动是否能支撑目标。" },
+              { who: "主备教师", time: "02:10", text: row.topic },
+              { who: "教师", time: "08:46", text: "上次作业里，学生对关键概念的解释还不完整，课堂上需要留出表达和订正的时间。" },
+              { who: "备课组长", time: "19:05", text: "请主备按今天的意见改教案，其他老师把自己班的学情补充到共享文档里。" }
+            ]
+          },
+          {
+            kind: "语音",
+            title: row.group + "第2次语音研讨",
+            duration: "16:08",
+            keywords: ["语音讨论", "学情", "分层练习", "评价"],
+            summary: row.group + "通过语音补充讨论学情差异和练习安排，发言时间较短，结论集中在下次课前要完成的修改。",
+            chapters: [
+              { time: "00:00", title: "回顾上次共识", text: "先确认上次确定的目标和活动安排有没有变化。" },
+              { time: "05:12", title: "补充学情与练习", text: "教师分别说明本班进度，并讨论基础练习和提高练习如何区分。" }
+            ],
+            lines: [
+              { who: "主备教师", time: "00:18", text: "上次定的活动我已经改进教案，想再确认练习难度是否合适。" },
+              { who: "教师", time: "03:40", text: "我班学生对这个概念的理解还不稳定，希望课上多留一点练习和订正的时间。" },
+              { who: "备课组长", time: "11:22", text: "先按基础题覆盖目标，提高题留给学有余力的学生，下一次集备再看完成情况。" }
+            ]
+          }
+        ];
+      }
+
+      function renderCollectiveDetail() {
+        var filter = document.getElementById("qualityDetailGroup").value;
+        var rows = GROUP_STATS.filter(function (g) { return !filter || g.name === filter; });
+        if (!rows.some(function (g) { return g.name === qualityDetail.key; })) {
+          qualityDetail.key = rows[0].name;
+          qualityDetail.record = 0;
+        }
+        document.getElementById("qualityDetailList").innerHTML = rows.map(function (g) {
+          return '<button type="button" class="qa-item' + (g.name === qualityDetail.key ? " is-on" : "") + '" data-detail-group="' + g.name + '"><b>' + g.name + "</b><span>" + g.grade + "</span></button>";
+        }).join("");
+        var g = rows.filter(function (item) { return item.name === qualityDetail.key; })[0];
+        var group = { group: g.name, grade: g.grade, join: g.join, topic: g.topic };
+        var records = groupRecords(group);
+        var main = document.getElementById("qualityDetailMain");
+        var tabs = '<div class="qa-tabs"><button type="button" class="sub-tab' + (qualityDetail.record === 0 ? " is-on" : "") + '" data-detail-record="0">AI整体分析</button>' + records.map(function (item, idx) {
+          return '<button type="button" class="sub-tab' + (qualityDetail.record === idx + 1 ? " is-on" : "") + '" data-detail-record="' + (idx + 1) + '">' + item.kind + " · " + item.title.replace(group.group, "") + "</button>";
+        }).join("") + "</div>";
+        main.scrollTop = 0;
+        if (qualityDetail.record === 0) {
+          main.innerHTML = tabs +
+            '<section class="report-block"><h3>总体结论</h3><p>' + group.join + group.topic + g.summary + "</p></section>" +
+            '<section class="report-block"><h3>全员参与情况</h3><p>' + group.join + "</p><ul><li>按研讨次数统计到会和发言情况，未发言成员单独列出。</li><li>连续多次未发言时，建议备课组长在下次研讨中明确分工。</li></ul></section>" +
+            '<section class="report-block"><h3>通常讨论主题</h3><p>' + group.topic + "</p><ul><li>主题统计来自各次视频和语音转写中反复出现的讨论内容。</li><li>若讨论长期停留在进度安排，需要补充目标、活动和评价的对齐。</li></ul></section>";
+          return;
+        }
+        var record = records[qualityDetail.record - 1];
+        main.innerHTML = tabs +
+          '<div class="media-player"><button type="button" class="media-play" id="qualityMediaPlay" aria-label="播放">▶</button><div><strong>' + record.title + "</strong><span>" + record.kind + " · " + record.duration + '</span></div><div class="media-bar"><i></i></div></div>' +
+          '<section class="report-block"><h3>智能速览</h3><p class="ai-note" style="text-align:left">智能内容由 AI 生成，用于辅助查看研讨记录。</p><h4>关键词</h4><div class="keyword-row">' + record.keywords.map(function (word) { return "<span>" + word + "</span>"; }).join("") + "</div><h4>全文概要</h4><p>" + record.summary + "</p><h4>章节速览</h4>" + record.chapters.map(function (chapter) {
+            return '<div class="chapter"><b>' + chapter.time + "　" + chapter.title + "</b><p>" + chapter.text + "</p></div>";
+          }).join("") + "</section>" +
+          '<section class="report-block"><h3>原文</h3><p class="ai-note" style="text-align:left">以下为该' + record.kind + '转写后的发言内容。</p>' + record.lines.map(function (line) {
+            return '<div class="transcript-line"><div class="who">' + line.who + "　" + line.time + "</div><p>" + line.text + "</p></div>";
+          }).join("") + "</section>";
+      }
+
+      function setShellCover(on) {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: on ? "beike-analysis-cover-open" : "beike-analysis-cover-close" }, "*");
+          }
+        } catch (err) {}
+      }
+
+      function openQualityDetail(key) {
+        qualityDetail = { key: key, record: 0 };
+        document.getElementById("qualityDetailGroup").innerHTML = '<option value="">全部备课组</option>' + GROUP_STATS.map(function (g) {
+          return "<option>" + g.name + "</option>";
+        }).join("");
+        document.getElementById("qualityDetailMask").hidden = false;
+        renderCollectiveDetail();
+        setShellCover(true);
+      }
+
+      function closeQualityDetail() {
+        document.getElementById("qualityDetailMask").hidden = true;
+        setShellCover(false);
       }
 
       function setDeptTab(tab) {
@@ -1428,6 +2118,7 @@
       }
 
       function applyView(view) {
+        window.__analysisCloseModals();
         currentView = view || "lead";
         var dept = currentView === "dept";
         document.getElementById("viewPending").hidden = true;
@@ -1455,6 +2146,49 @@
       });
       document.querySelectorAll("[data-stat-tab]").forEach(function (btn) {
         btn.addEventListener("click", function () { setStatTab(btn.getAttribute("data-stat-tab")); });
+      });
+      document.getElementById("qualityDetailClose").addEventListener("click", closeQualityDetail);
+      document.getElementById("qualityDetailGroup").addEventListener("change", function () {
+        qualityDetail.record = 0;
+        renderCollectiveDetail();
+      });
+      document.getElementById("qualityDetailList").addEventListener("click", function (event) {
+        var group = event.target.closest("[data-detail-group]");
+        if (group) {
+          qualityDetail.key = group.getAttribute("data-detail-group");
+          qualityDetail.record = 0;
+          renderCollectiveDetail();
+        }
+      });
+      document.getElementById("qualityDetailMain").addEventListener("click", function (event) {
+        var record = event.target.closest("[data-detail-record]");
+        if (record) {
+          qualityDetail.record = Number(record.getAttribute("data-detail-record"));
+          renderCollectiveDetail();
+          return;
+        }
+        if (event.target.closest("#qualityMediaPlay")) toast("播放研讨记录（示意）");
+      });
+      document.getElementById("wideClose").addEventListener("click", closeWide);
+      document.getElementById("wideMask").addEventListener("click", function (event) {
+        if (event.target.id === "wideMask") return closeWide();
+        var tab = event.target.closest("[data-wide-tab]");
+        if (tab) {
+          wideState.tab = Number(tab.getAttribute("data-wide-tab"));
+          return refreshWide();
+        }
+        if (event.target.closest("[data-eval-open]")) return openEvalReport();
+        var tip = event.target.closest("[data-wide-toast]");
+        if (tip) {
+          event.preventDefault();
+          toast(tip.getAttribute("data-wide-toast"));
+        }
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Escape") return;
+        if (!document.getElementById("wideMask").hidden) return closeWide();
+        if (!document.getElementById("detailMask").hidden) return showModal("detailMask", false);
+        if (!document.getElementById("qualityDetailMask").hidden) closeQualityDetail();
       });
       document.getElementById("deptSearch").addEventListener("input", renderDeptCheck);
       document.getElementById("deptCheckExport").addEventListener("click", function () { toast("已导出个备检查明细（示意）"); });
@@ -1491,9 +2225,9 @@
       });
       document.getElementById("personalExport").addEventListener("click", function () { toast("已导出个备数据明细（示意）"); });
       document.getElementById("collectiveExport").addEventListener("click", function () { toast("已导出集备数据明细（示意）"); });
-      document.getElementById("detailClose").addEventListener("click", function () { document.getElementById("detailMask").hidden = true; });
+      document.getElementById("detailClose").addEventListener("click", function () { showModal("detailMask", false); });
       document.getElementById("detailMask").addEventListener("click", function (event) {
-        if (event.target.id === "detailMask") document.getElementById("detailMask").hidden = true;
+        if (event.target.id === "detailMask") showModal("detailMask", false);
       });
       document.body.addEventListener("click", function (event) {
         var personal = event.target.closest("[data-personal]");
@@ -1520,8 +2254,8 @@
         var deptResource = event.target.closest("[data-dept-resource]");
         if (deptResource) {
           event.preventDefault();
-          var resource = DEPT_RESOURCES[Number(deptResource.getAttribute("data-dept-resource"))];
-          openDetail(resource.title + " · 个备资源", [["教学周", resource.week], ["课时数", resource.hours], ["学段", resource.stage], ["备课组", resource.group], ["学科", resource.subject], ["年级", resource.grade], ["资源数量", resource.count]]);
+          wideState = { kind: "resource", idx: Number(deptResource.getAttribute("data-dept-resource")), tab: 0 };
+          openWide("查看详情-个备资源", renderResourceDetail());
           return;
         }
         var deptStat = event.target.closest("[data-dept-stat]");
@@ -1530,6 +2264,19 @@
           var parts = deptStat.getAttribute("data-dept-stat").split(":");
           var statRow = DEPT_STATS[parts[0]].rows[Number(parts[1])];
           openDetail(statRow.name + " · 集备统计", [[DEPT_STATS[parts[0]].label, statRow.name], ["主备备课/活动数", statRow.main], ["参与备课/人次", statRow.join], ["文档修改数", statRow.edit], ["批注条数", statRow.note], ["视频讨论", statRow.video]]);
+          return;
+        }
+        var groupDetail = event.target.closest("[data-group-detail]");
+        if (groupDetail) {
+          event.preventDefault();
+          wideState = { kind: "group", idx: Number(groupDetail.getAttribute("data-group-detail")), tab: 0 };
+          openWide("查看 " + GROUP_STATS[wideState.idx].name, renderGroupDetail());
+          return;
+        }
+        var groupQuality = event.target.closest("[data-group-quality]");
+        if (groupQuality) {
+          event.preventDefault();
+          openQualityDetail(GROUP_STATS[Number(groupQuality.getAttribute("data-group-quality"))].name);
         }
       });
 
