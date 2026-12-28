@@ -1982,7 +1982,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
+      gap: 20px;
       padding: 18px 8px 12px;
     }
 
@@ -1991,7 +1991,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 2px;
       border: 0;
       background: transparent;
       color: #475467;
@@ -2004,8 +2004,8 @@
     .detail-rail-btn:hover { color: #185dcc; }
 
     .detail-rail-ico {
-      width: 40px;
-      height: 40px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       display: grid;
       place-items: center;
@@ -3630,7 +3630,7 @@
       function ensureOverlayStyles() {
         if (!canUseParentOverlay()) return;
         var pdoc = window.parent.document;
-        var styleId = "beike-collective-overlay-style-v6";
+        var styleId = "beike-collective-overlay-style-v7";
         var hostCss =
           "\n#beikeOverlayHost{position:fixed;inset:0;z-index:240;width:100%;height:100%;pointer-events:none;}" +
           "#beikeOverlayHost .dlg-mask{pointer-events:auto;z-index:50 !important;background:rgba(28,40,52,.42) !important;}" +
