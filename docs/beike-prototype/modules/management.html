@@ -1967,7 +1967,31 @@
       line-height: 1.5;
     }
     .qe-empty-rule { color: #98a2b3; font-size: 13px; }
-    table[data-table="quality"] td { vertical-align: top; }
+    .qe-fold {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0;
+    }
+    .qe-fold-btn {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      color: var(--ref-blue);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .qe-fold-btn:hover { text-decoration: underline; }
+    table[data-table="quality"] {
+      table-layout: fixed;
+      width: 100%;
+    }
+    table[data-table="quality"] th:nth-child(3),
+    table[data-table="quality"] td:nth-child(3),
+    table[data-table="quality"] th:nth-child(4),
+    table[data-table="quality"] td:nth-child(4) { width: 36%; }
+    table[data-table="quality"] td { vertical-align: middle; }
     table[data-table="quality"] td.ops { text-align: left; }
     table[data-table="quality"] td.ops button { padding: 0 12px 0 0; }
     .qe-page {
@@ -4475,12 +4499,25 @@
       function qeEnabledNames(list) {
         return (list || []).filter(function (item) { return item.enabled !== false; }).map(function (item) { return item.name; });
       }
-      function qeChipsHtml(list) {
+      var qeOpenCells = {};
+      var QE_CHIP_LIMIT = 2;
+      function qeCellKey(id, kind) {
+        return id + ":" + kind;
+      }
+      function qeChipsHtml(list, rowId, kind) {
         var names = qeEnabledNames(list);
         if (!names.length) return '<span class="qe-empty-rule">暂无启用指标</span>';
-        return '<div class="qe-chips">' + names.map(function (name) {
+        var open = !!qeOpenCells[qeCellKey(rowId, kind)];
+        var shown = open || names.length <= QE_CHIP_LIMIT ? names : names.slice(0, QE_CHIP_LIMIT);
+        var html = '<div class="qe-fold">' + shown.map(function (name) {
           return '<span class="qe-chip">' + ppEscape(name) + "</span>";
-        }).join("") + "</div>";
+        }).join("");
+        if (names.length > QE_CHIP_LIMIT) {
+          html += '<button type="button" class="qe-fold-btn" data-qe-fold="' + rowId + '" data-qe-kind="' + kind + '">' +
+            (open ? "收起" : ("展开全部（" + names.length + "）")) +
+          "</button>";
+        }
+        return html + "</div>";
       }
       function renderQualityList() {
         if (!qeBody) return;
@@ -4488,8 +4525,8 @@
           return "<tr>" +
             "<td>" + (i + 1) + "</td>" +
             "<td>" + ppEscape(row.grade) + "</td>" +
-            "<td>" + qeChipsHtml(row.plan) + "</td>" +
-            "<td>" + qeChipsHtml(row.guide) + "</td>" +
+            "<td>" + qeChipsHtml(row.plan, row.id, "plan") + "</td>" +
+            "<td>" + qeChipsHtml(row.guide, row.id, "guide") + "</td>" +
             '<td class="ops">' +
               '<button type="button" data-qe-preview="' + row.id + '">预览</button>' +
               '<button type="button" data-qe-edit="' + row.id + '">编辑</button>' +
@@ -5909,6 +5946,13 @@
         var tplDelBtn = e.target.closest("[data-tpl-del]");
         if (tplDelBtn) {
           openTplDelete(tplDelBtn.getAttribute("data-tpl-del"));
+          return;
+        }
+        var qeFoldBtn = e.target.closest("[data-qe-fold]");
+        if (qeFoldBtn) {
+          var foldKey = qeCellKey(qeFoldBtn.getAttribute("data-qe-fold"), qeFoldBtn.getAttribute("data-qe-kind"));
+          qeOpenCells[foldKey] = !qeOpenCells[foldKey];
+          renderQualityList();
           return;
         }
         var qePreviewBtn = e.target.closest("[data-qe-preview]");
