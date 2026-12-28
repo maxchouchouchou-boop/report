@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>备课资源 · 果之</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <link rel="stylesheet" href="../shared/module.css" />
+  <style>
+    /* 备课资源 · 三 Tab 架子（嵌在壳层 iframe 内），对齐图1/图2/图3 */
+    html, body.mod {
+      height: 100%;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .mod-page.res-page {
+      height: 100%;
+      min-height: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    /* —— 顶层三 Tab —— */
+    .res-tabs {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: stretch;
+      gap: 32px;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--gz-line);
+      background: #fff;
+    }
+    .res-tab {
+      position: relative;
+      height: 48px;
+      padding: 0 2px;
+      border: none;
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .res-tab:hover { color: var(--gz-ink); }
+    .res-tab.is-on {
+      color: var(--gz-blue);
+      font-weight: 650;
+    }
+    .res-tab.is-on::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--gz-blue);
+      border-radius: 2px 2px 0 0;
+    }
+
+    .res-panels {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .res-panel {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+    }
+    .res-panel.is-on { display: flex; }
+
+    /* —— 通用：侧栏 + 主区 —— */
+    .res-split {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 220px minmax(0, 1fr);
+      background: #fff;
+    }
+    .res-side {
+      min-height: 0;
+      overflow: auto;
+      border-right: 1px solid var(--gz-line);
+      background: #f7f9fc;
+      padding: 16px 12px 24px;
+    }
+    .res-main {
+      min-height: 0;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    .side-subject {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--gz-line);
+      border-radius: var(--gz-radius-sm);
+      background: #fff;
+      color: var(--gz-ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+    }
+    .side-subject:hover { border-color: var(--gz-blue-mid); }
+    .side-subject .swap {
+      color: var(--gz-ink-3);
+      font-size: 12px;
+    }
+
+    .tree {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tree-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 34px;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--gz-ink);
+      font-size: 13px;
+      text-align: left;
+    }
+    .tree-item:hover { background: var(--gz-surface-muted); }
+    .tree-item.is-on {
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+      font-weight: 600;
+    }
+    .tree-toggle {
+      width: 14px;
+      color: var(--gz-ink-3);
+      font-size: 11px;
+      flex-shrink: 0;
+      text-align: center;
+    }
+    .tree-label { flex: 1; min-width: 0; }
+    .tree-badge {
+      flex-shrink: 0;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 3px;
+      background: var(--gz-bad);
+      color: #fff;
+      font-size: 10px;
+      line-height: 16px;
+      font-weight: 600;
+    }
+    .tree-chevron {
+      color: var(--gz-ink-3);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    /* —— 筛选行 —— */
+    .filter-box {
+      padding: 16px 24px 12px;
+      border-bottom: 1px solid var(--gz-line);
+      background: #fff;
+    }
+    .filter-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .filter-row:last-child { margin-bottom: 0; }
+    /* 标签不可点：用中性色，避免蓝色误导 */
+    .filter-label {
+      flex: 0 0 72px;
+      padding-top: 5px;
+      color: var(--gz-ink-3);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: default;
+      user-select: none;
+    }
+    .filter-opts {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 6px;
+      align-items: center;
+      min-width: 0;
+    }
+    .f-opt {
+      height: 28px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--gz-ink);
+      font-size: 13px;
+    }
+    .f-opt:hover { background: var(--gz-surface-muted); }
+    /* 选中态不用实心蓝，避免整排「按钮感」过重 */
+    .f-opt.is-on {
+      background: #eef2f6;
+      border-color: var(--gz-line-strong);
+      color: var(--gz-ink);
+      font-weight: 650;
+    }
+    .f-link {
+      margin-left: auto;
+      border: none;
+      background: transparent;
+      color: var(--gz-blue);
+      font-size: 12px;
+      padding: 4px 0;
+      white-space: nowrap;
+    }
+    .filter-dd {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-left: 84px;
+      margin-top: 8px;
+    }
+    .dd-btn {
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid var(--gz-line);
+      border-radius: var(--gz-radius-sm);
+      background: #fff;
+      color: var(--gz-ink-2);
+      font-size: 12px;
+    }
+    .dd-btn:hover { border-color: var(--gz-blue-mid); color: var(--gz-ink); }
+
+    /* —— 工具条 / 排序 —— */
+    .list-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--gz-line);
+      background: #fafbfc;
+    }
+    .sort-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .sort-label {
+      color: var(--gz-ink-3);
+      font-size: 13px;
+      margin-right: 4px;
+    }
+    .sort-btn {
+      height: 26px;
+      padding: 0 8px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 13px;
+    }
+    .sort-btn:hover { color: var(--gz-ink); }
+    .sort-btn.is-on {
+      color: var(--gz-blue);
+      font-weight: 650;
+    }
+    .list-count {
+      color: var(--gz-ink-3);
+      font-size: 12px;
+    }
+    .list-count em {
+      font-style: normal;
+      color: var(--gz-bad);
+      font-weight: 650;
+    }
+    .list-bar .search-field {
+      margin-left: auto;
+      width: 240px;
+      height: 32px;
+      padding: 0 12px 0 32px;
+      border: 1px solid var(--gz-line);
+      border-radius: 8px;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='11' cy='11' r='6.5' stroke='%2398a2b3'/%3E%3Cpath d='M16.5 16.5L20 20' stroke='%2398a2b3' stroke-linecap='round'/%3E%3C/svg%3E") 10px center no-repeat;
+      font-size: 12px;
+      box-shadow: var(--gz-shadow);
+    }
+    .list-bar .search-field::placeholder { color: var(--gz-ink-3); }
+    .list-bar .search-field:focus {
+      outline: none;
+      border-color: var(--gz-blue-mid);
+    }
+    .count-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--gz-ink);
+      font-weight: 600;
+    }
+    .count-bar::before {
+      content: "";
+      width: 3px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--gz-blue);
+    }
+
+    /* —— 资源列表 —— */
+    .res-list {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 8px 20px 28px;
+      background: linear-gradient(180deg, #fafbfc 0 12px, #fff 12px);
+    }
+    .res-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 18px 14px;
+      margin-bottom: 8px;
+      border: 1px solid transparent;
+      border-bottom-color: var(--gz-line);
+      border-radius: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .res-item:hover {
+      background: #f8fbff;
+      border-color: var(--gz-blue-mid);
+      box-shadow: 0 4px 14px rgba(28, 40, 52, 0.06);
+    }
+    .file-ico {
+      position: relative;
+      width: 44px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: 4px;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.02em;
+    }
+    .file-ico.zip { background: linear-gradient(160deg, #8b7cf8, #6a5ae0); }
+    .file-ico.doc { background: linear-gradient(160deg, #4d9fff, #2f6bff); }
+    .file-ico.ppt { background: linear-gradient(160deg, #ff8a5c, #e85d2c); }
+    .file-ico.vod { background: linear-gradient(160deg, #3d5afe, #1a237e); }
+    .file-ico.folder {
+      background: transparent;
+      box-shadow: none;
+    }
+    .file-ico.folder::before {
+      content: "";
+      width: 36px;
+      height: 28px;
+      border-radius: 3px 3px 4px 4px;
+      background: linear-gradient(180deg, #7eb6ff, #3d8bfd);
+      box-shadow: 0 1px 0 rgba(31, 111, 235, 0.25);
+      position: relative;
+    }
+    .file-ico.folder::after {
+      content: "";
+      position: absolute;
+      top: 10px;
+      left: 6px;
+      width: 14px;
+      height: 6px;
+      border-radius: 2px 2px 0 0;
+      background: #5a9ff0;
+    }
+    .file-badge {
+      position: absolute;
+      left: -2px;
+      top: -4px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .file-badge.good { background: #f08a24; }
+    .file-badge.normal { background: #3cb371; }
+    .file-type {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 16px;
+      background: rgba(0,0,0,.28);
+      font-size: 9px;
+      display: grid;
+      place-items: center;
+      border-radius: 0 0 4px 4px;
+    }
+    .item-body { flex: 1; min-width: 0; }
+    .item-title {
+      margin: 0 0 8px;
+      font-size: 15px;
+      font-weight: 650;
+      color: var(--gz-ink);
+      line-height: 1.45;
+      cursor: pointer;
+    }
+    .item-title.dark { color: var(--gz-ink); }
+    .item-title:hover { color: var(--gz-blue); }
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .meta-tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 6px;
+      background: var(--gz-surface-muted);
+      color: var(--gz-ink-2);
+      font-size: 12px;
+    }
+    .meta-tag.gray {
+      background: #f0f3f7;
+      color: var(--gz-ink-2);
+    }
+    .item-meta {
+      color: var(--gz-ink-3);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .item-actions {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      padding-top: 2px;
+    }
+    .item-actions.row {
+      flex-direction: row;
+      align-items: center;
+      gap: 14px;
+      padding-top: 10px;
+    }
+    .act-btn {
+      height: 32px;
+      padding: 0 14px;
+      border: 1px solid var(--gz-line-strong);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--gz-ink);
+      font-size: 13px;
+      white-space: nowrap;
+      box-shadow: var(--gz-shadow);
+    }
+    .act-btn:hover {
+      border-color: var(--gz-blue-mid);
+      color: var(--gz-blue);
+      background: var(--gz-blue-soft);
+    }
+    .act-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: none;
+      background: transparent;
+      color: var(--gz-blue);
+      font-size: 13px;
+      padding: 0;
+      white-space: nowrap;
+    }
+    .act-link:hover { text-decoration: underline; }
+    .act-link.is-fav { color: #e67e22; }
+    .star { font-size: 14px; line-height: 1; }
+
+    /* —— 学科网专属 —— */
+    .xk-brand {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--gz-line);
+      background: #fff;
+    }
+    .xk-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-weight: 700;
+      color: #1f2a37;
+      font-size: 15px;
+    }
+    .xk-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 54%, #fff6d8 0 28%, transparent 29%),
+        radial-gradient(circle at 35% 30%, #ffd56a, #f5a623 58%, #ef8f12);
+      box-shadow: inset 0 0 0 1px rgba(180, 100, 10, 0.15);
+    }
+    .xk-search {
+      flex: 1;
+      max-width: 420px;
+      margin: 0 auto;
+      height: 34px;
+      padding: 0 14px 0 34px;
+      border: 1px solid var(--gz-line);
+      border-radius: 18px;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Ccircle cx='11' cy='11' r='6.5' stroke='%2398a2b3'/%3E%3Cpath d='M16.5 16.5L20 20' stroke='%2398a2b3' stroke-linecap='round'/%3E%3C/svg%3E") 12px center no-repeat;
+      font-size: 13px;
+    }
+    .xk-search:focus { outline: none; border-color: var(--gz-blue-mid); }
+    .xk-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .xk-nav {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 24px 0;
+      border-bottom: 1px solid var(--gz-line);
+      background: #fff;
+    }
+    .xk-subject {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      margin-right: 8px;
+      border: 1px solid var(--gz-line);
+      border-radius: var(--gz-radius-sm);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gz-ink);
+      flex-shrink: 0;
+    }
+    .xk-cat {
+      position: relative;
+      height: 36px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 14px;
+    }
+    .xk-cat.is-on {
+      color: var(--gz-blue);
+      font-weight: 650;
+    }
+    .xk-cat.is-on::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
+      height: 2px;
+      background: var(--gz-blue);
+    }
+    .sub-pills {
+      display: flex;
+      gap: 10px;
+      padding: 16px 24px 0;
+    }
+    .sub-pill {
+      height: 28px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 14px;
+      background: var(--gz-surface-muted);
+      color: var(--gz-ink-2);
+      font-size: 13px;
+    }
+    .sub-pill.is-on {
+      background: var(--gz-blue-soft);
+      color: var(--gz-blue);
+      font-weight: 650;
+    }
+    .xk-filters { padding-top: 12px; }
+    .xk-result {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--gz-ink-3);
+    }
+    .xk-result em {
+      font-style: normal;
+      color: var(--gz-bad);
+      font-weight: 650;
+    }
+
+    /* —— 我的资源：无侧栏 —— */
+    .mine-only {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 20;
+      min-width: 200px;
+      max-width: 320px;
+      padding: 10px 12px;
+      border-radius: var(--gz-radius-sm);
+      background: #1c2834;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(28, 40, 52, 0.18);
+      font-size: 13px;
+    }
+
+    @media (max-width: 900px) {
+      .res-split { grid-template-columns: 1fr; }
+      .res-side { display: none; }
+      .xk-search { max-width: none; }
+      .list-bar .search-field { width: 160px; }
+    }
+  </style>
+</head>
+<body class="mod">
+  <div class="mod-page res-page">
+    <nav class="res-tabs" role="tablist" aria-label="备课资源">
+      <button type="button" class="res-tab is-on" role="tab" aria-selected="true" data-tab="xueke">学科网资源</button>
+      <button type="button" class="res-tab" role="tab" aria-selected="false" data-tab="school">校本资源</button>
+      <button type="button" class="res-tab" role="tab" aria-selected="false" data-tab="mine">我的资源</button>
+    </nav>
+
+    <div class="res-panels">
+      <!-- ========== 图1 学科网资源 ========== -->
+      <section class="res-panel is-on" id="panel-xueke" role="tabpanel" data-panel="xueke">
+        <div class="xk-brand">
+          <div class="xk-logo"><span class="xk-mark" aria-hidden="true"></span>网校通</div>
+          <input class="xk-search" type="search" placeholder="输入搜索关键词" aria-label="搜索学科网资源" />
+          <div class="xk-avatar" title="用户">师</div>
+        </div>
+
+        <div class="xk-nav">
+          <button type="button" class="xk-subject" data-toast="切换学段学科（示意）">小学语文 <span aria-hidden="true">⇄</span></button>
+          <button type="button" class="xk-cat is-on" data-xk-cat>同步</button>
+          <button type="button" class="xk-cat" data-xk-cat>小升初</button>
+          <button type="button" class="xk-cat" data-xk-cat>知识点</button>
+          <button type="button" class="xk-cat" data-xk-cat>试卷</button>
+          <button type="button" class="xk-cat" data-xk-cat>专项突破</button>
+        </div>
+
+        <div class="res-split">
+          <aside class="res-side" aria-label="教材目录">
+            <div class="tree" data-tree="xueke">
+              <button type="button" class="tree-item is-on" data-tree-item>
+                <span class="tree-toggle">+</span>
+                <span class="tree-label">统编版</span>
+                <span class="tree-badge">新教材</span>
+              </button>
+              <button type="button" class="tree-item" data-tree-item>
+                <span class="tree-toggle">+</span>
+                <span class="tree-label">统编版 (2016)</span>
+              </button>
+              <button type="button" class="tree-item" data-tree-item>
+                <span class="tree-toggle">+</span>
+                <span class="tree-label">统编版 (五四制)</span>
+                <span class="tree-badge">新教材</span>
+              </button>
+              <button type="button" class="tree-item" data-tree-item>
+                <span class="tree-toggle">+</span>
+                <span class="tree-label">统编版 (五四制) (2018)</span>
+              </button>
+              <button type="button" class="tree-item" data-tree-item>
+                <span class="tree-toggle">+</span>
+                <span class="tree-label">统编版 听说</span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="res-main">
+            <div class="sub-pills" role="tablist" aria-label="资源形态">
+              <button type="button" class="sub-pill is-on" data-pill>单份</button>
+              <button type="button" class="sub-pill" data-pill>成套</button>
+            </div>
+
+            <div class="filter-box xk-filters">
+              <div class="filter-row">
+                <div class="filter-label">类型</div>
+                <div class="filter-opts" data-filter-group>
+                  <button type="button" class="f-opt is-on" data-f>全部</button>
+                  <button type="button" class="f-opt" data-f>课件</button>
+                  <button type="button" class="f-opt" data-f>教案</button>
+                  <button type="button" class="f-opt" data-f>学案</button>
+                  <button type="button" class="f-opt" data-f>作业</button>
+                  <button type="button" class="f-opt" data-f>试卷</button>
+                  <button type="button" class="f-opt" data-f>题集</button>
+                  <button type="button" class="f-opt" data-f>素材</button>
+                  <button type="button" class="f-opt" data-f>备课包</button>
+                </div>
+              </div>
+              <div class="filter-row">
+                <div class="filter-label">等级</div>
+                <div class="filter-opts" data-filter-group>
+                  <button type="button" class="f-opt is-on" data-f>全部</button>
+                  <button type="button" class="f-opt" data-f>普通</button>
+                  <button type="button" class="f-opt" data-f>精品</button>
+                  <button type="button" class="f-opt" data-f>特供</button>
+                  <button type="button" class="f-opt" data-f>第三方</button>
+                </div>
+              </div>
+              <div class="filter-dd">
+                <button type="button" class="dd-btn" data-toast="地区/学校筛选（示意）">地区/学校 ▾</button>
+                <button type="button" class="dd-btn" data-toast="年份筛选（示意）">年份 ▾</button>
+                <button type="button" class="dd-btn" data-toast="年级筛选（示意）">年级 ▾</button>
+                <button type="button" class="dd-btn" data-toast="学期筛选（示意）">学期 ▾</button>
+                <button type="button" class="dd-btn" data-toast="名校卷筛选（示意）">名校卷 ▾</button>
+                <button type="button" class="dd-btn" data-toast="文档类型筛选（示意）">文档类型 ▾</button>
+                <button type="button" class="dd-btn" data-toast="其他筛选（示意）">其他 ▾</button>
+              </div>
+            </div>
+
+            <div class="list-bar">
+              <div class="sort-row" data-sort-group>
+                <button type="button" class="sort-btn is-on" data-sort>智能排序</button>
+                <button type="button" class="sort-btn" data-sort>最新</button>
+                <button type="button" class="sort-btn" data-sort>浏览量</button>
+                <button type="button" class="sort-btn" data-sort>下载排序</button>
+              </div>
+              <div class="xk-result">共 <em>1124678</em> 条结果</div>
+            </div>
+
+            <div class="res-list">
+              <article class="res-item">
+                <div class="file-ico zip">
+                  <span class="file-badge good">精品</span>
+                  <span class="file-type">压缩包</span>ZIP
+                </div>
+                <div class="item-body">
+                  <h3 class="item-title">学易金卷：一年级语文上学期期末真题重组卷（东莞专用）</h3>
+                  <div class="meta-tags">
+                    <span class="meta-tag">2026</span>
+                    <span class="meta-tag">上学期</span>
+                    <span class="meta-tag">一年级</span>
+                    <span class="meta-tag">广东适用</span>
+                    <span class="meta-tag">答案</span>
+                    <span class="meta-tag">解析</span>
+                  </div>
+                  <div class="item-meta">2026-12-17 · 下载 0 · 4404KB</div>
+                </div>
+                <div class="item-actions">
+                  <button type="button" class="act-btn" data-toast="已开始下载（示意）">下载</button>
+                  <button type="button" class="act-btn" data-toast="已收藏到我的资源（示意）">收藏资源</button>
+                </div>
+              </article>
+              <article class="res-item">
+                <div class="file-ico zip">
+                  <span class="file-badge good">精品</span>
+                  <span class="file-type">压缩包</span>ZIP
+                </div>
+                <div class="item-body">
+                  <h3 class="item-title">学易金卷：一年级语文上学期期末真题重组卷（茂名专用）</h3>
+                  <div class="meta-tags">
+                    <span class="meta-tag">2026</span>
+                    <span class="meta-tag">上学期</span>
+                    <span class="meta-tag">一年级</span>
+                    <span class="meta-tag">广东适用</span>
+                    <span class="meta-tag">答案</span>
+                    <span class="meta-tag">解析</span>
+                  </div>
+                  <div class="item-meta">2026-12-17 · 下载 0 · 4435KB</div>
+                </div>
+                <div class="item-actions">
+                  <button type="button" class="act-btn" data-toast="已开始下载（示意）">下载</button>
+                  <button type="button" class="act-btn" data-toast="已收藏到我的资源（示意）">收藏资源</button>
+                </div>
+              </article>
+              <article class="res-item">
+                <div class="file-ico zip">
+                  <span class="file-badge good">精品</span>
+                  <span class="file-type">压缩包</span>ZIP
+                </div>
+                <div class="item-body">
+                  <h3 class="item-title">学易金卷：一年级语文上学期期末真题重组卷（广州专用）</h3>
+                  <div class="meta-tags">
+                    <span class="meta-tag">2026</span>
+                    <span class="meta-tag">上学期</span>
+                    <span class="meta-tag">一年级</span>
+                    <span class="meta-tag">广东适用</span>
+                    <span class="meta-tag">答案</span>
+                    <span class="meta-tag">解析</span>
+                  </div>
+                  <div class="item-meta">2026-12-17 · 下载 0 · 4475KB</div>
+                </div>
+                <div class="item-actions">
+                  <button type="button" class="act-btn" data-toast="已开始下载（示意）">下载</button>
+                  <button type="button" class="act-btn" data-toast="已收藏到我的资源（示意）">收藏资源</button>
+                </div>
+              </article>
+              <article class="res-item">
+                <div class="file-ico doc">
+                  <span class="file-badge normal">普通</span>
+                  <span class="file-type">DOC</span>DOC
+                </div>
+                <div class="item-body">
+                  <h3 class="item-title">一年级上册语文期末复习专项：生字词听写与看拼音写词语</h3>
+                  <div class="meta-tags">
+                    <span class="meta-tag">2025</span>
+                    <span class="meta-tag">上学期</span>
+                    <span class="meta-tag">一年级</span>
+                    <span class="meta-tag">统编版</span>
+                  </div>
+                  <div class="item-meta">2025-12-28 · 下载 128 · 856KB</div>
+                </div>
+                <div class="item-actions">
+                  <button type="button" class="act-btn" data-toast="已开始下载（示意）">下载</button>
+                  <button type="button" class="act-btn" data-toast="已收藏到我的资源（示意）">收藏资源</button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 图2 校本资源 ========== -->
+      <section class="res-panel" id="panel-school" role="tabpanel" data-panel="school" hidden>
+        <div class="res-split">
+          <aside class="res-side" aria-label="校本教材版本">
+            <button type="button" class="side-subject" data-toast="切换学段学科（示意）">
+              初中-语文 <span class="swap">▾</span>
+            </button>
+            <div class="tree" data-tree="school">
+              <button type="button" class="tree-item is-on" data-tree-item>
+                <span class="tree-label">全部</span>
+              </button>
+              <button type="button" class="tree-item" data-tree-item>
+                <span class="tree-label">语文（历史数据）</span>
+                <span class="tree-chevron">›</span>
+              </button>
+              <button type="button" class="tree-item" data-tree-item>
+                <span class="tree-label">部编版 (2016)</span>
+                <span class="tree-chevron">›</span>
+              </button>
+              <button type="button" class="tree-item" data-tree-item>
+                <span class="tree-label">北师大版</span>
+                <span class="tree-chevron">›</span>
+              </button>
+              <button type="button" class="tree-item" data-tree-item>
+                <span class="tree-label">苏教版</span>
+                <span class="tree-chevron">›</span>
+              </button>
+              <button type="button" class="tree-item" data-tree-item>
+                <span class="tree-label">语文版</span>
+                <span class="tree-chevron">›</span>
+              </button>
+              <button type="button" class="tree-item" data-tree-item>
+                <span class="tree-label">统编版</span>
+                <span class="tree-chevron">›</span>
+              </button>
+              <button type="button" class="tree-item" data-tree-item>
+                <span class="tree-label">统编版 (2024)</span>
+                <span class="tree-chevron">›</span>
+              </button>
+              <button type="button" class="tree-item" data-tree-item>
+                <span class="tree-label">统编版 (五四学制) (2024)</span>
+                <span class="tree-chevron">›</span>
+              </button>
+            </div>
+          </aside>
+
+          <div class="res-main">
+            <div class="filter-box">
+              <div class="filter-row">
+                <div class="filter-label">学期</div>
+                <div class="filter-opts" data-filter-group>
+                  <button type="button" class="f-opt" data-f>全部</button>
+                  <button type="button" class="f-opt" data-f>2023-2024 上学期</button>
+                  <button type="button" class="f-opt" data-f>2023-2024 下学期</button>
+                  <button type="button" class="f-opt is-on" data-f>2022-2023 下学期</button>
+                  <button type="button" class="f-opt" data-f>2022-2023 上学期</button>
+                  <button type="button" class="f-opt" data-f>2021-2022 下学期</button>
+                  <button type="button" class="f-link" data-toast="展开更多学期（示意）">展开</button>
+                </div>
+              </div>
+              <div class="filter-row">
+                <div class="filter-label">备课组</div>
+                <div class="filter-opts" data-filter-group>
+                  <button type="button" class="f-opt is-on" data-f>全部</button>
+                  <button type="button" class="f-opt" data-f>初一语文备课组</button>
+                  <button type="button" class="f-opt" data-f>初二语文备课组</button>
+                  <button type="button" class="f-opt" data-f>初三语文备课组</button>
+                </div>
+              </div>
+              <div class="filter-row">
+                <div class="filter-label">知识类别</div>
+                <div class="filter-opts" data-filter-group>
+                  <button type="button" class="f-opt is-on" data-f>全部</button>
+                  <button type="button" class="f-opt" data-f>备课综合</button>
+                  <button type="button" class="f-opt" data-f>教案</button>
+                  <button type="button" class="f-opt" data-f>课件</button>
+                  <button type="button" class="f-opt" data-f>习题</button>
+                  <button type="button" class="f-opt" data-f>测试</button>
+                  <button type="button" class="f-opt" data-f>微课视频</button>
+                  <button type="button" class="f-opt" data-f>素材</button>
+                  <button type="button" class="f-opt" data-f>学习任务</button>
+                  <button type="button" class="f-opt" data-f>其他</button>
+                </div>
+              </div>
+              <div class="filter-row">
+                <div class="filter-label">来源场景</div>
+                <div class="filter-opts" data-filter-group>
+                  <button type="button" class="f-opt is-on" data-f>全部</button>
+                  <button type="button" class="f-opt" data-f>个人备课</button>
+                  <button type="button" class="f-opt" data-f>集体备课</button>
+                  <button type="button" class="f-opt" data-f>学习任务</button>
+                </div>
+              </div>
+              <div class="filter-row">
+                <div class="filter-label">文档类型</div>
+                <div class="filter-opts" data-filter-group>
+                  <button type="button" class="f-opt is-on" data-f>全部</button>
+                  <button type="button" class="f-opt" data-f>word</button>
+                  <button type="button" class="f-opt" data-f>ppt</button>
+                  <button type="button" class="f-opt" data-f>pdf</button>
+                  <button type="button" class="f-opt" data-f>excel</button>
+                  <button type="button" class="f-opt" data-f>压缩包</button>
+                  <button type="button" class="f-opt" data-f>音频</button>
+                  <button type="button" class="f-opt" data-f>视频</button>
+                  <button type="button" class="f-opt" data-f>图片</button>
+                  <button type="button" class="f-opt" data-f>其他</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="list-bar">
+              <div class="sort-row" data-sort-group>
+                <span class="sort-label">排序：</span>
+                <button type="button" class="sort-btn is-on" data-sort>最新</button>
+                <button type="button" class="sort-btn" data-sort>下载</button>
+                <button type="button" class="sort-btn" data-sort>收藏</button>
+                <button type="button" class="sort-btn" data-sort>分享</button>
+                <button type="button" class="sort-btn" data-sort>浏览</button>
+              </div>
+              <span class="list-count">5个知识</span>
+              <input class="search-field" type="search" placeholder="请输入资源名称关键字" aria-label="搜索校本资源" />
+            </div>
+
+            <div class="res-list">
+              <article class="res-item">
+                <div class="file-ico folder" aria-hidden="true"></div>
+                <div class="item-body">
+                  <h3 class="item-title dark">1 邓稼先/杨振宁</h3>
+                  <div class="meta-tags">
+                    <span class="meta-tag gray">下学期</span>
+                    <span class="meta-tag gray">初一语文备课组</span>
+                    <span class="meta-tag gray">第1周</span>
+                    <span class="meta-tag gray">部编版 (2016)</span>
+                    <span class="meta-tag gray">1 邓稼先/杨振宁</span>
+                    <span class="meta-tag gray">七年级下册</span>
+                    <span class="meta-tag gray">备课综合</span>
+                  </div>
+                  <div class="item-meta">时间：2025/05/13 | 贡献者：张红 | 浏览：5 | 收藏：0 | 下载：0 | 分享：0</div>
+                </div>
+                <div class="item-actions row">
+                  <button type="button" class="act-link" data-toast="已开始下载（示意）">⬇ 下载</button>
+                  <button type="button" class="act-link is-fav" data-toast="已在我的资源中">★ 已加入【我的资源】</button>
+                </div>
+              </article>
+              <article class="res-item">
+                <div class="file-ico doc"><span class="file-type">DOC</span>DOC</div>
+                <div class="item-body">
+                  <h3 class="item-title dark">《回忆鲁迅先生(节选)》教案.doc</h3>
+                  <div class="meta-tags">
+                    <span class="meta-tag gray">2022-2023 下学期</span>
+                    <span class="meta-tag gray">初一语文备课组</span>
+                    <span class="meta-tag gray">阅读</span>
+                    <span class="meta-tag gray">集体备课</span>
+                    <span class="meta-tag gray">教案</span>
+                    <span class="meta-tag gray">部编版 (2016)</span>
+                    <span class="meta-tag gray">七年级下册</span>
+                  </div>
+                  <div class="item-meta">时间：2025/01/06 | 贡献者：张红 | 浏览：12 | 收藏：1 | 下载：3 | 分享：0</div>
+                </div>
+                <div class="item-actions row">
+                  <button type="button" class="act-link" data-toast="已开始下载（示意）">⬇ 下载</button>
+                  <button type="button" class="act-link" data-fav-toggle>☆ 加入【我的资源】</button>
+                </div>
+              </article>
+              <article class="res-item">
+                <div class="file-ico folder" aria-hidden="true"></div>
+                <div class="item-body">
+                  <h3 class="item-title dark">2 说和做——记闻一多先生言行片段/臧克家</h3>
+                  <div class="meta-tags">
+                    <span class="meta-tag gray">下学期</span>
+                    <span class="meta-tag gray">初一语文备课组</span>
+                    <span class="meta-tag gray">第2周</span>
+                    <span class="meta-tag gray">部编版 (2016)</span>
+                    <span class="meta-tag gray">七年级下册</span>
+                    <span class="meta-tag gray">备课综合</span>
+                  </div>
+                  <div class="item-meta">时间：2025/01/06 | 贡献者：李明 | 浏览：8 | 收藏：0 | 下载：1 | 分享：0</div>
+                </div>
+                <div class="item-actions row">
+                  <button type="button" class="act-link" data-toast="已开始下载（示意）">⬇ 下载</button>
+                  <button type="button" class="act-link" data-fav-toggle>☆ 加入【我的资源】</button>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 图3 我的资源 ========== -->
+      <section class="res-panel" id="panel-mine" role="tabpanel" data-panel="mine" hidden>
+        <div class="mine-only">
+          <div class="filter-box">
+            <div class="filter-row">
+              <div class="filter-label">来源</div>
+              <div class="filter-opts" data-filter-group>
+                <button type="button" class="f-opt is-on" data-f>全部</button>
+                <button type="button" class="f-opt" data-f>学科网资源</button>
+                <button type="button" class="f-opt" data-f>校本资源</button>
+              </div>
+            </div>
+            <div class="filter-row">
+              <div class="filter-label">类型</div>
+              <div class="filter-opts" data-filter-group>
+                <button type="button" class="f-opt is-on" data-f>全部</button>
+                <button type="button" class="f-opt" data-f>备课综合</button>
+                <button type="button" class="f-opt" data-f>教案</button>
+                <button type="button" class="f-opt" data-f>课件</button>
+                <button type="button" class="f-opt" data-f>习题</button>
+                <button type="button" class="f-opt" data-f>测试</button>
+                <button type="button" class="f-opt" data-f>微课视频</button>
+                <button type="button" class="f-opt" data-f>素材</button>
+                <button type="button" class="f-opt" data-f>学习任务</button>
+                <button type="button" class="f-opt" data-f>其他</button>
+                <button type="button" class="f-opt" data-f>学案</button>
+                <button type="button" class="f-opt" data-f>作业</button>
+                <button type="button" class="f-opt" data-f>试卷</button>
+                <button type="button" class="f-opt" data-f>题集</button>
+                <button type="button" class="f-opt" data-f>备课包</button>
+              </div>
+            </div>
+            <div class="filter-row">
+              <div class="filter-label">收藏时间</div>
+              <div class="filter-opts" data-filter-group>
+                <button type="button" class="f-opt is-on" data-f>全部</button>
+                <button type="button" class="f-opt" data-f>本周</button>
+                <button type="button" class="f-opt" data-f>上周</button>
+                <button type="button" class="f-opt" data-f>本月</button>
+                <button type="button" class="f-opt" data-f>上月</button>
+                <button type="button" class="f-opt" data-f>本学期</button>
+                <button type="button" class="f-opt" data-f>自定义</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="list-bar">
+            <div class="count-bar">共收藏30个资源</div>
+            <input class="search-field" type="search" placeholder="请输入关键字/资源名称" aria-label="搜索我的资源" />
+          </div>
+
+          <div class="res-list">
+            <article class="res-item">
+              <div class="file-ico doc"><span class="file-type">DOC</span>DOC</div>
+              <div class="item-body">
+                <h3 class="item-title">第八单元自测练习卷-2026-2027学年统编版三年级语文上册.docx</h3>
+                <div class="item-meta">收藏时间：2026-12-02　来源：学科网</div>
+              </div>
+            </article>
+            <article class="res-item">
+              <div class="file-ico ppt"><span class="file-type">PPT</span>PPT</div>
+              <div class="item-body">
+                <h3 class="item-title">语文园地七课件-2026-2027学年统编版三年级语文上册.pptx</h3>
+                <div class="item-meta">收藏时间：2026-12-02　来源：学科网</div>
+              </div>
+            </article>
+            <article class="res-item">
+              <div class="file-ico doc"><span class="file-type">DOC</span>DOC</div>
+              <div class="item-body">
+                <h3 class="item-title">321.docx</h3>
+                <div class="meta-tags">
+                  <span class="meta-tag gray">上学期</span>
+                  <span class="meta-tag gray">初一语文备课组</span>
+                  <span class="meta-tag gray">苏教版</span>
+                  <span class="meta-tag gray">集体备课</span>
+                  <span class="meta-tag gray">七年级上册</span>
+                  <span class="meta-tag gray">教案</span>
+                </div>
+                <div class="item-meta">收藏时间：2026-11-18　来源：知识中心</div>
+              </div>
+            </article>
+            <article class="res-item">
+              <div class="file-ico vod"><span class="file-type">VOD</span>VOD</div>
+              <div class="item-body">
+                <h3 class="item-title">1.极限选课规则设置.mp4</h3>
+                <div class="meta-tags">
+                  <span class="meta-tag gray">上学期</span>
+                  <span class="meta-tag gray">初一语文备课组</span>
+                  <span class="meta-tag gray">微课视频</span>
+                  <span class="meta-tag gray">个人备课</span>
+                </div>
+                <div class="item-meta">收藏时间：2026-10-09　来源：知识中心</div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+    (function () {
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.hidden = true; }, 2000);
+      }
+
+      function setExclusiveOn(group, active) {
+        group.querySelectorAll(".is-on").forEach(function (el) {
+          el.classList.remove("is-on");
+        });
+        active.classList.add("is-on");
+      }
+
+      /* 顶层 Tab */
+      var tabs = document.querySelectorAll(".res-tab");
+      var panels = document.querySelectorAll(".res-panel");
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          var key = tab.getAttribute("data-tab");
+          tabs.forEach(function (t) {
+            var on = t === tab;
+            t.classList.toggle("is-on", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          panels.forEach(function (p) {
+            var on = p.getAttribute("data-panel") === key;
+            p.classList.toggle("is-on", on);
+            if (on) p.removeAttribute("hidden");
+            else p.setAttribute("hidden", "");
+          });
+        });
+      });
+
+      /* 学科网分类 */
+      document.querySelectorAll("[data-xk-cat]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setExclusiveOn(btn.parentElement, btn);
+        });
+      });
+
+      /* 单份 / 成套 */
+      document.querySelectorAll("[data-pill]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setExclusiveOn(btn.parentElement, btn);
+        });
+      });
+
+      /* 筛选组（单选） */
+      document.querySelectorAll("[data-filter-group]").forEach(function (group) {
+        group.querySelectorAll("[data-f]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            setExclusiveOn(group, btn);
+          });
+        });
+      });
+
+      /* 排序 */
+      document.querySelectorAll("[data-sort-group]").forEach(function (group) {
+        group.querySelectorAll("[data-sort]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            setExclusiveOn(group, btn);
+          });
+        });
+      });
+
+      /* 左侧树 */
+      document.querySelectorAll("[data-tree]").forEach(function (tree) {
+        tree.querySelectorAll("[data-tree-item]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            setExclusiveOn(tree, btn);
+          });
+        });
+      });
+
+      /* 收藏切换（校本） */
+      document.querySelectorAll("[data-fav-toggle]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var on = btn.classList.toggle("is-fav");
+          btn.textContent = on ? "★ 已加入【我的资源】" : "☆ 加入【我的资源】";
+          toast(on ? "已加入我的资源（示意）" : "已从我的资源移除（示意）");
+        });
+      });
+
+      /* Toast 按钮 */
+      document.querySelectorAll("[data-toast]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          toast(btn.getAttribute("data-toast"));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
