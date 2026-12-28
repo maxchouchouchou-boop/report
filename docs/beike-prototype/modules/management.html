@@ -960,6 +960,25 @@
     td.ops { text-align: right; white-space: nowrap; }
     table[data-table="template"] td.ops { text-align: left; }
     table[data-table="template"] td.ops button { padding: 0 12px 0 0; }
+    .table-card.is-tpl-scroll { overflow-x: auto; }
+    table[data-table="template"] {
+      table-layout: fixed;
+      width: 100%;
+    }
+    table[data-table="template"] th,
+    table[data-table="template"] td { white-space: nowrap; }
+    table[data-table="template"] td:nth-child(2),
+    table[data-table="template"] td:nth-child(6) { overflow: hidden; }
+    table[data-table="template"] .tpl-file {
+      max-width: 100%;
+      min-width: 0;
+    }
+    table[data-table="template"] .tpl-file-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     td.ops button {
       border: none;
       background: transparent;
@@ -1967,21 +1986,37 @@
       line-height: 1.5;
     }
     .qe-empty-rule { color: #98a2b3; font-size: 13px; }
+    .qe-filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .qe-filters .scheme-group { min-width: 132px; }
+    .qe-show-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 4px;
+      color: #344054;
+      font-size: 13px;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    .qe-show-all input { margin: 0; }
     .qe-fold {
       display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 6px;
-    }
-    .qe-fold-list {
-      display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 6px;
-      width: 100%;
     }
-    .qe-fold.is-collapsed .qe-fold-list {
-      max-height: 78px;
-      overflow: hidden;
+    .qe-fold.is-collapsed { flex-wrap: nowrap; }
+    .qe-fold-summary {
+      color: #344054;
+      font-size: 13px;
+      white-space: nowrap;
     }
     .qe-fold-btn {
       border: 0;
@@ -1992,20 +2027,15 @@
       white-space: nowrap;
     }
     .qe-fold-btn:hover { text-decoration: underline; }
-    .qe-fold-btn[hidden] { display: none !important; }
     table[data-table="quality"] {
       table-layout: fixed;
       width: 100%;
     }
-    table[data-table="quality"] th:nth-child(3),
-    table[data-table="quality"] td:nth-child(3),
     table[data-table="quality"] th:nth-child(4),
-    table[data-table="quality"] td:nth-child(4) { width: 36%; }
-    table[data-table="quality"] td {
-      vertical-align: top;
-      padding-top: 12px;
-      padding-bottom: 12px;
-    }
+    table[data-table="quality"] td:nth-child(4),
+    table[data-table="quality"] th:nth-child(5),
+    table[data-table="quality"] td:nth-child(5) { width: 32%; }
+    table[data-table="quality"] td { vertical-align: middle; }
     table[data-table="quality"] td.ops { text-align: left; }
     table[data-table="quality"] td.ops button { padding: 0 12px 0 0; }
     .qe-page {
@@ -2473,6 +2503,12 @@
       <section class="panel" data-panel="template" role="tabpanel" hidden>
         <div class="toolbar">
           <div class="tpl-filters">
+            <select class="scheme-group" id="tplFilterCampus" aria-label="适用校区">
+              <option value="" selected>全部校区</option>
+              <option>本部校区</option>
+              <option>东校区</option>
+              <option>西校区</option>
+            </select>
             <select class="scheme-group" id="tplFilterGrade" aria-label="适用年级">
               <option value="" selected>全部年级</option>
               <option>一年级</option>
@@ -2497,18 +2533,19 @@
           </div>
           <button type="button" class="btn-primary" id="btnAddTpl">+ 新增模板</button>
         </div>
-        <div class="table-card">
+        <div class="table-card is-tpl-scroll">
           <table data-table="template">
             <thead>
               <tr>
-                <th style="width:64px">序号</th>
-                <th>模板名称</th>
-                <th style="width:100px">适用年级</th>
-                <th style="width:110px">适用学科</th>
+                <th style="width:52px">序号</th>
+                <th style="width:196px">模板名称</th>
+                <th style="width:80px">适用校区</th>
+                <th style="width:76px">适用年级</th>
+                <th style="width:76px">适用学科</th>
                 <th>教案模板</th>
-                <th style="width:150px">更新时间</th>
-                <th style="width:88px">是否启用</th>
-                <th style="width:168px">操作</th>
+                <th style="width:128px">更新时间</th>
+                <th style="width:72px">是否启用</th>
+                <th style="width:132px">操作</th>
               </tr>
             </thead>
             <tbody id="tplBody"></tbody>
@@ -2518,11 +2555,35 @@
       </section>
 
       <section class="panel" data-panel="quality" role="tabpanel" hidden>
+        <div class="toolbar">
+          <div class="qe-filters">
+            <select class="scheme-group" id="qeFilterCampus" aria-label="校区">
+              <option value="" selected>全部校区</option>
+              <option>本部校区</option>
+              <option>东校区</option>
+              <option>西校区</option>
+            </select>
+            <select class="scheme-group" id="qeFilterGrade" aria-label="年级">
+              <option value="" selected>全部年级</option>
+              <option>七年级</option>
+              <option>八年级</option>
+              <option>九年级</option>
+              <option>十年级</option>
+              <option>十一年级</option>
+              <option>十二年级</option>
+            </select>
+            <label class="qe-show-all">
+              <input type="checkbox" id="qeShowAll" />
+              全部展示
+            </label>
+          </div>
+        </div>
         <div class="table-card">
           <table data-table="quality">
             <thead>
               <tr>
                 <th style="width:64px">序号</th>
+                <th style="width:110px">校区</th>
                 <th style="width:100px">年级</th>
                 <th>教案评价指标</th>
                 <th>学案评价指标</th>
@@ -2531,6 +2592,7 @@
             </thead>
             <tbody id="qeBody"></tbody>
           </table>
+          <div class="empty" id="qeEmpty" hidden>没有符合条件的质量评价</div>
         </div>
       </section>
       </div><!-- /viewMgmt -->
@@ -2684,6 +2746,17 @@
           <label for="tplNameInput"><span class="req">*</span>模板名称</label>
           <input type="text" id="tplNameInput" maxlength="30" placeholder="请输入模板名称" />
           <div class="tpl-err" id="tplNameErr" hidden>请填写模板名称</div>
+        </div>
+        <div class="tpl-field" id="tplCampusField">
+          <label for="tplCampusInput"><span class="req">*</span>适用校区</label>
+          <select id="tplCampusInput">
+            <option value="">请选择适用校区</option>
+            <option>本部校区</option>
+            <option>东校区</option>
+            <option>西校区</option>
+          </select>
+          <div class="tpl-lock-note" id="tplCampusLock" hidden>系统模板适用全部校区，不可修改</div>
+          <div class="tpl-err" id="tplCampusErr" hidden>请选择适用校区</div>
         </div>
         <div class="tpl-field" id="tplGradeField">
           <label for="tplGradeInput"><span class="req">*</span>适用年级</label>
@@ -3801,6 +3874,7 @@
       }
 
       /* —— 备课模板管理：列表 + 新增 / 预览 / 编辑 / 删除 —— */
+      var TPL_CAMPUSES = ["本部校区", "东校区", "西校区"];
       var TPL_GRADES = ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"];
       var TPL_SUBJECTS = ["语文", "数学", "英语", "道德与法治", "科学"];
       var lessonTemplates = [
@@ -3809,6 +3883,7 @@
           system: true,
           kind: "period",
           name: "通用课时教学设计模板",
+          campus: "全部校区",
           grade: "全部年级",
           subject: "全部学科",
           fileName: "通用课时教学设计模板.docx",
@@ -3821,6 +3896,7 @@
           system: true,
           kind: "unit",
           name: "通用单元教学设计模板",
+          campus: "全部校区",
           grade: "全部年级",
           subject: "全部学科",
           fileName: "通用单元教学设计模板.docx",
@@ -3833,6 +3909,7 @@
           system: true,
           kind: "ubd",
           name: "UbD教学设计模板",
+          campus: "全部校区",
           grade: "全部年级",
           subject: "全部学科",
           fileName: "UbD教学设计模板.docx",
@@ -3844,6 +3921,7 @@
           id: "tpl-yuwen-1",
           enabled: true,
           name: "小学语文教案模板",
+          campus: "本部校区",
           grade: "一年级",
           subject: "语文",
           fileName: "一年级语文教案模板.docx",
@@ -3855,6 +3933,7 @@
           id: "tpl-math-4",
           enabled: true,
           name: "小学数学教案模板",
+          campus: "东校区",
           grade: "四年级",
           subject: "数学",
           fileName: "四年级数学教案模板.docx",
@@ -3866,6 +3945,7 @@
           id: "tpl-read-6",
           enabled: true,
           name: "阅读课教案模板",
+          campus: "西校区",
           grade: "六年级",
           subject: "语文",
           fileName: "六年级阅读课教案模板.docx",
@@ -3881,6 +3961,7 @@
       var tplBody = document.getElementById("tplBody");
       var tplEmpty = document.getElementById("tplEmpty");
       var tplNameInput = document.getElementById("tplNameInput");
+      var tplCampusInput = document.getElementById("tplCampusInput");
       var tplGradeInput = document.getElementById("tplGradeInput");
       var tplSubjectInput = document.getElementById("tplSubjectInput");
       var tplFileInput = document.getElementById("tplFileInput");
@@ -3955,9 +4036,11 @@
         return !!(item && item.system);
       }
       function tplSetSystemLock(locked) {
+        if (tplCampusInput) tplCampusInput.disabled = locked;
         if (tplGradeInput) tplGradeInput.disabled = locked;
         if (tplSubjectInput) tplSubjectInput.disabled = locked;
         if (!locked) {
+          tplRemoveOption(tplCampusInput, "全部校区");
           tplRemoveOption(tplGradeInput, "全部年级");
           tplRemoveOption(tplSubjectInput, "全部学科");
         }
@@ -3967,9 +4050,11 @@
         if (viewBtn) viewBtn.hidden = !locked;
         if (replaceBtn) replaceBtn.hidden = locked;
         if (removeBtn) removeBtn.hidden = locked;
+        var campusNote = document.getElementById("tplCampusLock");
         var gradeNote = document.getElementById("tplGradeLock");
         var subjectNote = document.getElementById("tplSubjectLock");
         var fileNote = document.getElementById("tplFileLock");
+        if (campusNote) campusNote.hidden = !locked;
         if (gradeNote) gradeNote.hidden = !locked;
         if (subjectNote) subjectNote.hidden = !locked;
         if (fileNote) fileNote.hidden = !locked;
@@ -4037,6 +4122,9 @@
               .trim();
           });
         }).catch(function () { return ""; });
+      }
+      function tplMatchCampus(item, campus) {
+        return !campus || item.campus === campus || item.campus === "全部校区";
       }
       function tplMatchGrade(item, grade) {
         return !grade || item.grade === grade || item.grade === "全部年级";
@@ -4152,12 +4240,14 @@
       }
       function renderTplList() {
         if (!tplBody) return;
+        var campus = (document.getElementById("tplFilterCampus") || {}).value || "";
         var grade = (document.getElementById("tplFilterGrade") || {}).value || "";
         var subject = (document.getElementById("tplFilterSubject") || {}).value || "";
         var q = ((document.getElementById("tplSearch") || {}).value || "").trim().toLowerCase();
         tplBody.innerHTML = "";
         var visible = 0;
         lessonTemplates.forEach(function (item) {
+          if (!tplMatchCampus(item, campus)) return;
           if (!tplMatchGrade(item, grade)) return;
           if (!tplMatchSubject(item, subject)) return;
           if (q && item.name.toLowerCase().indexOf(q) === -1) return;
@@ -4167,9 +4257,10 @@
           tr.innerHTML =
             "<td>" + visible + "</td>" +
             "<td" + nameClass + ">" + ppEscape(item.name) + (item.system ? '<span class="tpl-sys">系统</span>' : "") + "</td>" +
+            "<td>" + ppEscape(item.campus || "全部校区") + "</td>" +
             "<td>" + ppEscape(item.grade) + "</td>" +
             "<td>" + ppEscape(item.subject) + "</td>" +
-            '<td><span class="tpl-file"><span class="tpl-file-ico">W</span>' + ppEscape(item.fileName) + "</span></td>" +
+            '<td><span class="tpl-file"><span class="tpl-file-ico">W</span><span class="tpl-file-name">' + ppEscape(item.fileName) + "</span></span></td>" +
             "<td>" + ppEscape(item.updatedAt) + "</td>" +
             '<td><button type="button" class="rt-switch' + (item.enabled === false ? "" : " is-on") +
               '" data-tpl-toggle="' + item.id + '" aria-pressed="' + (item.enabled === false ? "false" : "true") +
@@ -4190,14 +4281,15 @@
       }
       function tplResetForm() {
         if (tplNameInput) tplNameInput.value = "";
+        if (tplCampusInput) tplCampusInput.value = "";
         if (tplGradeInput) tplGradeInput.value = "";
         if (tplSubjectInput) tplSubjectInput.value = "";
         if (tplFileInput) tplFileInput.value = "";
         tplDraftFile = null;
         tplShowDrop();
         tplSetSystemLock(false);
-        ["tplNameField", "tplGradeField", "tplSubjectField", "tplFileField"].forEach(function (id, i) {
-          tplClearField(id, ["tplNameErr", "tplGradeErr", "tplSubjectErr", "tplFileErr"][i]);
+        ["tplNameField", "tplCampusField", "tplGradeField", "tplSubjectField", "tplFileField"].forEach(function (id, i) {
+          tplClearField(id, ["tplNameErr", "tplCampusErr", "tplGradeErr", "tplSubjectErr", "tplFileErr"][i]);
         });
       }
       function openTplModal(id) {
@@ -4210,9 +4302,11 @@
         if (item) {
           tplNameInput.value = item.name;
           if (item.system) {
+            tplEnsureOption(tplCampusInput, "全部校区");
             tplEnsureOption(tplGradeInput, "全部年级");
             tplEnsureOption(tplSubjectInput, "全部学科");
           }
+          if (tplCampusInput) tplCampusInput.value = item.campus || "";
           tplGradeInput.value = item.grade;
           tplSubjectInput.value = item.subject;
           tplDraftFile = { name: item.fileName, size: item.fileSize, kept: true };
@@ -4251,10 +4345,12 @@
       }
       function saveTpl() {
         var name = (tplNameInput && tplNameInput.value || "").trim();
+        var campus = tplCampusInput ? tplCampusInput.value : "";
         var grade = tplGradeInput ? tplGradeInput.value : "";
         var subject = tplSubjectInput ? tplSubjectInput.value : "";
         var ok = true;
         tplClearField("tplNameField", "tplNameErr");
+        tplClearField("tplCampusField", "tplCampusErr");
         tplClearField("tplGradeField", "tplGradeErr");
         tplClearField("tplSubjectField", "tplSubjectErr");
         tplClearField("tplFileField", "tplFileErr");
@@ -4266,6 +4362,7 @@
         }
         var editing = tplFind(tplEditId);
         if (!(editing && editing.system)) {
+          if (TPL_CAMPUSES.indexOf(campus) === -1) { tplMarkField("tplCampusField", "tplCampusErr", "请选择适用校区"); ok = false; }
           if (TPL_GRADES.indexOf(grade) === -1) { tplMarkField("tplGradeField", "tplGradeErr", "请选择适用年级"); ok = false; }
           if (TPL_SUBJECTS.indexOf(subject) === -1) { tplMarkField("tplSubjectField", "tplSubjectErr", "请选择适用学科"); ok = false; }
           if (!tplDraftFile) { tplMarkField("tplFileField", "tplFileErr", "请上传 Word 格式的教案模板"); ok = false; }
@@ -4280,6 +4377,7 @@
           var record = current || { id: "tpl-" + Date.now(), enabled: true };
           record.name = name;
           if (!(current && current.system)) {
+            record.campus = campus;
             record.grade = grade;
             record.subject = subject;
             record.fileName = file.name;
@@ -4416,16 +4514,17 @@
         tplShowDrop();
         tplClearField("tplFileField", "tplFileErr");
       });
-      ["tplNameInput", "tplGradeInput", "tplSubjectInput"].forEach(function (id) {
+      ["tplNameInput", "tplCampusInput", "tplGradeInput", "tplSubjectInput"].forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
         el.addEventListener("input", function () {
-          tplClearField(id === "tplNameInput" ? "tplNameField" : id === "tplGradeInput" ? "tplGradeField" : "tplSubjectField",
-            id === "tplNameInput" ? "tplNameErr" : id === "tplGradeInput" ? "tplGradeErr" : "tplSubjectErr");
+          var fieldId = id === "tplNameInput" ? "tplNameField" : id === "tplCampusInput" ? "tplCampusField" : id === "tplGradeInput" ? "tplGradeField" : "tplSubjectField";
+          var errId = id === "tplNameInput" ? "tplNameErr" : id === "tplCampusInput" ? "tplCampusErr" : id === "tplGradeInput" ? "tplGradeErr" : "tplSubjectErr";
+          tplClearField(fieldId, errId);
         });
         el.addEventListener("change", function () { el.dispatchEvent(new Event("input")); });
       });
-      ["tplFilterGrade", "tplFilterSubject", "tplSearch"].forEach(function (id) {
+      ["tplFilterCampus", "tplFilterGrade", "tplFilterSubject", "tplSearch"].forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
         el.addEventListener("input", renderTplList);
@@ -4488,13 +4587,20 @@
           return { id: item.id, name: item.name, enabled: item.enabled !== false };
         });
       }
-      var qualityRows = ["七年级", "八年级", "九年级", "十年级", "十一年级", "十二年级"].map(function (grade, i) {
-        return {
-          id: "qe-" + (i + 7),
-          grade: grade,
-          plan: qeMakeItems(QE_PLAN_DEFAULTS, "plan-" + (i + 7)),
-          guide: qeMakeItems(QE_GUIDE_DEFAULTS, "guide-" + (i + 7))
-        };
+      var QE_CAMPUSES = ["本部校区", "东校区", "西校区"];
+      var QE_GRADES = ["七年级", "八年级", "九年级", "十年级", "十一年级", "十二年级"];
+      var qualityRows = [];
+      QE_CAMPUSES.forEach(function (campus, campusIndex) {
+        QE_GRADES.forEach(function (grade, gradeIndex) {
+          var key = campusIndex + "-" + (gradeIndex + 7);
+          qualityRows.push({
+            id: "qe-" + key,
+            campus: campus,
+            grade: grade,
+            plan: qeMakeItems(QE_PLAN_DEFAULTS, "plan-" + key),
+            guide: qeMakeItems(QE_GUIDE_DEFAULTS, "guide-" + key)
+          });
+        });
       });
       var qeBody = document.getElementById("qeBody");
       var qePage = document.getElementById("qePage");
@@ -4514,42 +4620,45 @@
         return (list || []).filter(function (item) { return item.enabled !== false; }).map(function (item) { return item.name; });
       }
       var qeOpenCells = {};
+      var qeShowAll = false;
       function qeCellKey(id, kind) {
         return id + ":" + kind;
+      }
+      function qeVisibleRows() {
+        var campus = (document.getElementById("qeFilterCampus") || {}).value || "";
+        var grade = (document.getElementById("qeFilterGrade") || {}).value || "";
+        return qualityRows.filter(function (row) {
+          if (campus && row.campus !== campus) return false;
+          if (grade && row.grade !== grade) return false;
+          return true;
+        });
       }
       function qeChipsHtml(list, rowId, kind) {
         var names = qeEnabledNames(list);
         if (!names.length) return '<span class="qe-empty-rule">暂无启用指标</span>';
-        var open = !!qeOpenCells[qeCellKey(rowId, kind)];
-        return '<div class="qe-fold' + (open ? " is-open" : " is-collapsed") + '">' +
-          '<div class="qe-fold-list">' + names.map(function (name) {
-            return '<span class="qe-chip">' + ppEscape(name) + "</span>";
-          }).join("") + "</div>" +
-          '<button type="button" class="qe-fold-btn" data-qe-fold="' + rowId + '" data-qe-kind="' + kind + '"' +
-            (open ? "" : " hidden") + ">" + (open ? "收起" : "展开") + "</button>" +
-        "</div>";
-      }
-      function qeSyncFoldButtons() {
-        if (!qeBody) return;
-        qeBody.querySelectorAll(".qe-fold").forEach(function (fold) {
-          var list = fold.querySelector(".qe-fold-list");
-          var btn = fold.querySelector("[data-qe-fold]");
-          if (!list || !btn) return;
-          if (fold.classList.contains("is-open")) {
-            btn.hidden = false;
-            btn.textContent = "收起";
-            return;
-          }
-          var needsFold = list.scrollHeight > list.clientHeight + 1;
-          btn.hidden = !needsFold;
-          btn.textContent = "展开";
-        });
+        var open = qeShowAll || !!qeOpenCells[qeCellKey(rowId, kind)];
+        if (!open) {
+          return '<div class="qe-fold is-collapsed">' +
+            '<span class="qe-fold-summary">已启用 ' + names.length + " 项</span>" +
+            '<button type="button" class="qe-fold-btn" data-qe-fold="' + rowId + '" data-qe-kind="' + kind + '">展开</button>' +
+          "</div>";
+        }
+        var html = '<div class="qe-fold">' + names.map(function (name) {
+          return '<span class="qe-chip">' + ppEscape(name) + "</span>";
+        }).join("");
+        if (!qeShowAll) {
+          html += '<button type="button" class="qe-fold-btn" data-qe-fold="' + rowId + '" data-qe-kind="' + kind + '">收起</button>';
+        }
+        return html + "</div>";
       }
       function renderQualityList() {
         if (!qeBody) return;
-        qeBody.innerHTML = qualityRows.map(function (row, i) {
+        var rows = qeVisibleRows();
+        var empty = document.getElementById("qeEmpty");
+        qeBody.innerHTML = rows.map(function (row, i) {
           return "<tr>" +
             "<td>" + (i + 1) + "</td>" +
+            "<td>" + ppEscape(row.campus) + "</td>" +
             "<td>" + ppEscape(row.grade) + "</td>" +
             "<td>" + qeChipsHtml(row.plan, row.id, "plan") + "</td>" +
             "<td>" + qeChipsHtml(row.guide, row.id, "guide") + "</td>" +
@@ -4559,7 +4668,7 @@
             "</td>" +
           "</tr>";
         }).join("");
-        qeSyncFoldButtons();
+        if (empty) empty.hidden = rows.length > 0;
       }
       function qeCurrentList() {
         if (!qeDraft) return [];
@@ -4594,7 +4703,7 @@
         qePreviewId = id;
         qeStep = "plan";
         qeDraft = { plan: qeCloneItems(row.plan), guide: qeCloneItems(row.guide) };
-        document.getElementById("qeGradeLabel").textContent = row.grade;
+        document.getElementById("qeGradeLabel").textContent = row.campus + " · " + row.grade;
         renderQualityEdit();
         qePage.hidden = false;
         document.body.classList.add("qe-editing");
@@ -4614,7 +4723,7 @@
         row.guide = qeCloneItems(qeDraft.guide);
         closeQualityEdit();
         renderQualityList();
-        toast(row.grade + "质量评价已保存");
+        toast(row.campus + row.grade + "质量评价已保存");
       }
       function openQualityAdd() {
         if (!qeAddMask) return;
@@ -4667,7 +4776,7 @@
         var row = qeFind(id);
         if (!row || !qePreviewMask) return;
         qePreviewId = id;
-        document.getElementById("qePreviewTitle").textContent = "预览质量评价 · " + row.grade;
+        document.getElementById("qePreviewTitle").textContent = "预览质量评价 · " + row.campus + " · " + row.grade;
         document.getElementById("qePreviewBody").innerHTML =
           qePreviewListHtml("教案评价指标", row.plan) +
           qePreviewListHtml("学案评价指标", row.guide);
@@ -4714,9 +4823,16 @@
       });
       document.getElementById("qeAddSave").addEventListener("click", saveQualityAdd);
       if (qeAddMask) qeAddMask.addEventListener("click", function (e) { if (e.target === qeAddMask) closeQualityAdd(); });
-      window.addEventListener("resize", function () {
-        var qualityPanel = document.querySelector('.panel[data-panel="quality"]');
-        if (qualityPanel && !qualityPanel.hidden) qeSyncFoldButtons();
+      ["qeFilterCampus", "qeFilterGrade"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("change", renderQualityList);
+      });
+      var qeShowAllInput = document.getElementById("qeShowAll");
+      if (qeShowAllInput) qeShowAllInput.addEventListener("change", function () {
+        qeShowAll = !!qeShowAllInput.checked;
+        if (!qeShowAll) qeOpenCells = {};
+        renderQualityList();
       });
       if (qeAddInput) qeAddInput.addEventListener("keydown", function (e) {
         if (e.key === "Enter") { e.preventDefault(); saveQualityAdd(); }
@@ -5982,6 +6098,7 @@
         var qeFoldBtn = e.target.closest("[data-qe-fold]");
         if (qeFoldBtn) {
           var foldKey = qeCellKey(qeFoldBtn.getAttribute("data-qe-fold"), qeFoldBtn.getAttribute("data-qe-kind"));
+          if (qeShowAll) return;
           qeOpenCells[foldKey] = !qeOpenCells[foldKey];
           renderQualityList();
           return;
