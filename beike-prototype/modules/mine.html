@@ -729,7 +729,7 @@
 
     .rail-ico svg { width: 20px; height: 20px; display: block; }
 
-    /* —— AI 全屏弹窗（对齐首页课时/单元教学设计） —— */
+    /* —— AI 全屏弹窗（内容复用首页） —— */
     .ai-mask {
       position: fixed;
       inset: 0;
@@ -773,7 +773,7 @@
       min-height: 0;
       display: flex;
       flex-direction: column;
-      background: #f7f9fc;
+      background: #fff;
       border-radius: 14px;
       border: 1px solid #e5eaf2;
       box-shadow: 0 24px 60px rgba(28, 40, 52, 0.22);
@@ -798,182 +798,16 @@
       color: var(--gz-ink);
     }
 
-    .ai-body {
+    .ai-frame {
       flex: 1;
       min-height: 0;
-      overflow: auto;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 28px 24px 40px;
-    }
-
-    .workspace {
-      width: min(880px, 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .mode-tabs {
-      display: inline-flex;
-      background: #eef1f6;
-      border-radius: 10px;
-      padding: 4px;
-      margin-bottom: 20px;
-    }
-
-    .mode-tab {
-      min-width: 156px;
-      height: 42px;
-      padding: 0 28px;
-      border: 0;
-      border-radius: 8px;
-      background: transparent;
-      color: #5b6575;
-      font-size: 15px;
-      font-weight: 500;
-    }
-
-    .mode-tab.is-on {
-      background: #fff;
-      color: #376bff;
-      font-weight: 650;
-      box-shadow: 0 1px 2px rgba(28, 40, 52, 0.06);
-    }
-
-    .composer {
       width: 100%;
-      background: #fff;
-      border: 1px solid #e5eaf2;
-      border-radius: 12px;
-      overflow: visible;
-    }
-
-    .composer-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 16px;
-      border-bottom: 1px solid #eef1f6;
-      min-height: 62px;
-    }
-
-    .dd { position: relative; flex-shrink: 0; }
-
-    .dd-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 168px;
-      max-width: 420px;
-      height: 36px;
-      padding: 0 12px;
-      border: 1px solid #e4e9f1;
-      border-radius: 8px;
-      background: #f5f7fa;
-      color: #344054;
-      font-size: 14px;
-      text-align: left;
-    }
-
-    .dd-trigger:hover { border-color: #c9d4e4; background: #f0f3f8; }
-
-    .dd-text {
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .dd-text.is-ph { color: #98a2b3; }
-
-    .dd-chev {
-      width: 12px;
-      height: 12px;
-      flex-shrink: 0;
-      color: #98a2b3;
-    }
-
-    .hours-chip {
-      display: inline-flex;
-      align-items: center;
-      height: 36px;
-      padding: 0 12px;
-      border: 1px solid #e4e9f1;
-      border-radius: 8px;
-      background: #f5f7fa;
-      color: #344054;
-      font-size: 14px;
-      white-space: nowrap;
-    }
-
-    .hours-chip strong {
-      font-weight: 650;
-      color: #2f6fed;
-      margin: 0 2px;
-    }
-
-    .composer-body { position: relative; min-height: 220px; }
-
-    .prompt {
+      border: 0;
       display: block;
-      width: 100%;
-      min-height: 220px;
-      border: 0;
-      resize: vertical;
-      padding: 20px 18px 58px;
-      background: transparent;
-      color: #1f2937;
-      line-height: 1.75;
-      font-size: 14px;
+      background: #fff;
     }
 
-    .prompt::placeholder { color: #a8b0bd; }
-    .prompt:focus { outline: none; }
-
-    .composer-foot {
-      position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      pointer-events: none;
-    }
-
-    .composer-foot > * { pointer-events: auto; }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      background: transparent;
-      color: #98a2b3;
-      display: grid;
-      place-items: center;
-      padding: 0;
-    }
-
-    .icon-btn:hover { background: #f5f7fa; color: #667085; }
-
-    .send-btn {
-      width: 40px;
-      height: 40px;
-      border: 0;
-      border-radius: 10px;
-      background: #376bff;
-      color: #fff;
-      display: grid;
-      place-items: center;
-    }
-
-    .send-btn:hover { background: #2f5ff0; }
-
+    body:has(.ai-mask.is-open) #mineSchemeFloat { display: none !important; }
 
     /* —— 资源列表态 —— */
     .res-stage { position: relative; }
@@ -1567,65 +1401,7 @@
           </svg>
         </button>
       </div>
-      <div class="ai-body">
-        <div class="workspace">
-          <div class="mode-tabs" role="tablist" aria-label="教学设计类型">
-            <button type="button" class="mode-tab is-on" role="tab" aria-selected="true" data-mode="lesson">课时教学设计</button>
-            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="unit">单元教学设计</button>
-          </div>
-
-          <section class="composer" id="panelLesson" aria-label="课时教学设计">
-            <div class="composer-bar">
-              <div class="dd">
-                <button type="button" class="dd-trigger" style="min-width:260px;max-width:460px" id="aiContentTrigger">
-                  <span class="dd-text is-ph" id="aiContentLabel">选择内容</span>
-                  <svg class="dd-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-              </div>
-              <div class="dd">
-                <button type="button" class="dd-trigger" style="min-width:140px" id="aiTypeTrigger">
-                  <span class="dd-text is-ph" id="aiTypeLabel">课型设置</span>
-                  <svg class="dd-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-              </div>
-            </div>
-            <div class="composer-body">
-              <textarea class="prompt" id="lessonPrompt" placeholder="若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。"></textarea>
-              <div class="composer-foot">
-                <button type="button" class="icon-btn" id="lessonUpload" title="上传参考材料" aria-label="上传参考材料">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V5M12 5l-4 4M12 5l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                </button>
-                <button type="button" class="send-btn" id="lessonSend" title="生成教案" aria-label="生成教案">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11.5L20 4l-5.5 16-2.6-6.9L4 11.5z" fill="currentColor"/></svg>
-                </button>
-              </div>
-            </div>
-          </section>
-
-          <section class="composer" id="panelUnit" hidden aria-label="单元教学设计">
-            <div class="composer-bar">
-              <div class="dd">
-                <button type="button" class="dd-trigger" style="min-width:180px" id="aiUnitTrigger">
-                  <span class="dd-text is-ph" id="aiUnitLabel">选择内容</span>
-                  <svg class="dd-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-              </div>
-              <div class="hours-chip" id="unitHoursChip" hidden aria-live="polite">计划课时 <strong id="unitHoursVal">0</strong> 课时</div>
-            </div>
-            <div class="composer-body">
-              <textarea class="prompt" id="unitPrompt" placeholder="若无额外内容输入，可直接生成教案，与AI共同打磨教学设计。"></textarea>
-              <div class="composer-foot">
-                <button type="button" class="icon-btn" id="unitUpload" title="上传参考材料" aria-label="上传参考材料">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V5M12 5l-4 4M12 5l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-                </button>
-                <button type="button" class="send-btn" id="unitSend" title="生成教案" aria-label="生成教案">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11.5L20 4l-5.5 16-2.6-6.9L4 11.5z" fill="currentColor"/></svg>
-                </button>
-              </div>
-            </div>
-          </section>
-        </div>
-      </div>
+      <iframe class="ai-frame" id="aiFrame" title="AI 备课"></iframe>
     </div>
   </div>
 
@@ -1977,8 +1753,7 @@
       var toastEl = document.getElementById("toast");
       var toastTimer = null;
       var aiMask = document.getElementById("aiMask");
-      var panelLesson = document.getElementById("panelLesson");
-      var panelUnit = document.getElementById("panelUnit");
+      var aiFrame = document.getElementById("aiFrame");
       var progressPct = document.getElementById("progressPct");
       var progressBar = document.getElementById("progressBar");
       var resEmptyTitle = document.getElementById("resEmptyTitle");
@@ -2219,6 +1994,20 @@
         return !!(full && full.classList.contains("is-open"));
       }
 
+      function loadAiFrame() {
+        var html = "";
+        try {
+          var docs = window.parent && window.parent.MODULE_DOCS;
+          html = (docs && docs.home) || "";
+        } catch (err) {}
+        if (html) {
+          aiFrame.removeAttribute("src");
+          aiFrame.srcdoc = html;
+          return;
+        }
+        aiFrame.removeAttribute("srcdoc");
+        aiFrame.src = /\/modules\/[^/]+$/.test(location.pathname) ? "home.embed.html" : "modules/home.embed.html";
+      }
       function openAi() {
         /* 方案 B 全屏盖住壳层 AI，改为本页 aiMask 挂到 overlay host */
         if (isBPrepOpen()) {
@@ -2228,6 +2017,7 @@
           mountOverlays([el]);
           el.classList.add("is-open");
           el.setAttribute("aria-hidden", "false");
+          loadAiFrame();
           return;
         }
         if (window.parent && window.parent !== window) {
@@ -2235,6 +2025,7 @@
         }
         aiMask.classList.add("is-open");
         aiMask.setAttribute("aria-hidden", "false");
+        loadAiFrame();
       }
       function closeAi() {
         var el = findEl("aiMask") || aiMask;
@@ -2242,6 +2033,10 @@
         var wasOpen = el.classList.contains("is-open");
         el.classList.remove("is-open");
         el.setAttribute("aria-hidden", "true");
+        if (wasOpen) {
+          aiFrame.removeAttribute("srcdoc");
+          aiFrame.removeAttribute("src");
+        }
         if (wasOpen && el.parentNode && el.parentNode.id === "beikeOverlayHost") {
           releaseOverlays([el]);
         }
@@ -3326,17 +3121,6 @@
           });
         } catch (err) {}
       }
-      document.querySelectorAll(".mode-tab").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          var mode = btn.getAttribute("data-mode");
-          document.querySelectorAll(".mode-tab").forEach(function (b) {
-            var on = b === btn; b.classList.toggle("is-on", on); b.setAttribute("aria-selected", on ? "true" : "false");
-          });
-          panelLesson.hidden = mode !== "lesson";
-          panelUnit.hidden = mode !== "unit";
-        });
-      });
-
       function findLeafByName(name) {
         var hit = null;
         walkLeaves(SCHEME, []).some(function (leaf) {
@@ -3347,24 +3131,27 @@
       }
 
       function openUploadedLesson(data) {
+        var ai = findEl("aiMask") || aiMask;
+        if (ai && ai.classList.contains("is-open")) closeAi();
         var leaf = (data.leafId && findLeafById(data.leafId)) || (data.leafName && findLeafByName(data.leafName));
         if (leaf) state.selectedId = leaf.id;
         state.resType = data.resType || "教案";
-        document.querySelectorAll(".res-tab").forEach(function (b) {
+        queryAllDeep(".res-tab").forEach(function (b) {
           var on = b.getAttribute("data-res") === state.resType;
           b.classList.toggle("is-on", on);
           b.setAttribute("aria-selected", on ? "true" : "false");
         });
-        var list = state.resources[state.resType] || (state.resources[state.resType] = []);
         (data.files || []).forEach(function (file) {
           if (!file || !file.name) return;
+          var target = file.kind === "课件" ? "课件" : state.resType;
+          var list = state.resources[target] || (state.resources[target] = []);
           var exists = list.some(function (row) { return row.name === file.name; });
           if (exists) return;
           list.push({
             name: file.name,
             type: file.type || "doc",
             time: "2026-12-21 15:10",
-            kind: state.resType
+            kind: target
           });
         });
         renderTree();

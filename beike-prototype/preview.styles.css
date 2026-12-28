@@ -470,6 +470,7 @@ a { color: var(--gz-blue); text-decoration: none; }
     }
 
     .gz-ai-full.is-open { display: flex; }
+    body:has(.gz-ai-full.is-open) #mineSchemeFloat { display: none !important; }
 
     .gz-ai-full-head {
       flex: 0 0 auto;
