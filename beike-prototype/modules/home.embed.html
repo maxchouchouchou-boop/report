@@ -1077,11 +1077,13 @@
     }
     .ai-switch-line {
       width: 48px;
+      min-width: 12px;
       height: 1px;
       background: #c5d0de;
-      flex: 0 0 auto;
+      flex: 0 1 48px;
     }
-    .ai-switch-item { position: relative; }
+    .ai-switch-item { position: relative; flex: 0 0 auto; }
+    #aiKejianMenu { left: auto; right: 0; }
     .ai-switch-btn {
       display: inline-flex;
       align-items: center;
@@ -1092,6 +1094,7 @@
       font-size: 14px;
       font-weight: 600;
       padding: 4px 2px;
+      white-space: nowrap;
     }
     .ai-switch-btn.is-on { color: #2f6fed; }
     .ai-switch-dot {
@@ -1425,6 +1428,83 @@
       padding: 24px 28px 32px;
       box-shadow: 0 1px 2px rgba(28, 40, 52, 0.04);
     }
+    .ai-doc.is-kejian {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .kj-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 12px;
+    }
+    .ai-doc .kj-head h3 { margin: 0; font-size: 18px; }
+    .kj-head span { color: #667085; font-size: 13px; white-space: nowrap; }
+    .kj-note {
+      margin: 0 0 12px;
+      padding: 10px 14px;
+      border: 1px solid #d6e4ff;
+      border-radius: 8px;
+      background: #f5f9ff;
+      color: #344054;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .kj-slide {
+      position: relative;
+      box-sizing: border-box;
+      aspect-ratio: 16 / 9;
+      margin: 0 0 16px;
+      padding: 6% 7%;
+      overflow: hidden;
+      border: 1px solid #e1e8f2;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 2px 8px rgba(28, 40, 52, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .kj-slide::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 6px;
+      background: #376bff;
+    }
+    .kj-slide.is-cover {
+      align-items: center;
+      text-align: center;
+      border-color: transparent;
+      background: linear-gradient(135deg, #2f6fed, #5b8cff);
+      color: #fff;
+    }
+    .kj-slide.is-cover::before { display: none; }
+    .kj-tag {
+      align-self: flex-start;
+      margin-bottom: 10px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #eef4ff;
+      color: #2f6fed;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .ai-doc .kj-slide h4 { margin: 0 0 12px; font-size: 20px; color: #1c2834; }
+    .ai-doc .kj-slide li { font-size: 15px; margin-bottom: 8px; }
+    .ai-doc .kj-slide.is-cover h4 { font-size: 32px; color: #fff; }
+    .ai-doc .kj-slide.is-cover p { color: rgba(255, 255, 255, 0.9); font-size: 15px; }
+    .kj-no {
+      position: absolute;
+      right: 16px;
+      bottom: 10px;
+      color: #98a2b3;
+      font-size: 12px;
+    }
+    .kj-slide.is-cover .kj-no { color: rgba(255, 255, 255, 0.8); }
     .ai-doc h3 {
       margin: 0 0 16px;
       font-size: 22px;
@@ -1509,7 +1589,7 @@
     .export-panel { width: min(460px, 100%); }
     .export-panel.is-tree { width: min(520px, 100%); }
     .export-panel .panel-h { gap: 12px; }
-    .export-panel.is-tree .panel-b {
+    .export-panel .panel-b {
       max-height: min(62vh, 520px);
       overflow: auto;
     }
@@ -2070,6 +2150,15 @@
             </button>
             <div class="ai-period-menu" id="aiXueanMenu" hidden></div>
           </div>
+          <div class="ai-switch-line" aria-hidden="true"></div>
+          <div class="ai-switch-item">
+            <button type="button" class="ai-switch-btn" id="aiTabKejian" data-kind="kejian">
+              <span class="ai-switch-dot" aria-hidden="true"></span>
+              课件
+              <span id="aiKejianCaret" hidden>▾</span>
+            </button>
+            <div class="ai-period-menu" id="aiKejianMenu" hidden></div>
+          </div>
         </div>
         <div class="ai-chat" id="aiChat"></div>
         <div class="ai-composer">
@@ -2536,6 +2625,12 @@
       var aiPromptMenu = document.getElementById("aiPromptMenu");
       var aiLessonMenu = document.getElementById("aiLessonMenu");
       var aiXueanMenu = document.getElementById("aiXueanMenu");
+      var aiKejianMenu = document.getElementById("aiKejianMenu");
+      var AI_PERIOD_KINDS = [
+        { kind: "lesson", title: "课时教案", tab: "aiTabLesson", caret: "aiLessonCaret", menu: aiLessonMenu },
+        { kind: "xuean", title: "学案", tab: "aiTabXuean", caret: "aiXueanCaret", menu: aiXueanMenu },
+        { kind: "kejian", title: "课件", tab: "aiTabKejian", caret: "aiKejianCaret", menu: aiKejianMenu }
+      ];
       var aiBusy = false;
       var aiFollowupSent = false;
       var aiSession = null;
@@ -2593,6 +2688,7 @@
       function docKindLabel(kind) {
         if (kind === "unit") return "单元教案";
         if (kind === "xuean") return "学案";
+        if (kind === "kejian") return "课件";
         return "课时教案";
       }
 
@@ -2701,6 +2797,38 @@
         return html;
       }
 
+      function renderKejianDoc(periodText, focus) {
+        var leaf = aiSession.leafName || "本课";
+        var topic = lessonTopicName(leaf);
+        var unitName = aiSession.mode === "unit" ? (aiSession.unitName || "第一单元") : (pathLabels()[0] || "第一单元");
+        var slides = isChunLesson(leaf) ? [
+          ["学习目标", "本课学习目标", ["有感情地朗读课文，理清盼春、绘春、赞春的思路", "品味描写春天的关键语句，把握五幅春景图的特点", "体会作者对春天的喜爱和赞美"]],
+          ["课堂导入", "你眼中的春天是什么样的？", ["说一说你观察到的春天景物", "猜一猜作者会从哪些角度来写春天"]],
+          ["初读感知", "读准字音，梳理层次", ["朗润　酝酿　黄晕　水涨起来", "盼春 —— 绘春 —— 赞春", "找出课文描写的五幅春景图"]],
+          ["品读赏析", "品读五幅春景图", ["春草图：偷偷地、嫩嫩的、软绵绵的", "春花图：闹　　春风图：抚摩", "春雨图：细密　　迎春图：一年之计在于春"]],
+          ["合作探究", "赏读结尾的三个比喻", ["“娃娃”“姑娘”“青年”分别写出了春天怎样的特点？", "用“这句话写出了……，表现了……”交流你的发现"]],
+          ["课堂小结", "本课收获", ["抓住关键语句，说出景物特点", "联系写法和情感，有依据地表达"]],
+          ["课后作业", "作业布置", ["必做：朗读《春》，摘录一句关键语句并写出它的特点", "选做：观察一处春景，仿写一段 80 字左右的文字"]]
+        ] : [
+          ["学习目标", "本课学习目标", ["理解《" + topic + "》的主要内容，体会作者的情感态度", "圈画关键语句，作出有依据的简要表达"]],
+          ["课堂导入", "走进《" + topic + "》", ["联系生活经验，说说你对课题的初步印象", "明确本课学习任务：" + focus]],
+          ["初读感知", "整体感知课文", ["自由朗读课文，标出不理解的词句", "用一两句话概括课文的主要内容"]],
+          ["品读赏析", "品味关键语句", ["圈画你认为最重要的语句", "用“语句 + 内容 + 情感”的句式说明发现"]],
+          ["课堂小结", "本课收获", ["关键语句 → 内容 → 情感", "对照学习目标，回顾自己的收获"]],
+          ["课后作业", "作业布置", ["必做：朗读课文，整理本课圈画的关键语句", "选做：仿照课文写法，写一段自己的观察"]]
+        ];
+        var total = slides.length + 1;
+        var html = '<div class="kj-head"><h3>《' + topic + '》课件</h3><span>' + periodText + ' · 共 ' + total + ' 页</span></div>';
+        if (aiSession.revised) html += '<div class="kj-note">本轮修订说明：已整合多轮对话中的建议，更新课件中的目标、活动与评价页面。</div>';
+        html += '<section class="kj-slide is-cover"><h4>《' + topic + '》</h4><p>七年级语文 · ' + unitName + ' · ' + periodText + '</p><span class="kj-no">1 / ' + total + '</span></section>';
+        slides.forEach(function (slide, i) {
+          html += '<section class="kj-slide"><span class="kj-tag">' + slide[0] + '</span><h4>' + slide[1] + '</h4><ul>' +
+            slide[2].map(function (line) { return '<li>' + line + '</li>'; }).join('') +
+            '</ul><span class="kj-no">' + (i + 2) + ' / ' + total + '</span></section>';
+        });
+        return html;
+      }
+
       function renderDoc() {
         var isUnitDoc = aiSession.kind === "unit";
         var leaf = isUnitDoc ? (aiSession.unitName || "单元") : aiSession.leafName;
@@ -2712,6 +2840,13 @@
         var focus = aiSession.byPeriod
           ? (aiSession.period === 1 ? "整体感知与问题提出" : "品读重点语句与迁移表达")
           : "本课核心目标达成";
+        var isKejian = aiSession.kind === "kejian";
+        aiDoc.classList.toggle("is-kejian", isKejian);
+        if (isKejian) {
+          aiDoc.classList.remove("is-generating");
+          aiDoc.innerHTML = renderKejianDoc(periodText, focus);
+          return;
+        }
         var html = "<h3>" + title + "</h3>";
         html += "<h4>基本信息</h4>";
         if (isUnitDoc) {
@@ -2749,6 +2884,7 @@
       }
 
       function showDocGenerating() {
+        aiDoc.classList.remove("is-kejian");
         aiDoc.classList.add("is-generating");
         aiDoc.innerHTML = '<div class="ai-doc-skel" aria-live="polite"><span></span><span></span><span></span><span></span><p>正在生成教学内容…</p></div>';
       }
@@ -2854,7 +2990,7 @@
         if (isFirst) showDocGenerating();
         var thinking = showThinking(
           isFirst
-            ? ["正在理解首页已选内容…", "正在对照课型与课时安排…", aiSession.mode === "unit" ? "正在生成单元教案、课时教案与学案…" : "正在生成课时教案与学案…"]
+            ? ["正在理解首页已选内容…", "正在对照课型与课时安排…", aiSession.mode === "unit" ? "正在生成单元教案、课时教案、学案与课件…" : "正在生成课时教案、学案与课件…"]
             : ["正在理解你的修改建议…", "正在分析对目标与活动的影响…", "正在整理回复要点…"]
         );
         setTimeout(function () {
@@ -2958,12 +3094,13 @@
 
       function renderPeriodMenus() {
         var unitTree = aiSession && aiSession.mode === "unit" && aiSession.byPeriod;
-        [aiLessonMenu, aiXueanMenu].forEach(function (menu) {
+        AI_PERIOD_KINDS.forEach(function (entry) {
+          var menu = entry.menu;
           menu.innerHTML = "";
           menu.classList.toggle("is-tree", !!unitTree);
           if (!aiSession || !aiSession.byPeriod) return;
           if (unitTree) {
-            appendUnitPeriodTree(menu, menu === aiLessonMenu ? "lesson" : "xuean", false);
+            appendUnitPeriodTree(menu, entry.kind, false);
             return;
           }
           for (var i = 1; i <= aiSession.hours; i++) {
@@ -2975,8 +3112,7 @@
               b.addEventListener("click", function (e) {
                 e.stopPropagation();
                 aiSession.period = n;
-                aiLessonMenu.hidden = true;
-                aiXueanMenu.hidden = true;
+                closePeriodMenus();
                 renderPeriodMenus();
                 renderDoc();
               });
@@ -2989,8 +3125,9 @@
       function setAiKind(kind) {
         aiSession.kind = kind;
         document.getElementById("aiTabUnit").classList.toggle("is-on", kind === "unit");
-        document.getElementById("aiTabLesson").classList.toggle("is-on", kind === "lesson");
-        document.getElementById("aiTabXuean").classList.toggle("is-on", kind === "xuean");
+        AI_PERIOD_KINDS.forEach(function (entry) {
+          document.getElementById(entry.tab).classList.toggle("is-on", kind === entry.kind);
+        });
         renderPeriodMenus();
         renderDoc();
       }
@@ -2999,13 +3136,13 @@
         var unitMode = !!(aiSession && aiSession.mode === "unit");
         document.getElementById("aiUnitItem").hidden = !unitMode;
         document.getElementById("aiUnitLine").hidden = !unitMode;
-        document.getElementById("aiLessonCaret").hidden = !(aiSession && aiSession.byPeriod);
-        document.getElementById("aiXueanCaret").hidden = !(aiSession && aiSession.byPeriod);
+        AI_PERIOD_KINDS.forEach(function (entry) {
+          document.getElementById(entry.caret).hidden = !(aiSession && aiSession.byPeriod);
+        });
       }
 
       function closePeriodMenus() {
-        aiLessonMenu.hidden = true;
-        aiXueanMenu.hidden = true;
+        AI_PERIOD_KINDS.forEach(function (entry) { entry.menu.hidden = true; });
       }
 
       function openLessonAiPage() {
@@ -3219,21 +3356,15 @@
         closePeriodMenus();
         setAiKind("unit");
       });
-      document.getElementById("aiTabLesson").addEventListener("click", function (e) {
-        e.stopPropagation();
-        setAiKind("lesson");
-        if (aiSession && aiSession.byPeriod) {
-          aiXueanMenu.hidden = true;
-          aiLessonMenu.hidden = !aiLessonMenu.hidden;
-        }
-      });
-      document.getElementById("aiTabXuean").addEventListener("click", function (e) {
-        e.stopPropagation();
-        setAiKind("xuean");
-        if (aiSession && aiSession.byPeriod) {
-          aiLessonMenu.hidden = true;
-          aiXueanMenu.hidden = !aiXueanMenu.hidden;
-        }
+      AI_PERIOD_KINDS.forEach(function (entry) {
+        document.getElementById(entry.tab).addEventListener("click", function (e) {
+          e.stopPropagation();
+          var wasOpen = !entry.menu.hidden;
+          closePeriodMenus();
+          setAiKind(entry.kind);
+          if (aiSession && aiSession.byPeriod) entry.menu.hidden = wasOpen;
+        });
+        entry.menu.addEventListener("click", function (e) { e.stopPropagation(); });
       });
       document.getElementById("aiQuick").addEventListener("click", function (e) {
         var btn = e.target.closest("button[data-theme]");
@@ -3289,10 +3420,10 @@
 
       function wordFileName(kind, period, leafName) {
         if (kind === "unit") return "单元教案-" + contentName() + ".docx";
-        var prefix = kind === "xuean" ? "学案" : "教案";
+        var prefix = kind === "xuean" ? "学案" : kind === "kejian" ? "课件" : "教案";
         var name = prefix + "-" + (leafName || contentName());
         if (aiSession && aiSession.byPeriod && period) name += "-第" + period + "课时";
-        return name + ".docx";
+        return name + (kind === "kejian" ? ".pptx" : ".docx");
       }
 
       function collectUnitPeriodItems(kind, nodes, items) {
@@ -3315,9 +3446,11 @@
           if (aiSession.byPeriod) {
             collectUnitPeriodItems("lesson", unitSchemeChildren(), items);
             collectUnitPeriodItems("xuean", unitSchemeChildren(), items);
+            collectUnitPeriodItems("kejian", unitSchemeChildren(), items);
           } else {
             items.push({ kind: "lesson", period: 0, leafName: aiSession.unitName });
             items.push({ kind: "xuean", period: 0, leafName: aiSession.unitName });
+            items.push({ kind: "kejian", period: 0, leafName: aiSession.unitName });
           }
           return items;
         }
@@ -3325,9 +3458,11 @@
           var n;
           for (n = 1; n <= aiSession.hours; n++) items.push({ kind: "lesson", period: n });
           for (n = 1; n <= aiSession.hours; n++) items.push({ kind: "xuean", period: n });
+          for (n = 1; n <= aiSession.hours; n++) items.push({ kind: "kejian", period: n });
         } else {
           items.push({ kind: "lesson", period: 0 });
           items.push({ kind: "xuean", period: 0 });
+          items.push({ kind: "kejian", period: 0 });
         }
         return items;
       }
@@ -3335,8 +3470,11 @@
       function downloadWordFiles(items) {
         items.forEach(function (item) {
           var filename = wordFileName(item.kind, item.period, item.leafName);
-          var title = filename.replace(/\.docx$/, "");
-          var blob = new Blob(["\ufeff" + title], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+          var title = filename.replace(/\.(docx|pptx)$/, "");
+          var mime = item.kind === "kejian"
+            ? "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+            : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+          var blob = new Blob(["\ufeff" + title], { type: mime });
           var a = document.createElement("a");
           a.href = URL.createObjectURL(blob);
           a.download = filename;
@@ -3370,10 +3508,7 @@
           unitWrap.appendChild(unitLabel);
           exportBody.appendChild(unitWrap);
         }
-        [
-          { kind: "lesson", title: "课时教案" },
-          { kind: "xuean", title: "学案" }
-        ].forEach(function (group) {
+        AI_PERIOD_KINDS.forEach(function (group) {
           var wrap = document.createElement("div");
           wrap.className = "export-group";
           var title = document.createElement("div");
@@ -3462,7 +3597,7 @@
           leafName: (leaf && leaf.name) || contentName(),
           resType: "教案",
           files: (files || []).map(function (file) {
-            return { name: file.name, type: "doc", kind: file.kind || "教案" };
+            return { name: file.name, type: file.kind === "课件" ? "ppt" : "doc", kind: file.kind || "教案" };
           })
         };
         try {
@@ -3485,7 +3620,7 @@
         var files = items.map(function (item) {
           return {
             name: wordFileName(item.kind, item.period, item.leafName),
-            kind: item.kind === "xuean" ? "学案" : item.kind === "unit" ? "单元教案" : "教案",
+            kind: item.kind === "xuean" ? "学案" : item.kind === "kejian" ? "课件" : item.kind === "unit" ? "单元教案" : "教案",
             period: item.period,
             leafId: item.leafId || "",
             leafName: item.leafName || ""
@@ -3540,8 +3675,6 @@
         aiPromptMenu.hidden = true;
       });
       document.querySelector(".ai-composer").addEventListener("click", function (e) { e.stopPropagation(); });
-      aiLessonMenu.addEventListener("click", function (e) { e.stopPropagation(); });
-      aiXueanMenu.addEventListener("click", function (e) { e.stopPropagation(); });
 
       /* —— 首页表单：参考资料与学情设置 —— */
       var XQ_SOURCES = [
