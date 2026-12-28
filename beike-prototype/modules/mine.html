@@ -1362,25 +1362,12 @@
     }
     .finder-file:hover, .finder-file.is-on { background: #eaf2fe; }
 
-    /* 表单 */
-    .form-grid { display: grid; grid-template-columns: 88px 1fr; gap: 10px 12px; align-items: center; }
-    .form-grid label { font-size: 13px; color: var(--gz-ink-2); }
-    .form-grid label .req { color: var(--gz-bad); margin-right: 2px; }
-    .form-grid .field, .form-grid select, .form-grid input[type=text], .form-grid input[type=date] {
-      width: 100%; height: 34px; border: 1px solid var(--gz-line); border-radius: 6px; padding: 0 10px; background: #fff;
-    }
     .sec-title {
       display: flex; align-items: center; gap: 8px;
       margin: 16px 0 12px; font-weight: 700; color: #2f4f9a; font-size: 14px;
     }
     .sec-title::before {
       content: ""; width: 3px; height: 14px; border-radius: 2px; background: var(--gz-blue);
-    }
-    .invite-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .invite-links button { border: 0; background: transparent; color: var(--gz-blue); font-size: 13px; padding: 0; }
-    .invite-box {
-      margin-top: 10px; min-height: 72px; border: 1px solid var(--gz-line);
-      border-radius: 8px; padding: 10px; background: #fafbfd;
     }
     .char-wrap { position: relative; }
     .char-wrap input { width: 100%; height: 40px; padding: 0 48px 0 10px; border: 1px solid var(--gz-line); border-radius: 8px; }
@@ -1398,12 +1385,6 @@
       border-radius: 4px; background: #e6f6ef; color: #1f7a4d; font-size: 12px; font-weight: 650;
     }
     .export-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; font-size: 13px; color: var(--gz-ink-2); }
-    .time-row { display: flex; gap: 8px; }
-    .time-row > * { flex: 1; }
-    .upload-hint { font-size: 12px; color: var(--gz-ink-3); margin-left: 8px; }
-    .attach-list { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-    .attach-list div { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-    .ok-dot { color: #1f7a4d; font-weight: 700; }
 
     @media (max-width: 960px) {
       .mine-work {
@@ -1495,12 +1476,6 @@
               <svg viewBox="0 0 24 24" fill="none"><path d="M7 4.5h7.5L18 8v11.5H7V4.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M9.5 11h5M9.5 14.2h5M9.5 17.2h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             </span>
             教学反思
-          </button>
-          <button type="button" class="rail-btn" data-rail="邀请听课">
-            <span class="rail-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="9" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M4.5 18c.9-2.4 2.5-3.6 4.5-3.6s3.6 1.2 4.5 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16 8.5h4M18 6.5v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            </span>
-            邀请听课
           </button>
           <button type="button" class="rail-btn" data-rail="导出">
             <span class="rail-ico" aria-hidden="true">
@@ -1823,89 +1798,6 @@
             <button type="button" class="btn-ghost" style="color:var(--gz-bad)">🗑 删除</button>
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 图7/8 邀请听课 -->
-  <div class="dlg-mask" id="dlgInvite" aria-hidden="true">
-    <div class="dlg lg" role="dialog" aria-modal="true" aria-labelledby="dlgInviteTitle">
-      <div class="dlg-h">
-        <span id="dlgInviteTitle">邀请听课</span>
-        <button type="button" class="xbtn" data-close="dlgInvite" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      </div>
-      <div class="dlg-b">
-        <div class="mine-tabs" role="tablist">
-          <button type="button" class="mine-tab is-on" data-invite-tab="form">邀请听课</button>
-          <button type="button" class="mine-tab" data-invite-tab="records">听课记录</button>
-        </div>
-        <div id="inviteForm">
-          <div class="sec-title">基本信息</div>
-          <div class="form-grid">
-            <label><span class="req">*</span>学段</label><select><option>初中</option><option>小学</option><option>高中</option></select>
-            <label><span class="req">*</span>学科</label><select><option>语文</option><option>数学</option><option>英语</option></select>
-            <label>年级</label><select><option>请选择</option><option>七年级</option><option>八年级</option><option>九年级</option></select>
-            <label><span class="req">*</span>课题名称</label><input type="text" placeholder="请输入课题名称" value="《邓稼先》" />
-            <label><span class="req">*</span>时间</label>
-            <div class="time-row"><input type="date" value="2026-12-17" /><select><option>请选择节次</option><option>第一节</option><option>第二节</option><option>第三节</option></select></div>
-            <label><span class="req">*</span>地点</label><input type="text" placeholder="请输入地点" />
-            <label><span class="req">*</span>课型</label><select><option>请选择</option><option>新授课</option><option>复习课</option><option>讲评课</option></select>
-          </div>
-          <div class="sec-title">课堂信息</div>
-          <div class="form-grid" style="align-items:start;margin-bottom:12px">
-            <label>课堂资源</label>
-            <div>
-              <div><button type="button" class="btn-ghost">⬆ 上传附件</button><span class="upload-hint">（支持word、ppt、pdf、图片等格式；另word、ppt等格式支持评课教师在线教案批注）</span></div>
-              <div class="attach-list">
-                <div><span class="mini-ico file-ico doc" style="width:20px;height:24px;font-size:8px">DOC</span>七年级语文下册第一单元《邓稼先》教案新人教部… <span class="ok-dot">✓</span></div>
-                <div><span class="mini-ico file-ico doc" style="width:20px;height:24px;font-size:8px">DOC</span>七年级语文下册第一单元《邓稼先》教案.doc <span class="ok-dot">✓</span></div>
-                <div><span class="mini-ico file-ico doc" style="width:20px;height:24px;font-size:8px">DOC</span>邓稼先练习题.doc <span class="ok-dot">✓</span></div>
-                <div><span class="mini-ico file-ico ppt" style="width:20px;height:24px;font-size:8px">PPT</span>七年级语文下册1.邓稼先-杨振宁.ppt <span class="ok-dot">✓</span></div>
-              </div>
-            </div>
-            <label>课堂视频</label>
-            <div><button type="button" class="btn-ghost">⬆ 上传附件</button></div>
-          </div>
-          <div class="sec-title">评课教师</div>
-          <div class="form-grid" style="align-items:start">
-            <label>邀请</label>
-            <div>
-              <div class="invite-links">
-                <button type="button">教研组长</button>
-                <button type="button">备课组长</button>
-                <button type="button">备课组所有教师</button>
-                <button type="button">全校教师中邀请</button>
-                <span style="margin-left:auto;color:var(--gz-ink-3);font-size:13px">已选0人</span>
-              </div>
-              <div class="invite-box"></div>
-            </div>
-          </div>
-        </div>
-        <div id="inviteRecords" hidden>
-          <table class="data-table">
-            <thead>
-              <tr><th style="width:56px">序号</th><th>课题</th><th>时间</th><th style="width:88px">听课教师</th><th style="width:220px">操作</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>1</td>
-                <td>《邓稼先》新课标研究课…</td>
-                <td>2024-11-15 (周五) 第一节</td>
-                <td>0人</td>
-                <td>
-                  <a href="javascript:;">课题报告</a>　
-                  <a href="javascript:;">详情</a>　
-                  <a href="javascript:;">编辑</a>　
-                  <a href="javascript:;" style="color:var(--gz-bad)">删除</a>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-      <div class="dlg-f" id="inviteFooter">
-        <button type="button" class="btn" data-close="dlgInvite">取消</button>
-        <button type="button" class="btn btn-primary" data-close="dlgInvite">确定</button>
       </div>
     </div>
   </div>
@@ -2763,7 +2655,6 @@
           e.stopPropagation();
           var name = rail.getAttribute("data-rail");
           if (name === "教学反思") openDlg("dlgReflect");
-          else if (name === "邀请听课") openDlg("dlgInvite");
           else if (name === "导出") { fillExport(); openDlg("dlgExport"); }
           return;
         }
@@ -3112,7 +3003,6 @@
         btn.addEventListener("click", function () {
           var name = btn.getAttribute("data-rail");
           if (name === "教学反思") openDlg("dlgReflect");
-          else if (name === "邀请听课") openDlg("dlgInvite");
           else if (name === "导出") { fillExport(); openDlg("dlgExport"); }
         });
       });
@@ -3122,16 +3012,6 @@
           window.parent.document.addEventListener("click", handlePrepUiClick, true);
         }
       } catch (err) {}
-
-      document.querySelectorAll("[data-invite-tab]").forEach(function (tab) {
-        tab.addEventListener("click", function () {
-          document.querySelectorAll("[data-invite-tab]").forEach(function (t) { t.classList.toggle("is-on", t === tab); });
-          var which = tab.getAttribute("data-invite-tab");
-          document.getElementById("inviteForm").hidden = which !== "form";
-          document.getElementById("inviteRecords").hidden = which !== "records";
-          document.getElementById("inviteFooter").hidden = which !== "form";
-        });
-      });
 
       document.querySelectorAll(".filter-tags").forEach(function (row) {
         row.addEventListener("click", function (e) {
@@ -3151,7 +3031,7 @@
         closeAi();
         closeProgressDrawer();
         closeBPrepFull();
-        ["dlgCollective", "dlgMineRes", "dlgUpload", "dlgNewDoc", "dlgReflect", "dlgInvite", "dlgExport"].forEach(function (id) {
+        ["dlgCollective", "dlgMineRes", "dlgUpload", "dlgNewDoc", "dlgReflect", "dlgExport"].forEach(function (id) {
           var el = findEl(id);
           if (el && el.classList.contains("is-open")) closeDlg(id);
         });
@@ -3245,6 +3125,13 @@
       mountSchemeFloatToShell();
       /* 进入我的备课默认优先方案 B */
       setScheme("b");
+      try {
+        var pendingLesson = sessionStorage.getItem("beike-mine-open-lesson");
+        if (pendingLesson) {
+          sessionStorage.removeItem("beike-mine-open-lesson");
+          openUploadedLesson(JSON.parse(pendingLesson));
+        }
+      } catch (errPending) {}
     })();
   </script>
 </body>
