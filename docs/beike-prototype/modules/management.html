@@ -957,6 +957,8 @@
     }
     td { color: #344054; }
     td.ops { text-align: right; white-space: nowrap; }
+    table[data-table="template"] td.ops { text-align: left; }
+    table[data-table="template"] td.ops button { padding: 0 12px 0 0; }
     td.ops button {
       border: none;
       background: transparent;
@@ -1849,6 +1851,63 @@
     }
     .tpl-confirm { width: min(420px, 100%); }
     .tpl-confirm p { margin: 0; color: #344054; line-height: 1.6; }
+    .tpl-sys {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      margin-left: 6px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background: #eef2f7;
+      color: #667085;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .tpl-off-name { color: #98a2b3; }
+    .tpl-field select:disabled,
+    .tpl-field input:disabled {
+      background-color: #f5f8fb;
+      color: #667085;
+    }
+    .tpl-lock-note {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #98a2b3;
+    }
+    .tpl-preview { width: min(860px, 100%); max-height: min(880px, 92vh); }
+    .ubd-table td.ubd-label { width: 22%; text-align: center; color: #344054; }
+    .ubd-table td.ubd-head { text-align: center; font-weight: 650; color: #344054; background: #fafbfc; }
+    .tpl-preview-mask { z-index: 240; }
+    .tpl-struct, .ubd-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0 0 14px;
+    }
+    .tpl-struct th, .tpl-struct td,
+    .ubd-table th, .ubd-table td {
+      border: 1px solid #d0d5dd;
+      padding: 8px 10px;
+      font-size: 13px;
+      vertical-align: top;
+      text-align: left;
+    }
+    .tpl-struct th, .ubd-table th {
+      background: #f2f4f7;
+      color: #344054;
+      font-weight: 650;
+      text-align: center;
+    }
+    .tpl-struct td.lv1 { width: 28%; font-weight: 650; color: #1f2937; }
+    .tpl-note { margin: 0 0 12px; color: #667085; font-size: 12px; }
+    .ubd-page { margin-bottom: 18px; }
+    .ubd-page-label {
+      margin: 0 0 8px;
+      color: #98a2b3;
+      font-size: 12px;
+    }
+    .ubd-table td.ubd-blank { height: 72px; }
+    .ubd-table td.ubd-tall { height: 110px; }
+    .ubd-foot { margin: 8px 0 0; color: #344054; font-size: 13px; }
 
     .toast {
       position: fixed;
@@ -2205,6 +2264,7 @@
                 <th style="width:110px">适用学科</th>
                 <th>教案模板</th>
                 <th style="width:150px">更新时间</th>
+                <th style="width:88px">是否启用</th>
                 <th style="width:168px">操作</th>
               </tr>
             </thead>
@@ -2376,6 +2436,7 @@
             <option>五年级</option>
             <option>六年级</option>
           </select>
+          <div class="tpl-lock-note" id="tplGradeLock" hidden>系统模板适用全部年级，不可修改</div>
           <div class="tpl-err" id="tplGradeErr" hidden>请选择适用年级</div>
         </div>
         <div class="tpl-field" id="tplSubjectField">
@@ -2388,6 +2449,7 @@
             <option>道德与法治</option>
             <option>科学</option>
           </select>
+          <div class="tpl-lock-note" id="tplSubjectLock" hidden>系统模板适用全部学科，不可修改</div>
           <div class="tpl-err" id="tplSubjectErr" hidden>请选择适用学科</div>
         </div>
         <div class="tpl-field" id="tplFileField">
@@ -2403,10 +2465,12 @@
               <div class="tpl-picked-meta" id="tplPickedMeta"></div>
             </div>
             <div class="tpl-picked-actions">
+              <button type="button" id="tplFileView" hidden>查看</button>
               <button type="button" id="tplFileReplace">更换</button>
               <button type="button" id="tplFileRemove">移除</button>
             </div>
           </div>
+          <div class="tpl-lock-note" id="tplFileLock" hidden>系统模板文件仅可查看，不能更换或删除</div>
           <div class="tpl-err" id="tplFileErr" hidden>请上传 Word 格式的教案模板</div>
         </div>
       </div>
@@ -2418,7 +2482,7 @@
   </div>
 
   <!-- 预览备课模板 -->
-  <div class="modal-mask" id="tplPreviewMask" hidden>
+  <div class="modal-mask tpl-preview-mask" id="tplPreviewMask" hidden>
     <div class="modal tpl-preview" role="dialog" aria-modal="true" aria-labelledby="tplPreviewTitle">
       <div class="modal-h">
         <span id="tplPreviewTitle">预览模板</span>
@@ -3396,7 +3460,44 @@
       var TPL_SUBJECTS = ["语文", "数学", "英语", "道德与法治", "科学"];
       var lessonTemplates = [
         {
+          id: "tpl-sys-period",
+          system: true,
+          kind: "period",
+          name: "通用课时教学设计模板",
+          grade: "全部年级",
+          subject: "全部学科",
+          fileName: "通用课时教学设计模板.docx",
+          fileSize: 42597,
+          updatedAt: "2026-12-23 16:20",
+          enabled: true
+        },
+        {
+          id: "tpl-sys-unit",
+          system: true,
+          kind: "unit",
+          name: "通用单元教学设计模板",
+          grade: "全部年级",
+          subject: "全部学科",
+          fileName: "通用单元教学设计模板.docx",
+          fileSize: 46374,
+          updatedAt: "2026-12-23 16:20",
+          enabled: true
+        },
+        {
+          id: "tpl-sys-ubd",
+          system: true,
+          kind: "ubd",
+          name: "UbD教学设计模板",
+          grade: "全部年级",
+          subject: "全部学科",
+          fileName: "UbD教学设计模板.docx",
+          fileSize: 38912,
+          updatedAt: "2026-12-28 13:40",
+          enabled: true
+        },
+        {
           id: "tpl-yuwen-1",
+          enabled: true,
           name: "小学语文教案模板",
           grade: "一年级",
           subject: "语文",
@@ -3407,6 +3508,7 @@
         },
         {
           id: "tpl-math-4",
+          enabled: true,
           name: "小学数学教案模板",
           grade: "四年级",
           subject: "数学",
@@ -3417,6 +3519,7 @@
         },
         {
           id: "tpl-read-6",
+          enabled: true,
           name: "阅读课教案模板",
           grade: "六年级",
           subject: "语文",
@@ -3486,6 +3589,54 @@
         tplDrop.hidden = false;
         tplPicked.hidden = true;
       }
+      function tplEnsureOption(select, value) {
+        if (!select) return;
+        var exists = [].slice.call(select.options).some(function (opt) { return opt.value === value || opt.text === value; });
+        if (!exists) {
+          var opt = document.createElement("option");
+          opt.value = value;
+          opt.textContent = value;
+          select.appendChild(opt);
+        }
+      }
+      function tplRemoveOption(select, value) {
+        if (!select) return;
+        [].slice.call(select.options).forEach(function (opt) {
+          if (opt.value === value || opt.text === value) select.removeChild(opt);
+        });
+      }
+      function tplEditingSystem() {
+        var item = tplFind(tplEditId);
+        return !!(item && item.system);
+      }
+      function tplSetSystemLock(locked) {
+        if (tplGradeInput) tplGradeInput.disabled = locked;
+        if (tplSubjectInput) tplSubjectInput.disabled = locked;
+        if (!locked) {
+          tplRemoveOption(tplGradeInput, "全部年级");
+          tplRemoveOption(tplSubjectInput, "全部学科");
+        }
+        var viewBtn = document.getElementById("tplFileView");
+        var replaceBtn = document.getElementById("tplFileReplace");
+        var removeBtn = document.getElementById("tplFileRemove");
+        if (viewBtn) viewBtn.hidden = !locked;
+        if (replaceBtn) replaceBtn.hidden = locked;
+        if (removeBtn) removeBtn.hidden = locked;
+        var gradeNote = document.getElementById("tplGradeLock");
+        var subjectNote = document.getElementById("tplSubjectLock");
+        var fileNote = document.getElementById("tplFileLock");
+        if (gradeNote) gradeNote.hidden = !locked;
+        if (subjectNote) subjectNote.hidden = !locked;
+        if (fileNote) fileNote.hidden = !locked;
+      }
+      function tplToggleEnabled(id) {
+        var item = tplFind(id);
+        if (!item) return;
+        item.enabled = item.enabled === false;
+        item.updatedAt = tplNow();
+        renderTplList();
+        toast(item.enabled ? ("已启用「" + item.name + "」") : ("已停用「" + item.name + "」"));
+      }
       function tplReadU16(view, off) { return view.getUint16(off, true); }
       function tplReadU32(view, off) { return view.getUint32(off, true); }
       function tplInflateRaw(bytes) {
@@ -3542,6 +3693,111 @@
           });
         }).catch(function () { return ""; });
       }
+      function tplMatchGrade(item, grade) {
+        return !grade || item.grade === grade || item.grade === "全部年级";
+      }
+      function tplMatchSubject(item, subject) {
+        return !subject || item.subject === subject || item.subject === "全部学科";
+      }
+      function tplStructTable(rows) {
+        return '<table class="tpl-struct"><thead><tr><th>一级</th><th>二级</th><th>三级</th></tr></thead><tbody>' +
+          rows.map(function (row) {
+            return "<tr><td class=\"lv1\">" + ppEscape(row[0]) + "</td><td>" + ppEscape(row[1]) + "</td><td>" + ppEscape(row[2]) + "</td></tr>";
+          }).join("") +
+          "</tbody></table>";
+      }
+      function tplPeriodPreviewHtml() {
+        return "<h3>通用课时教学设计模板</h3>" +
+          '<div class="tpl-paper-sub">适用全部年级、全部学科</div>' +
+          tplStructTable([
+            ["一、基本信息", "课题", "—"],
+            ["一、基本信息", "所属单元", "—"],
+            ["一、基本信息", "学科", "—"],
+            ["一、基本信息", "年级", "—"],
+            ["一、基本信息", "教材版本", "—"],
+            ["一、基本信息", "课型", "—"],
+            ["一、基本信息", "课时", "—"],
+            ["二、教材分析", "—", "—"],
+            ["三、学情分析", "—", "—"],
+            ["四、学习目标", "学生将理解", "—"],
+            ["四、学习目标", "学生将知道", "—"],
+            ["四、学习目标", "学生将能够", "—"],
+            ["五、学习重点与难点", "学习重点", "—"],
+            ["五、学习重点与难点", "学习难点", "—"],
+            ["六、学习评价设计", "—", "—"],
+            ["七、学习活动设计", "—", "—"],
+            ["八、教学过程", "—", "—"],
+            ["九、板书设计", "板书内容", "—"],
+            ["十、作业设计", "必做", "作业内容"],
+            ["十、作业设计", "必做", "预估用时"],
+            ["十、作业设计", "选做 / 拓展", "作业内容"],
+            ["十、作业设计", "选做 / 拓展", "预估用时"],
+            ["十一、课后反思", "反思要点", "—"]
+          ]) +
+          '<p class="tpl-note">教学过程没有二级、三级。生成时输出为表格，横向标题为：环节、教师活动、学生活动、设计意图。</p>';
+      }
+      function tplUnitPreviewHtml() {
+        return "<h3>通用单元教学设计模板</h3>" +
+          '<div class="tpl-paper-sub">适用全部年级、全部学科</div>' +
+          tplStructTable([
+            ["一、基本信息", "单元题目", "—"],
+            ["一、基本信息", "学科", "—"],
+            ["一、基本信息", "年级", "—"],
+            ["一、基本信息", "教材版本", "—"],
+            ["一、基本信息", "课型", "—"],
+            ["一、基本信息", "计划课时", "—"],
+            ["二、单元教学设计意图", "—", "—"],
+            ["三、单元教学内容分析", "—", "—"],
+            ["四、学情分析", "—", "—"],
+            ["五、单元学习目标", "基本问题", "—"],
+            ["五、单元学习目标", "学生将理解", "—"],
+            ["五、单元学习目标", "学生将知道", "—"],
+            ["五、单元学习目标", "学生将能够", "—"],
+            ["六、单元学习重点与难点", "学习重点", "—"],
+            ["六、单元学习重点与难点", "学习难点", "—"],
+            ["七、单元整体教学思路", "—", "—"],
+            ["八、单元评价设计", "表现性任务", "—"],
+            ["八、单元评价设计", "其他评估证据", "—"],
+            ["九、单元学习计划", "—", "—"],
+            ["十、单元作业设计", "必做", "作业内容"],
+            ["十、单元作业设计", "必做", "预估用时"],
+            ["十、单元作业设计", "选做 / 拓展", "作业内容"],
+            ["十、单元作业设计", "选做 / 拓展", "预估用时"]
+          ]) +
+          '<p class="tpl-note">单元学习计划没有二级、三级。生成时输出为表格，横向标题为：课时、学习内容、目标侧重点、主要活动、评估方式。</p>';
+      }
+      function tplUbdPreviewHtml() {
+        return "<h3>UbD教学设计模板</h3>" +
+          '<div class="tpl-paper-sub">适用全部年级、全部学科</div>' +
+          '<div class="ubd-page"><div class="ubd-page-label">第 1 页</div>' +
+          '<table class="ubd-table">' +
+            '<tr><th colspan="4">基本信息</th></tr>' +
+            '<tr><td class="ubd-label">单元题目</td><td colspan="3"></td></tr>' +
+            '<tr><td class="ubd-label">学科/课程/领域</td><td></td><td class="ubd-label">年级</td><td></td></tr>' +
+            '<tr><td class="ubd-label">新授课/复习课</td><td></td><td class="ubd-label">课时数</td><td></td></tr>' +
+            '<tr><th colspan="4">单元学习目标</th></tr>' +
+            '<tr><th colspan="4">参考目标</th></tr>' +
+            '<tr><td class="ubd-head" colspan="2">课程标准<br>（本单元对应课程标准哪部分内容？）</td><td class="ubd-head" colspan="2">核心素养<br>（本单元重点发展哪方面的学科核心素养？）</td></tr>' +
+            '<tr><td class="ubd-tall" colspan="2"></td><td class="ubd-tall" colspan="2"></td></tr>' +
+            '<tr><th colspan="4">基本问题与预期理解</th></tr>' +
+            '<tr><td class="ubd-head" colspan="2">需要考虑的基本问题有哪些？</td><td class="ubd-head" colspan="2">学生将理解……</td></tr>' +
+            '<tr><td class="ubd-tall" colspan="2"></td><td class="ubd-tall" colspan="2"></td></tr>' +
+            '<tr><th colspan="4">关键知识与技能</th></tr>' +
+            '<tr><td class="ubd-head" colspan="2">学生将知道</td><td class="ubd-head" colspan="2">学生将能够</td></tr>' +
+            '<tr><td class="ubd-tall" colspan="2"></td><td class="ubd-tall" colspan="2"></td></tr>' +
+            '<tr><th colspan="4">确定恰当评估证据</th></tr>' +
+          "</table></div>" +
+          '<div class="ubd-page"><div class="ubd-page-label">第 2 页</div>' +
+          '<table class="ubd-table">' +
+            '<tr><th>表现性任务（单元核心任务/项目）</th></tr>' +
+            '<tr><td class="ubd-tall"></td></tr>' +
+            '<tr><th>其他评估证据：子任务（实验、模型、海报等）、概念图、作业与测试等</th></tr>' +
+            '<tr><td class="ubd-tall"></td></tr>' +
+            '<tr><th>单元学习计划</th></tr>' +
+            '<tr><td class="ubd-tall"></td></tr>' +
+          "</table>" +
+          '<p class="ubd-foot">附件：如有单元设计思路图、优质量规、资源等，可附在后面。</p></div>';
+      }
       function renderTplList() {
         if (!tplBody) return;
         var grade = (document.getElementById("tplFilterGrade") || {}).value || "";
@@ -3550,22 +3806,26 @@
         tplBody.innerHTML = "";
         var visible = 0;
         lessonTemplates.forEach(function (item) {
-          if (grade && item.grade !== grade) return;
-          if (subject && item.subject !== subject) return;
+          if (!tplMatchGrade(item, grade)) return;
+          if (!tplMatchSubject(item, subject)) return;
           if (q && item.name.toLowerCase().indexOf(q) === -1) return;
           visible++;
           var tr = document.createElement("tr");
+          var nameClass = item.enabled === false ? ' class="tpl-off-name"' : "";
           tr.innerHTML =
             "<td>" + visible + "</td>" +
-            "<td>" + ppEscape(item.name) + "</td>" +
+            "<td" + nameClass + ">" + ppEscape(item.name) + (item.system ? '<span class="tpl-sys">系统</span>' : "") + "</td>" +
             "<td>" + ppEscape(item.grade) + "</td>" +
             "<td>" + ppEscape(item.subject) + "</td>" +
             '<td><span class="tpl-file"><span class="tpl-file-ico">W</span>' + ppEscape(item.fileName) + "</span></td>" +
             "<td>" + ppEscape(item.updatedAt) + "</td>" +
+            '<td><button type="button" class="rt-switch' + (item.enabled === false ? "" : " is-on") +
+              '" data-tpl-toggle="' + item.id + '" aria-pressed="' + (item.enabled === false ? "false" : "true") +
+              '" title="' + (item.enabled === false ? "已停用" : "已启用") + '"></button></td>' +
             '<td class="ops">' +
               '<button type="button" data-tpl-preview="' + item.id + '">预览</button>' +
               '<button type="button" data-tpl-edit="' + item.id + '">编辑</button>' +
-              '<button type="button" class="is-danger" data-tpl-del="' + item.id + '">删除</button>' +
+              (item.system ? "" : '<button type="button" class="is-danger" data-tpl-del="' + item.id + '">删除</button>') +
             "</td>";
           tplBody.appendChild(tr);
         });
@@ -3583,6 +3843,7 @@
         if (tplFileInput) tplFileInput.value = "";
         tplDraftFile = null;
         tplShowDrop();
+        tplSetSystemLock(false);
         ["tplNameField", "tplGradeField", "tplSubjectField", "tplFileField"].forEach(function (id, i) {
           tplClearField(id, ["tplNameErr", "tplGradeErr", "tplSubjectErr", "tplFileErr"][i]);
         });
@@ -3593,12 +3854,20 @@
         tplResetForm();
         var item = id ? tplFind(id) : null;
         document.getElementById("tplModalTitle").textContent = item ? "编辑模板" : "新增模板";
+        tplSetSystemLock(!!(item && item.system));
         if (item) {
           tplNameInput.value = item.name;
+          if (item.system) {
+            tplEnsureOption(tplGradeInput, "全部年级");
+            tplEnsureOption(tplSubjectInput, "全部学科");
+          }
           tplGradeInput.value = item.grade;
           tplSubjectInput.value = item.subject;
           tplDraftFile = { name: item.fileName, size: item.fileSize, kept: true };
           tplShowPicked(item.fileName, tplSize(item.fileSize), true);
+          if (item.system) {
+            document.getElementById("tplPickedMeta").textContent = "系统内置文件，仅可查看" + (item.fileSize ? " · " + tplSize(item.fileSize) : "");
+          }
         }
         tplModal.hidden = false;
         setTimeout(function () { if (tplNameInput) tplNameInput.focus(); }, 0);
@@ -3609,6 +3878,10 @@
         tplDraftFile = null;
       }
       function tplTakeFile(file) {
+        if (tplEditingSystem()) {
+          toast("系统模板文件不能更换");
+          return;
+        }
         if (!file) return;
         if (!tplIsWord(file)) {
           tplMarkField("tplFileField", "tplFileErr", "仅支持上传 .doc 或 .docx 格式");
@@ -3639,9 +3912,12 @@
           tplMarkField("tplNameField", "tplNameErr", "已有同名模板");
           ok = false;
         }
-        if (TPL_GRADES.indexOf(grade) === -1) { tplMarkField("tplGradeField", "tplGradeErr", "请选择适用年级"); ok = false; }
-        if (TPL_SUBJECTS.indexOf(subject) === -1) { tplMarkField("tplSubjectField", "tplSubjectErr", "请选择适用学科"); ok = false; }
-        if (!tplDraftFile) { tplMarkField("tplFileField", "tplFileErr", "请上传 Word 格式的教案模板"); ok = false; }
+        var editing = tplFind(tplEditId);
+        if (!(editing && editing.system)) {
+          if (TPL_GRADES.indexOf(grade) === -1) { tplMarkField("tplGradeField", "tplGradeErr", "请选择适用年级"); ok = false; }
+          if (TPL_SUBJECTS.indexOf(subject) === -1) { tplMarkField("tplSubjectField", "tplSubjectErr", "请选择适用学科"); ok = false; }
+          if (!tplDraftFile) { tplMarkField("tplFileField", "tplFileErr", "请上传 Word 格式的教案模板"); ok = false; }
+        }
         if (!ok) {
           toast("请完整填写必填项");
           return;
@@ -3649,12 +3925,14 @@
         var current = tplFind(tplEditId);
         var file = tplDraftFile;
         var apply = function (previewText) {
-          var record = current || { id: "tpl-" + Date.now() };
+          var record = current || { id: "tpl-" + Date.now(), enabled: true };
           record.name = name;
-          record.grade = grade;
-          record.subject = subject;
-          record.fileName = file.name;
-          record.fileSize = file.size || 0;
+          if (!(current && current.system)) {
+            record.grade = grade;
+            record.subject = subject;
+            record.fileName = file.name;
+            record.fileSize = file.size || 0;
+          }
           record.updatedAt = tplNow();
           if (previewText) record.previewText = previewText;
           else if (!record.previewText || !file.kept) {
@@ -3665,7 +3943,7 @@
           renderTplList();
           toast(current ? "模板已保存" : "模板已新增");
         };
-        if (file.kept) {
+        if ((current && current.system) || (file && file.kept)) {
           apply(current && current.previewText);
           return;
         }
@@ -3680,26 +3958,43 @@
         var item = tplFind(id);
         if (!item || !tplPreviewMask) return;
         tplEditId = id;
+        var displayName = item.name;
+        if (tplModal && !tplModal.hidden && tplNameInput && tplNameInput.value.trim()) {
+          displayName = tplNameInput.value.trim();
+        }
         document.getElementById("tplPreviewTitle").textContent = "预览模板";
         document.getElementById("tplPreviewMeta").innerHTML =
           "<span>适用年级：" + ppEscape(item.grade) + "</span>" +
           "<span>适用学科：" + ppEscape(item.subject) + "</span>" +
           "<span>文件：" + ppEscape(item.fileName) + "</span>" +
+          "<span>是否启用：" + (item.enabled === false ? "已停用" : "已启用") + "</span>" +
           "<span>更新时间：" + ppEscape(item.updatedAt) + "</span>";
-        var body = item.previewText || "当前文件为 .doc，页面按教案模板结构展示。如需查看原文排版，请更换为 .docx 后重新上传。";
-        document.getElementById("tplPreviewPaper").innerHTML =
-          "<h3>" + ppEscape(item.name) + "</h3>" +
-          '<div class="tpl-paper-sub">' + ppEscape(item.grade + " · " + item.subject + " · " + item.fileName) + "</div>" +
-          "<pre>" + ppEscape(body) + "</pre>";
+        var paper = document.getElementById("tplPreviewPaper");
+        if (item.kind === "period") paper.innerHTML = tplPeriodPreviewHtml().replace("通用课时教学设计模板", ppEscape(displayName));
+        else if (item.kind === "unit") paper.innerHTML = tplUnitPreviewHtml().replace("通用单元教学设计模板", ppEscape(displayName));
+        else if (item.kind === "ubd") paper.innerHTML = tplUbdPreviewHtml().replace("UbD教学设计模板", ppEscape(displayName));
+        else {
+          var previewBody = item.previewText || "当前文件为 .doc，页面按教案模板结构展示。如需查看原文排版，请更换为 .docx 后重新上传。";
+          paper.innerHTML =
+            "<h3>" + ppEscape(displayName) + "</h3>" +
+            '<div class="tpl-paper-sub">' + ppEscape(item.grade + " · " + item.subject + " · " + item.fileName) + "</div>" +
+            "<pre>" + ppEscape(previewBody) + "</pre>";
+        }
         tplPreviewMask.hidden = false;
+        var previewScroll = tplPreviewMask.querySelector(".modal-b");
+        if (previewScroll) previewScroll.scrollTop = 0;
       }
       function closeTplPreview() {
         if (tplPreviewMask) tplPreviewMask.hidden = true;
-        tplEditId = null;
+        if (!tplModal || tplModal.hidden) tplEditId = null;
       }
       function openTplDelete(id) {
         var item = tplFind(id);
         if (!item || !tplDeleteMask) return;
+        if (item.system) {
+          toast("系统模板不能删除");
+          return;
+        }
         tplDeleteId = id;
         document.getElementById("tplDeleteText").textContent = "确定删除模板「" + item.name + "」？删除后不可恢复。";
         tplDeleteMask.hidden = false;
@@ -3711,6 +4006,11 @@
       function confirmTplDelete() {
         if (!tplDeleteId) return;
         var item = tplFind(tplDeleteId);
+        if (item && item.system) {
+          closeTplDelete();
+          toast("系统模板不能删除");
+          return;
+        }
         lessonTemplates = lessonTemplates.filter(function (x) { return x.id !== tplDeleteId; });
         closeTplDelete();
         renderTplList();
@@ -3750,8 +4050,16 @@
       }
       var tplFileReplace = document.getElementById("tplFileReplace");
       var tplFileRemove = document.getElementById("tplFileRemove");
-      if (tplFileReplace) tplFileReplace.addEventListener("click", function () { if (tplFileInput) tplFileInput.click(); });
+      var tplFileView = document.getElementById("tplFileView");
+      if (tplFileView) tplFileView.addEventListener("click", function () {
+        if (tplEditId) openTplPreview(tplEditId);
+      });
+      if (tplFileReplace) tplFileReplace.addEventListener("click", function () {
+        if (tplEditingSystem()) { toast("系统模板文件不能更换"); return; }
+        if (tplFileInput) tplFileInput.click();
+      });
       if (tplFileRemove) tplFileRemove.addEventListener("click", function () {
+        if (tplEditingSystem()) { toast("系统模板文件不能删除"); return; }
         tplDraftFile = null;
         tplShowDrop();
         tplClearField("tplFileField", "tplFileErr");
@@ -3778,6 +4086,11 @@
       var tplPreviewEdit = document.getElementById("tplPreviewEdit");
       if (tplPreviewEdit) tplPreviewEdit.addEventListener("click", function () {
         var id = tplEditId;
+        if (tplModal && !tplModal.hidden) {
+          closeTplPreview();
+          if (tplNameInput) tplNameInput.focus();
+          return;
+        }
         closeTplPreview();
         if (id) openTplModal(id);
       });
@@ -5015,6 +5328,11 @@
         var rtEdit = e.target.closest("[data-rt-edit]");
         if (rtEdit) {
           openRtModal(rtEdit.getAttribute("data-rt-edit"));
+          return;
+        }
+        var tplToggleBtn = e.target.closest("[data-tpl-toggle]");
+        if (tplToggleBtn) {
+          tplToggleEnabled(tplToggleBtn.getAttribute("data-tpl-toggle"));
           return;
         }
         var tplPreviewBtn = e.target.closest("[data-tpl-preview]");
