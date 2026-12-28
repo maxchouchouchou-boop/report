@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<!-- generated from modules/management.html by rebuild-embeds.py; do not edit -->
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>备课管理</title>
+  <link rel="stylesheet" href="../shared/tokens.css" />
+  <style>
+
+    /* 视觉对齐用户上传的「选课 · 配置」截图 */
+    :root {
+      --ref-nav: #f0f5fe;
+      --ref-top: #edf3ff;
+      --ref-ink: #333d4f;
+      --ref-ink-2: #667085;
+      --ref-ink-3: #98a2b3;
+      --ref-line: #e8edf5;
+      --ref-blue: #2f6bff;
+      --ref-blue-soft: #e8f0ff;
+      --ref-table-h: #f2f4f7;
+      --ref-primary-w: 72px;
+      --ref-secondary-w: 148px;
+      --ref-top-h: 52px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--gz-font);
+      font-size: 14px;
+      color: var(--ref-ink);
+      background: var(--ref-nav);
+      overflow: hidden;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    /* —— 顶栏 —— */
+    .top {
+      height: var(--ref-top-h);
+      display: flex;
+      align-items: center;
+      padding: 0 16px 0 12px;
+      background: var(--ref-top);
+      border-bottom: 1px solid #e2e8f3;
+      gap: 16px;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      min-width: 280px;
+    }
+    .logo {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .brand-text {
+      font-size: 14px;
+      font-weight: 650;
+      color: #1f2937;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .brand-text em {
+      font-style: normal;
+      font-weight: 500;
+      color: #5b6575;
+    }
+    .top-search {
+      width: 280px;
+      height: 34px;
+      margin-left: auto;
+      border: 1px solid #dbe3f0;
+      border-radius: 18px;
+      background: #fff;
+      padding: 0 14px 0 36px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='6.5' stroke='%2398a2b3'/%3E%3Cpath d='M16.5 16.5L20 20' stroke='%2398a2b3' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: 12px center;
+      color: var(--ref-ink);
+    }
+    .top-search::placeholder { color: #b0b8c6; }
+    .top-search:focus { outline: none; border-color: #a8c0ff; }
+    .top-right {
+      margin-left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ref-ink-2);
+      flex-shrink: 0;
+    }
+    .top-ico {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: #667085;
+      padding: 0;
+    }
+    .top-ico:hover { background: rgba(255,255,255,.7); }
+    .user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ref-ink);
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #dbe7ff;
+      color: var(--ref-blue);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* —— 主体三栏 —— */
+    .shell {
+      height: calc(100% - var(--ref-top-h));
+      display: flex;
+      min-height: 0;
+    }
+
+    /* 一级：图标在上、文字在下 */
+    .primary {
+      width: var(--ref-primary-w);
+      flex-shrink: 0;
+      background: var(--ref-nav);
+      padding: 8px 6px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .p-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+      min-height: 56px;
+      padding: 8px 2px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #5d6b82;
+      font-size: 11px;
+      line-height: 1.15;
+    }
+    .p-item svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+    .p-item:hover { background: rgba(255,255,255,.55); color: var(--ref-ink); }
+    .p-item.is-on {
+      background: #fff;
+      color: var(--ref-blue);
+      font-weight: 650;
+      box-shadow: 0 1px 4px rgba(47, 107, 255, 0.12);
+    }
+    .p-sep {
+      height: 1px;
+      margin: 6px 8px;
+      background: #dde5f3;
+      border: none;
+    }
+
+    /* 二级：白底列表，对齐截图 */
+    .secondary {
+      width: var(--ref-secondary-w);
+      flex-shrink: 0;
+      background: #fff;
+      border-right: 1px solid var(--ref-line);
+      padding: 12px 10px;
+      overflow-y: auto;
+    }
+    .s-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      margin-bottom: 2px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #4a5568;
+      font-size: 13px;
+      text-align: left;
+    }
+    .s-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.6;
+    }
+    .s-item:hover { background: rgba(255,255,255,.65); }
+    .s-item.is-on {
+      background: var(--ref-blue-soft);
+      color: var(--ref-blue);
+      font-weight: 650;
+    }
+
+    /* 主内容白底 */
+    .main {
+      flex: 1;
+      min-width: 0;
+      background: #fff;
+      overflow: auto;
+      padding: 16px 28px 32px;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 0 0 8px;
+    }
+    .page-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      min-width: 0;
+    }
+    .beike-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .beike-actions .btn-ghost-plain {
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      background: #fff;
+      color: #344054;
+    }
+    .beike-actions .btn-ghost-plain:hover { background: #f7f9fc; }
+    .beike-actions .btn-primary {
+      height: 32px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 6px;
+      background: var(--ref-blue);
+      color: #fff;
+      font-weight: 600;
+    }
+    .beike-actions .btn-primary:hover { background: #1f5aef; }
+    .beike-placeholder {
+      margin-top: 48px;
+      text-align: center;
+      color: #98a2b3;
+      font-size: 14px;
+    }
+    .view[hidden] { display: none !important; }
+    .back {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+      color: #667085;
+      padding: 0;
+    }
+    .back:hover { background: #f3f6fb; }
+    .back svg { width: 18px; height: 18px; }
+    .page-title h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #1f2937;
+    }
+
+    /* Tabs：蓝字 + 文字下方蓝线 */
+    .tabs {
+      display: flex;
+      gap: 28px;
+      margin: 12px 0 18px;
+      border-bottom: 1px solid #eef1f6;
+    }
+    .tab {
+      position: relative;
+      height: 40px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      color: #667085;
+      font-size: 14px;
+    }
+    .tab:hover { color: #344054; }
+    .tab.is-on {
+      color: var(--ref-blue);
+      font-weight: 650;
+    }
+    .tab.is-on::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--ref-blue);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .search-wrap { position: relative; width: 260px; }
+    .search-wrap svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: #98a2b3;
+      pointer-events: none;
+    }
+    .search {
+      width: 100%;
+      height: 32px;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      padding: 0 10px 0 32px;
+      background: #fff;
+    }
+    .search:focus {
+      outline: none;
+      border-color: #9db7ff;
+      box-shadow: 0 0 0 3px rgba(47,107,255,.12);
+    }
+    .btn-primary {
+      height: 32px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 6px;
+      background: var(--ref-blue);
+      color: #fff;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: #1f5aef; }
+
+    .panel { display: none; }
+    .panel.is-on { display: block; }
+
+    .table-card {
+      border: 1px solid #e8edf5;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+      min-height: 360px;
+      position: relative;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid #eef1f6;
+      font-size: 13px;
+    }
+    th {
+      background: var(--ref-table-h);
+      color: #667085;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    td { color: #344054; }
+    td.ops { text-align: right; white-space: nowrap; }
+    td.ops button {
+      border: none;
+      background: transparent;
+      color: var(--ref-blue);
+      padding: 0 0 0 12px;
+    }
+    td.ops button:hover { text-decoration: underline; }
+
+    .empty {
+      position: absolute;
+      inset: 48px 0 0;
+      display: grid;
+      place-items: center;
+      color: #98a2b3;
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: #f2f4f7;
+      color: #667085;
+    }
+    .tag-blue { background: #e8f0ff; color: var(--ref-blue); }
+    .tag-ok { background: #e8f6ee; color: #1f7a4d; }
+    .tag-warn { background: #f8f1e3; color: #8a5a12; }
+
+    .bar {
+      display: inline-block;
+      width: 96px;
+      height: 8px;
+      border-radius: 99px;
+      background: #eef2f7;
+      overflow: hidden;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+    .bar > i { display: block; height: 100%; background: var(--ref-blue); }
+
+
+    /* —— 备课方案：右侧半弹窗 / 引用教材 —— */
+    .mask {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(28, 40, 52, 0.36);
+    }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 50;
+      width: min(560px, 92vw);
+      background: #fff;
+      box-shadow: -8px 0 32px rgba(28,40,52,.14);
+      display: flex; flex-direction: column;
+      transform: translateX(100%);
+      transition: transform .22s ease;
+    }
+    .drawer.is-open { transform: translateX(0); }
+    .drawer-h {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; border-bottom: 1px solid var(--ref-line);
+      flex-shrink: 0;
+    }
+    .drawer-h h2 { margin: 0; font-size: 16px; font-weight: 700; }
+    .icon-btn {
+      width: 28px; height: 28px; border: none; background: transparent;
+      border-radius: 6px; display: grid; place-items: center; color: #667085; padding: 0;
+    }
+    .icon-btn:hover { background: #f3f6fb; }
+    .steps {
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      padding: 18px 20px; background: #fff; border-bottom: 1px solid var(--ref-line);
+      flex-shrink: 0; font-size: 13px;
+    }
+    .step {
+      display: inline-flex; align-items: center; gap: 8px; color: var(--ref-ink-3);
+    }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 12px; font-weight: 700;
+      background: #eef2f7; color: #98a2b3; border: 1px solid transparent;
+    }
+    .step.is-on { color: var(--ref-blue); font-weight: 650; }
+    .step.is-on .step-num {
+      background: var(--ref-blue); color: #fff;
+      box-shadow: 0 0 0 4px rgba(47,107,255,.12);
+    }
+    .step.is-done { color: var(--ref-ink); }
+    .step.is-done .step-num { background: #dbe7ff; color: var(--ref-blue); }
+    .step-line {
+      flex: 0 0 56px; height: 2px; border-radius: 2px; background: #e4e9f2;
+    }
+    .steps.has-step2 .step-line { background: #b7d0f8; }
+    .drawer-b { flex: 1; min-height: 0; overflow: auto; padding: 16px 20px 20px; }
+    .drawer-f {
+      display: flex; justify-content: flex-end; gap: 8px;
+      padding: 12px 20px; border-top: 1px solid var(--ref-line); flex-shrink: 0;
+    }
+    .btn {
+      height: 32px; padding: 0 14px; border-radius: 6px;
+      border: 1px solid #d0d5dd; background: #fff; color: var(--ref-ink);
+    }
+    .btn:hover { background: #f7f9fc; }
+    .btn-primary { border-color: var(--ref-blue); background: var(--ref-blue); color: #fff; font-weight: 600; }
+    .btn-primary:hover { background: #1f5aef; }
+    .btn-primary:disabled, .btn-primary.is-disabled {
+      background: #9db7ff; border-color: #9db7ff; cursor: not-allowed;
+    }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--ref-blue); }
+    .btn-ghost:hover { background: var(--ref-blue-soft); }
+    .step1-actions { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 12px; }
+    .scheme-toolbar-left {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap; min-width: 0;
+    }
+    .scheme-total {
+      font-size: 13px; color: var(--ref-ink-2); white-space: nowrap;
+    }
+    .scheme-total strong { color: var(--ref-blue); font-weight: 700; }
+    .scheme-group {
+      height: 32px; min-width: 180px; padding: 0 28px 0 10px;
+      border: 1px solid #d0d5dd; border-radius: 6px; background: #fff;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398a2b3' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+      color: #344054;
+    }
+    .list-tree { width: 100%; border-collapse: collapse; }
+    .list-tree th {
+      padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600;
+      color: #667085; background: var(--ref-table-h); border-bottom: 1px solid #eef1f6;
+    }
+    .list-tree td {
+      padding: 0; border-bottom: 1px solid #eef1f6; vertical-align: middle;
+    }
+    .list-tree tr:last-child td { border-bottom: none; }
+    .list-row {
+      display: flex; align-items: center; gap: 6px;
+      min-height: 44px; padding: 0 16px; width: 100%;
+    }
+    .list-row:hover { background: #f8fbff; }
+    .list-toggle {
+      width: 18px; height: 18px; border: none; background: transparent;
+      color: #98a2b3; padding: 0; display: grid; place-items: center; flex-shrink: 0;
+      font-size: 12px;
+    }
+    .list-toggle.is-leaf { visibility: hidden; }
+    .list-name {
+      flex: 1; min-width: 0; font-size: 13px; color: #344054;
+    }
+    .list-name.is-parent { font-weight: 650; color: #1f2937; }
+    .list-hours {
+      width: 88px; text-align: right; font-size: 13px; color: #667085; flex-shrink: 0;
+    }
+    .list-hours.is-sum { color: #98a2b3; }
+
+    .tree-box {
+      border: 1px solid #e8edf5; border-radius: 8px; min-height: 280px; background: #fff;
+      position: relative;
+    }
+    .tree-empty {
+      position: absolute; inset: 0; display: grid; place-items: center; color: #98a2b3;
+    }
+    .tree-list { list-style: none; margin: 0; padding: 0; }
+    .tree-row {
+      display: flex; align-items: center; gap: 6px;
+      min-height: 40px; padding: 0 10px; border-bottom: 1px solid #eef1f6;
+      position: relative;
+    }
+    .tree-row:last-child { border-bottom: none; }
+    .tree-toggle {
+      width: 18px; height: 18px; border: none; background: transparent; color: #98a2b3; padding: 0;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
+    .tree-toggle.is-leaf { visibility: hidden; }
+    .tree-name { flex: 1; min-width: 0; font-size: 13px; }
+    .tree-hours {
+      display: inline-flex; align-items: center; gap: 6px; margin-right: 8px; font-size: 12px; color: var(--ref-ink-2);
+    }
+    .tree-hours input {
+      width: 56px; height: 28px; border: 1px solid #d0d5dd; border-radius: 4px; padding: 0 6px; text-align: center;
+    }
+    .tree-more, .tree-drag {
+      width: 28px; height: 28px; border: none; background: transparent; color: #98a2b3;
+      border-radius: 4px; display: grid; place-items: center; padding: 0;
+    }
+    .tree-more:hover, .tree-drag:hover { background: #f3f6fb; color: #667085; }
+    .ctx-menu {
+      position: absolute; right: 40px; top: 34px; z-index: 5;
+      min-width: 120px; background: #fff; border: 1px solid #e8edf5;
+      border-radius: 8px; box-shadow: 0 8px 24px rgba(28,40,52,.12); padding: 6px 0;
+    }
+    .ctx-menu button {
+      display: block; width: 100%; text-align: left; border: none; background: transparent;
+      padding: 8px 14px; font-size: 13px; color: #344054;
+    }
+    .ctx-menu button:hover { background: #f5f8fb; }
+    .inline-add {
+      display: flex; align-items: center; gap: 10px;
+      min-height: 48px; padding: 8px 10px; border: 1px solid #e8edf5; border-radius: 8px; margin-top: 8px;
+    }
+    .inline-add input {
+      flex: 1; height: 32px; padding: 0 10px;
+      border: 1px solid var(--ref-blue); border-radius: 6px;
+      box-shadow: 0 0 0 3px rgba(47,107,255,.12);
+    }
+    .inline-add input:focus { outline: none; }
+    .inline-add .link {
+      border: none; background: transparent; color: #667085; padding: 0 4px;
+    }
+    .inline-add .link:hover { color: var(--ref-blue); }
+
+    .modal-mask {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(28,40,52,.36);
+      display: grid; place-items: center; padding: 20px;
+    }
+    .modal {
+      width: min(640px, 100%);
+      background: #fff; border-radius: 10px;
+      border: 1px solid var(--ref-line);
+      box-shadow: 0 16px 40px rgba(28,40,52,.18);
+      display: flex; flex-direction: column; max-height: min(720px, 90vh);
+    }
+    .modal-h {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-bottom: 1px solid var(--ref-line); font-weight: 700;
+    }
+    .modal-b { padding: 16px; overflow: auto; flex: 1; min-height: 0; }
+    .modal-f {
+      display: flex; justify-content: flex-end; gap: 8px;
+      padding: 12px 16px 16px; border-top: 1px solid var(--ref-line);
+    }
+    .filter-box {
+      border: 1px solid #e8edf5; border-radius: 8px; padding: 12px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+    }
+    .filter-box select {
+      height: 32px; border: 1px solid #d0d5dd; border-radius: 6px; padding: 0 28px 0 10px;
+      background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2398a2b3' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 10px center no-repeat;
+      appearance: none; color: #344054;
+    }
+    .book-tree {
+      border: 1px solid #e8edf5; border-radius: 8px; min-height: 280px; max-height: 360px; overflow: auto;
+      position: relative; padding: 8px 4px;
+    }
+    .book-empty {
+      position: absolute; inset: 0; display: grid; place-items: center; color: #98a2b3;
+    }
+    .chk-row {
+      display: flex; align-items: center; gap: 8px;
+      min-height: 32px; padding: 2px 8px; font-size: 13px;
+    }
+    .chk-row input { width: 14px; height: 14px; accent-color: var(--ref-blue); }
+    .chk-row .tw { width: 14px; color: #98a2b3; flex-shrink: 0; text-align: center; cursor: pointer; user-select: none; }
+    .chk-row .tw.is-leaf { visibility: hidden; }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 20;
+      min-width: 200px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #1c2834;
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(28,40,52,.18);
+    }
+  
+    html, body { height: 100%; overflow: hidden; }
+    body.embed {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      margin: 0;
+    }
+    body.embed .main {
+      flex: 1;
+      min-height: 0;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="embed">
+  <main class="main">
+    <div class="view" id="viewMgmt">
+      <div class="page-title">
+        <button type="button" class="back" id="btnBack" aria-label="返回备课">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg>
+        </button>
+        <h1>备课管理</h1>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab is-on" role="tab" aria-selected="true" data-tab="scheme">备课方案</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="personal">个备进度跟进</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="collective">集备活动跟进</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="resource">资源类型管理</button>
+      </div>
+
+      <!-- 备课方案：对齐截图「搜索 + 新增 + 表头 + 暂无数据」 -->
+      <section class="panel is-on" data-panel="scheme" role="tabpanel">
+        <div class="toolbar">
+          <div class="scheme-toolbar-left">
+            <div class="scheme-total">共计 <strong id="schemeTotalHours">0</strong> 课时</div>
+            <select class="scheme-group" id="schemeGroupFilter" aria-label="备课组">
+              <option value="一年级语文备课组" selected>一年级语文备课组</option>
+              <option value="二年级语文备课组">二年级语文备课组</option>
+              <option value="六年级语文备课组">六年级语文备课组</option>
+              <option value="四年级数学备课组">四年级数学备课组</option>
+            </select>
+          </div>
+          <button type="button" class="btn-primary" data-action="add-scheme">+ 新增备课方案</button>
+        </div>
+        <div class="table-card">
+          <table class="list-tree" data-table="scheme">
+            <thead>
+              <tr>
+                <th style="width:78%">内容</th>
+                <th style="width:22%">课时</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+          <div class="empty" data-empty="scheme">暂无数据</div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="personal" role="tabpanel" hidden>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
+            <input class="search" type="search" data-filter="personal" placeholder="请输入教师或课题名称" />
+          </div>
+          <button type="button" class="btn-primary" data-action="export-personal">导出进度</button>
+        </div>
+        <div class="table-card">
+          <table data-table="personal">
+            <thead>
+              <tr>
+                <th>教师</th>
+                <th>课题 / 单元</th>
+                <th>所属方案</th>
+                <th>进度</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-name="张婷 春">
+                <td>张婷</td>
+                <td>《春》课时教学设计</td>
+                <td>七年级语文上册单元备课方案</td>
+                <td><span class="bar"><i style="width:85%"></i></span>85%</td>
+                <td class="ops"><button type="button" data-op="view">查看</button><button type="button" data-op="remind">提醒</button></td>
+              </tr>
+              <tr data-name="刘洋 亿以内数的认识">
+                <td>刘洋</td>
+                <td>亿以内数的认识</td>
+                <td>小学数学人教版四年级备课方案</td>
+                <td><span class="bar"><i style="width:40%"></i></span>40%</td>
+                <td class="ops"><button type="button" data-op="view">查看</button><button type="button" data-op="remind">提醒</button></td>
+              </tr>
+              <tr data-name="赵倩 Family rules">
+                <td>赵倩</td>
+                <td>Unit 2 Family rules</td>
+                <td>高一英语主题读写备课方案</td>
+                <td><span class="bar"><i style="width:100%"></i></span>100%</td>
+                <td class="ops"><button type="button" data-op="view">查看</button><button type="button" data-op="remind">提醒</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty" data-empty="personal" hidden>暂无数据</div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="collective" role="tabpanel" hidden>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
+            <input class="search" type="search" data-filter="collective" placeholder="请输入集备活动名称" />
+          </div>
+          <button type="button" class="btn-primary" data-action="add-collective">+ 新建集备活动</button>
+        </div>
+        <div class="table-card">
+          <table data-table="collective">
+            <thead>
+              <tr>
+                <th>活动名称</th>
+                <th>备课组</th>
+                <th>时间</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-name="七年级语文第一单元集体备课">
+                <td>七年级语文第一单元集体备课</td>
+                <td>初中语文备课组</td>
+                <td>03-18 14:00</td>
+                <td><span class="tag tag-ok">进行中</span></td>
+                <td class="ops"><button type="button" data-op="view">查看</button><button type="button" data-op="edit">跟进</button></td>
+              </tr>
+              <tr data-name="四年级数学概念建构课研讨">
+                <td>四年级数学概念建构课研讨</td>
+                <td>小学数学备课组</td>
+                <td>03-20 15:30</td>
+                <td><span class="tag tag-blue">已排期</span></td>
+                <td class="ops"><button type="button" data-op="view">查看</button><button type="button" data-op="edit">跟进</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty" data-empty="collective" hidden>暂无数据</div>
+        </div>
+      </section>
+
+      <section class="panel" data-panel="resource" role="tabpanel" hidden>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M16.5 16.5L20 20"/></svg>
+            <input class="search" type="search" data-filter="resource" placeholder="请输入资源类型名称" />
+          </div>
+          <button type="button" class="btn-primary" data-action="add-resource">+ 新增资源类型</button>
+        </div>
+        <div class="table-card">
+          <table data-table="resource">
+            <thead>
+              <tr>
+                <th>类型名称</th>
+                <th>复用层级</th>
+                <th>说明</th>
+                <th>创建人</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-name="单元教案模板">
+                <td>单元教案模板</td>
+                <td><span class="tag tag-blue">通用</span></td>
+                <td>全校可用的单元整体教学设计模板</td>
+                <td>系统</td>
+                <td class="ops"><button type="button" data-op="edit">编辑</button><button type="button" data-op="disable">停用</button></td>
+              </tr>
+              <tr data-name="校本课例包">
+                <td>校本课例包</td>
+                <td><span class="tag tag-ok">校本</span></td>
+                <td>本校沉淀的示范课例与配套学案</td>
+                <td>教研室</td>
+                <td class="ops"><button type="button" data-op="edit">编辑</button><button type="button" data-op="disable">停用</button></td>
+              </tr>
+              <tr data-name="个人素材库">
+                <td>个人素材库</td>
+                <td><span class="tag">个人</span></td>
+                <td>教师私有课件、素材与草稿</td>
+                <td>系统</td>
+                <td class="ops"><button type="button" data-op="edit">编辑</button><button type="button" data-op="disable">停用</button></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="empty" data-empty="resource" hidden>暂无数据</div>
+        </div>
+      </section>
+      </div>
+  </main>
+</div>
+
+
+  <!-- 备课方案右侧半弹窗 -->
+  <div class="mask" id="schemeMask" hidden></div>
+  <aside class="drawer" id="schemeDrawer" aria-hidden="true">
+    <div class="drawer-h">
+      <h2 id="schemeDrawerTitle">新增备课方案</h2>
+      <button type="button" class="icon-btn" id="schemeDrawerClose" aria-label="关闭">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="steps" aria-label="步骤">
+      <div class="step is-on" data-step-label="1"><span class="step-num">1</span>设置内容</div>
+      <div class="step-line"></div>
+      <div class="step" data-step-label="2"><span class="step-num">2</span>确定课时数</div>
+    </div>
+    <div class="drawer-b">
+      <div id="schemeStep1">
+        <div class="step1-actions">
+          <button type="button" class="btn btn-ghost" id="btnRefBook">引用教材</button>
+          <button type="button" class="btn btn-ghost" id="btnAddDir">新增目录</button>
+        </div>
+        <div class="tree-box" id="contentTreeBox">
+          <div class="tree-empty" id="contentTreeEmpty">暂无目录，请引用教材或新增目录</div>
+          <div class="tree-list" id="contentTree" hidden></div>
+        </div>
+        <div class="inline-add" id="inlineAddRow" hidden>
+          <input type="text" id="inlineAddInput" placeholder="请输入目录名称" />
+          <button type="button" class="link" id="inlineAddCancel">取消</button>
+          <button type="button" class="link" id="inlineAddSave">保存</button>
+        </div>
+      </div>
+
+      <div id="schemeStep2" hidden>
+        <div class="tree-box">
+          <div class="tree-list" id="hoursTree"></div>
+        </div>
+      </div>
+    </div>
+    <div class="drawer-f">
+      <button type="button" class="btn" id="schemeCancel">取消</button>
+      <button type="button" class="btn" id="schemePrev" hidden>上一步</button>
+      <button type="button" class="btn btn-primary" id="schemeNext">下一步</button>
+      <button type="button" class="btn btn-primary" id="schemeSync" hidden>同步给教师</button>
+    </div>
+  </aside>
+
+  <!-- 引用教材目录弹窗 图1/图2 -->
+  <div class="modal-mask" id="bookModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+      <div class="modal-h">
+        <span id="bookModalTitle">引用教材目录</span>
+        <button type="button" class="icon-btn" id="bookModalClose" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-b">
+        <div class="filter-box">
+          <select id="selStage"><option value="">请选择学段</option><option value="小学">小学</option><option value="初中">初中</option><option value="高中">高中</option></select>
+          <select id="selSubject"><option value="">请选择学科</option><option value="语文">语文</option><option value="数学">数学</option><option value="英语">英语</option></select>
+          <select id="selVersion"><option value="">请选择教材版本</option><option value="统编版">统编版</option><option value="人教版">人教版</option></select>
+          <select id="selBook"><option value="">请选择教材名称</option></select>
+        </div>
+        <div class="book-tree" id="bookTreeWrap">
+          <div class="book-empty" id="bookEmpty">暂无数据</div>
+          <div id="bookTree" hidden></div>
+        </div>
+      </div>
+      <div class="modal-f">
+        <button type="button" class="btn btn-primary is-disabled" id="bookConfirm" disabled>确定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden>
+  <script>
+    (function () {
+      var tabs = [].slice.call(document.querySelectorAll(".tab"));
+      var panels = [].slice.call(document.querySelectorAll(".panel"));
+      var toastEl = document.getElementById("toast");
+      var timer;
+
+      function toast(msg) {
+        toastEl.textContent = msg;
+        toastEl.hidden = false;
+        clearTimeout(timer);
+        timer = setTimeout(function () { toastEl.hidden = true; }, 1600);
+      }
+
+      function switchTab(key) {
+        tabs.forEach(function (t) {
+          var on = t.getAttribute("data-tab") === key;
+          t.classList.toggle("is-on", on);
+          t.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        panels.forEach(function (p) {
+          var on = p.getAttribute("data-panel") === key;
+          p.classList.toggle("is-on", on);
+          if (on) p.removeAttribute("hidden");
+          else p.setAttribute("hidden", "");
+        });
+      }
+      tabs.forEach(function (t) {
+        t.addEventListener("click", function () { switchTab(t.getAttribute("data-tab")); });
+      });
+      document.getElementById("btnBack").addEventListener("click", function () {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "beike-nav", view: "home" }, "*");
+          return;
+        }
+        toast("已返回备课");
+      });
+
+      function filterTable(key, q) {
+        var table = document.querySelector('[data-table="' + key + '"]');
+        var empty = document.querySelector('[data-empty="' + key + '"]');
+        if (!table) return;
+        var rows = [].slice.call(table.tBodies[0].rows);
+        var needle = (q || "").trim().toLowerCase();
+        var visible = 0;
+        rows.forEach(function (row) {
+          var hit = !needle || (row.getAttribute("data-name") || "").toLowerCase().indexOf(needle) !== -1;
+          row.style.display = hit ? "" : "none";
+          if (hit) visible++;
+        });
+        if (!rows.length) { if (empty) empty.hidden = false; return; }
+        if (empty) empty.hidden = visible > 0;
+      }
+      [].slice.call(document.querySelectorAll("[data-filter]")).forEach(function (input) {
+        input.addEventListener("input", function () {
+          filterTable(input.getAttribute("data-filter"), input.value);
+        });
+      });
+
+      /* —— 备课方案数据与抽屉 —— */
+      var schemes = [];
+      var uid = 1;
+      function nid() { return "n" + (uid++); }
+
+      var SAMPLE_BOOK_TREE = [
+        {
+          id: "u1", name: "第一单元", open: true, children: [
+            { id: "u1-1", name: "1 草原", children: [] },
+            { id: "u1-2", name: "2 丁香结", children: [] },
+            {
+              id: "u1-3", name: "3 古诗词三首", open: true, children: [
+                { id: "u1-3-1", name: "宿建德江", children: [] },
+                { id: "u1-3-2", name: "六月二十七日望湖楼醉书", children: [] },
+                { id: "u1-3-3", name: "西江月·夜行黄沙道中", children: [] }
+              ]
+            },
+            { id: "u1-4", name: "习作 变形记", children: [] },
+            { id: "u1-5", name: "语文园地", children: [] }
+          ]
+        },
+        {
+          id: "u2", name: "第二单元", open: false, children: [
+            { id: "u2-1", name: "4 花之歌", children: [] },
+            { id: "u2-2", name: "5 青山不老", children: [] }
+          ]
+        }
+      ];
+
+      var draft = null; // { id?, mode, step, name, tree, published }
+      var openMenuId = null;
+      var addParentId = null; // null = root
+
+      var mask = document.getElementById("schemeMask");
+      var drawer = document.getElementById("schemeDrawer");
+      var drawerTitle = document.getElementById("schemeDrawerTitle");
+      var step1 = document.getElementById("schemeStep1");
+      var step2 = document.getElementById("schemeStep2");
+      var btnPrev = document.getElementById("schemePrev");
+      var btnNext = document.getElementById("schemeNext");
+      var btnSync = document.getElementById("schemeSync");
+      var contentTree = document.getElementById("contentTree");
+      var contentTreeEmpty = document.getElementById("contentTreeEmpty");
+      var hoursTree = document.getElementById("hoursTree");
+      var inlineAddRow = document.getElementById("inlineAddRow");
+      var inlineAddInput = document.getElementById("inlineAddInput");
+      var addSchemeBtn = document.querySelector('[data-action="add-scheme"]');
+
+      function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+      function walk(nodes, fn, parent) {
+        (nodes || []).forEach(function (n) {
+          fn(n, parent);
+          if (n.children && n.children.length) walk(n.children, fn, n);
+        });
+      }
+
+      function findNode(nodes, id, parent) {
+        for (var i = 0; i < (nodes || []).length; i++) {
+          if (nodes[i].id === id) return { node: nodes[i], parent: parent || null, list: nodes, index: i };
+          var hit = findNode(nodes[i].children || [], id, nodes[i]);
+          if (hit) return hit;
+        }
+        return null;
+      }
+
+      function isLeaf(n) { return !n.children || !n.children.length; }
+
+      function ensureHours(nodes) {
+        walk(nodes, function (n) {
+          if (isLeaf(n) && (n.hours == null || n.hours === "")) n.hours = 1;
+        });
+      }
+
+      function countLeaves(nodes) {
+        var c = 0;
+        walk(nodes, function (n) { if (isLeaf(n)) c++; });
+        return c;
+      }
+
+      function setStepUI(step) {
+        [].slice.call(document.querySelectorAll("[data-step-label]")).forEach(function (el) {
+          var s = Number(el.getAttribute("data-step-label"));
+          el.classList.toggle("is-on", s === step);
+          el.classList.toggle("is-done", s < step);
+        });
+        var stepsEl = document.querySelector(".steps");
+        if (stepsEl) stepsEl.classList.toggle("has-step2", step === 2);
+        step1.hidden = step !== 1;
+        step2.hidden = step !== 2;
+        btnPrev.hidden = step !== 2;
+        btnNext.hidden = step !== 1;
+        btnSync.hidden = step !== 2;
+      }
+
+      function openDrawer(mode, scheme) {
+        draft = {
+          id: scheme ? scheme.id : null,
+          mode: mode, // create | edit
+          step: 1,
+          name: scheme ? scheme.name : "",
+          tree: scheme ? deepClone(scheme.tree) : [],
+          stage: scheme ? scheme.stage : "",
+          subject: scheme ? scheme.subject : "",
+          bookName: scheme ? (scheme.bookName || "") : "",
+          published: scheme ? !!scheme.published : false
+        };
+        drawerTitle.textContent = mode === "edit" ? "编辑备课方案" : "新增备课方案";
+        openMenuId = null;
+        inlineAddRow.hidden = true;
+        setStepUI(1);
+        renderContentTree();
+        mask.hidden = false;
+        drawer.classList.add("is-open");
+        drawer.setAttribute("aria-hidden", "false");
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove("is-open");
+        drawer.setAttribute("aria-hidden", "true");
+        mask.hidden = true;
+        draft = null;
+        openMenuId = null;
+        closeBookModal();
+      }
+
+      function renderContentTree() {
+        var tree = draft ? draft.tree : [];
+        contentTree.innerHTML = "";
+        if (!tree.length) {
+          openMenuId = null;
+          contentTree.hidden = true;
+          contentTreeEmpty.hidden = false;
+          return;
+        }
+        contentTreeEmpty.hidden = true;
+        contentTree.hidden = false;
+        contentTree.appendChild(buildContentNodes(tree, 0));
+      }
+
+      function buildContentNodes(nodes, depth) {
+        var frag = document.createDocumentFragment();
+        nodes.forEach(function (n) {
+          var row = document.createElement("div");
+          row.className = "tree-row";
+          row.style.paddingLeft = (10 + depth * 18) + "px";
+          row.setAttribute("data-id", n.id);
+
+          var toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "tree-toggle" + (isLeaf(n) ? " is-leaf" : "");
+          toggle.textContent = n.open === false ? "▸" : "▾";
+          toggle.addEventListener("click", function () {
+            n.open = n.open === false ? true : false;
+            renderContentTree();
+          });
+
+          var name = document.createElement("div");
+          name.className = "tree-name";
+          name.textContent = n.name;
+
+          var more = document.createElement("button");
+          more.type = "button";
+          more.className = "tree-more";
+          more.setAttribute("aria-label", "更多");
+          more.innerHTML = "···";
+          more.addEventListener("click", function (e) {
+            e.stopPropagation();
+            openMenuId = openMenuId === n.id ? null : n.id;
+            renderContentTree();
+          });
+
+          var drag = document.createElement("button");
+          drag.type = "button";
+          drag.className = "tree-drag";
+          drag.title = "拖拽排序（示意）";
+          drag.innerHTML = "⋮⋮";
+
+          row.appendChild(toggle);
+          row.appendChild(name);
+          row.appendChild(more);
+          row.appendChild(drag);
+
+          if (openMenuId === n.id) {
+            var menu = document.createElement("div");
+            menu.className = "ctx-menu";
+            [
+              ["edit", "编辑"],
+              ["add-child", "添加子级"],
+              ["add-sibling", "添加同级"],
+              ["ref-book", "引用教材"],
+              ["delete", "删除"]
+            ].forEach(function (pair) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.textContent = pair[1];
+              b.addEventListener("click", function (e) {
+                e.stopPropagation();
+                handleTreeAction(pair[0], n.id);
+              });
+              menu.appendChild(b);
+            });
+            row.appendChild(menu);
+          }
+
+          frag.appendChild(row);
+          if (!isLeaf(n) && n.open !== false) {
+            frag.appendChild(buildContentNodes(n.children, depth + 1));
+          }
+        });
+        return frag;
+      }
+
+      function handleTreeAction(action, id) {
+        var hit = findNode(draft.tree, id);
+        if (!hit) return;
+        openMenuId = null;
+        if (action === "edit") {
+          var next = prompt("编辑目录名称", hit.node.name);
+          if (next && next.trim()) {
+            hit.node.name = next.trim();
+            renderContentTree();
+          }
+          return;
+        }
+        if (action === "delete") {
+          hit.list.splice(hit.index, 1);
+          renderContentTree();
+          return;
+        }
+        if (action === "add-child") {
+          addParentId = id;
+          showInlineAdd();
+          return;
+        }
+        if (action === "add-sibling") {
+          addParentId = hit.parent ? hit.parent.id : null;
+          showInlineAdd();
+          return;
+        }
+        if (action === "ref-book") {
+          openBookModal();
+        }
+      }
+
+      function showInlineAdd() {
+        inlineAddRow.hidden = false;
+        inlineAddInput.value = "";
+        setTimeout(function () { inlineAddInput.focus(); }, 0);
+      }
+
+      function hideInlineAdd() {
+        inlineAddRow.hidden = true;
+        inlineAddInput.value = "";
+        addParentId = null;
+      }
+
+      function saveInlineAdd() {
+        var name = inlineAddInput.value.trim();
+        if (!name) { toast("请输入目录名称"); return; }
+        var node = { id: nid(), name: name, open: true, children: [], hours: 1 };
+        if (addParentId) {
+          var hit = findNode(draft.tree, addParentId);
+          if (hit) {
+            hit.node.children = hit.node.children || [];
+            hit.node.open = true;
+            hit.node.children.push(node);
+            // parent no longer leaf — hours not needed
+            delete hit.node.hours;
+          }
+        } else {
+          draft.tree.push(node);
+        }
+        hideInlineAdd();
+        renderContentTree();
+      }
+
+      function renderHoursTree() {
+        ensureHours(draft.tree);
+        hoursTree.innerHTML = "";
+        hoursTree.appendChild(buildHoursNodes(draft.tree, 0));
+      }
+
+      function buildHoursNodes(nodes, depth) {
+        var frag = document.createDocumentFragment();
+        nodes.forEach(function (n) {
+          var row = document.createElement("div");
+          row.className = "tree-row";
+          row.style.paddingLeft = (10 + depth * 18) + "px";
+
+          var toggle = document.createElement("span");
+          toggle.className = "tree-toggle" + (isLeaf(n) ? " is-leaf" : "");
+          toggle.textContent = isLeaf(n) ? "" : (n.open === false ? "▸" : "▾");
+
+          var name = document.createElement("div");
+          name.className = "tree-name";
+          name.textContent = n.name;
+
+          row.appendChild(toggle);
+          row.appendChild(name);
+
+          if (isLeaf(n)) {
+            var hours = document.createElement("label");
+            hours.className = "tree-hours";
+            hours.innerHTML = '课时 <input type="number" min="1" step="1" value="' + (n.hours == null ? 1 : n.hours) + '" />';
+            var input = hours.querySelector("input");
+            input.addEventListener("change", function () {
+              var v = parseInt(input.value, 10);
+              if (!v || v < 1) v = 1;
+              n.hours = v;
+              input.value = v;
+            });
+            row.appendChild(hours);
+          }
+
+          frag.appendChild(row);
+          if (!isLeaf(n) && n.open !== false) {
+            frag.appendChild(buildHoursNodes(n.children, depth + 1));
+          }
+        });
+        return frag;
+      }
+
+      var listOpen = {}; // id -> bool, default open for parents
+
+      function sumHours(node) {
+        if (!node.children || !node.children.length) return node.hours == null ? 1 : Number(node.hours) || 1;
+        var s = 0;
+        node.children.forEach(function (c) { s += sumHours(c); });
+        return s;
+      }
+
+      function totalSchemeHours() {
+        var total = 0;
+        schemes.forEach(function (s) {
+          (s.tree || []).forEach(function (n) { total += sumHours(n); });
+        });
+        return total;
+      }
+
+      function updatePrimaryBtn() {
+        var published = schemes.some(function (s) { return s.published; });
+        if (published) {
+          addSchemeBtn.textContent = "编辑备课方案";
+          addSchemeBtn.setAttribute("data-mode", "edit");
+        } else {
+          addSchemeBtn.textContent = "+ 新增备课方案";
+          addSchemeBtn.setAttribute("data-mode", "create");
+        }
+      }
+
+      function isListOpen(id) {
+        return listOpen[id] !== false; // default expanded
+      }
+
+      function buildListRows(nodes, depth, schemeId, frag) {
+        (nodes || []).forEach(function (n) {
+          var leaf = !n.children || !n.children.length;
+          var tr = document.createElement("tr");
+          tr.setAttribute("data-name", n.name);
+          tr.setAttribute("data-scheme", schemeId);
+
+          var tdContent = document.createElement("td");
+          var row = document.createElement("div");
+          row.className = "list-row";
+          row.style.paddingLeft = (16 + depth * 20) + "px";
+
+          var toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "list-toggle" + (leaf ? " is-leaf" : "");
+          toggle.textContent = isListOpen(n.id) ? "▾" : "▸";
+          if (!leaf) {
+            toggle.addEventListener("click", function () {
+              listOpen[n.id] = !isListOpen(n.id);
+              renderSchemeTable();
+            });
+          }
+
+          var name = document.createElement("div");
+          name.className = "list-name" + (leaf ? "" : " is-parent");
+          name.textContent = n.name;
+
+          row.appendChild(toggle);
+          row.appendChild(name);
+          tdContent.appendChild(row);
+
+          var tdHours = document.createElement("td");
+          tdHours.style.textAlign = "right";
+          tdHours.style.paddingRight = "16px";
+          tdHours.style.color = leaf ? "#667085" : "#98a2b3";
+          tdHours.style.fontSize = "13px";
+          tdHours.style.whiteSpace = "nowrap";
+          tdHours.textContent = leaf ? ((n.hours == null ? 1 : n.hours) + " 课时") : (sumHours(n) + " 课时");
+
+          tr.appendChild(tdContent);
+          tr.appendChild(tdHours);
+          frag.appendChild(tr);
+
+          if (!leaf && isListOpen(n.id)) {
+            buildListRows(n.children, depth + 1, schemeId, frag);
+          }
+        });
+      }
+
+      function renderSchemeTable() {
+        var tbody = document.querySelector('[data-table="scheme"] tbody');
+        var empty = document.querySelector('[data-empty="scheme"]');
+        var totalEl = document.getElementById("schemeTotalHours");
+        tbody.innerHTML = "";
+        var has = schemes.some(function (s) { return s.tree && s.tree.length; });
+        if (totalEl) totalEl.textContent = String(totalSchemeHours());
+        if (!has) {
+          empty.hidden = false;
+          updatePrimaryBtn();
+          return;
+        }
+        empty.hidden = true;
+        var frag = document.createDocumentFragment();
+        schemes.forEach(function (s) {
+          buildListRows(s.tree || [], 0, s.id, frag);
+        });
+        tbody.appendChild(frag);
+        updatePrimaryBtn();
+      }
+
+      function goNext() {
+        if (!draft.tree.length) { toast("请先引用教材或新增目录"); return; }
+        draft.step = 2;
+        setStepUI(2);
+        renderHoursTree();
+      }
+
+      function goPrev() {
+        draft.step = 1;
+        setStepUI(1);
+        renderContentTree();
+      }
+
+      function syncToTeachers() {
+        ensureHours(draft.tree);
+        var autoName = (draft.bookName || "") || ((draft.stage || "小学") + (draft.subject || "语文") + "备课方案");
+        var payload = {
+          id: draft.id || ("s" + Date.now()),
+          name: autoName,
+          stage: draft.stage || "小学",
+          subject: draft.subject || "语文",
+          bookName: draft.bookName || "",
+          creator: "宏宇",
+          published: true,
+          tree: deepClone(draft.tree)
+        };
+        var idx = schemes.findIndex(function (s) { return s.id === payload.id; });
+        if (idx >= 0) schemes[idx] = payload;
+        else schemes.push(payload);
+        renderSchemeTable();
+        closeDrawer();
+        toast("已同步给教师");
+        switchTab("scheme");
+      }
+
+      /* 引用教材弹窗 */
+      var bookModal = document.getElementById("bookModal");
+      var selStage = document.getElementById("selStage");
+      var selSubject = document.getElementById("selSubject");
+      var selVersion = document.getElementById("selVersion");
+      var selBook = document.getElementById("selBook");
+      var bookEmpty = document.getElementById("bookEmpty");
+      var bookTree = document.getElementById("bookTree");
+      var bookConfirm = document.getElementById("bookConfirm");
+      var bookChecks = {}; // id -> bool
+      var bookOpen = {};
+
+      var BOOK_OPTIONS = {
+        "小学|语文|统编版": ["小学语文统编版六年级上册", "小学语文统编版五年级上册"],
+        "小学|数学|人教版": ["小学数学人教版四年级上册"],
+        "初中|语文|统编版": ["初中语文统编版七年级上册"]
+      };
+
+      function openBookModal() {
+        selStage.value = "";
+        selSubject.value = "";
+        selVersion.value = "";
+        selBook.innerHTML = '<option value="">请选择教材名称</option>';
+        bookTree.innerHTML = "";
+        bookTree.hidden = true;
+        bookEmpty.hidden = false;
+        bookChecks = {};
+        bookOpen = { u1: true, "u1-3": true };
+        bookConfirm.disabled = true;
+        bookConfirm.classList.add("is-disabled");
+        bookModal.hidden = false;
+      }
+
+      function closeBookModal() {
+        bookModal.hidden = true;
+      }
+
+      function refreshBookOptions() {
+        var key = [selStage.value, selSubject.value, selVersion.value].join("|");
+        var list = BOOK_OPTIONS[key] || [];
+        selBook.innerHTML = '<option value="">请选择教材名称</option>';
+        list.forEach(function (b) {
+          var opt = document.createElement("option");
+          opt.value = b; opt.textContent = b;
+          selBook.appendChild(opt);
+        });
+        updateBookTree();
+      }
+
+      function updateBookTree() {
+        var ready = selStage.value && selSubject.value && selVersion.value && selBook.value;
+        if (!ready) {
+          bookTree.hidden = true;
+          bookEmpty.hidden = false;
+          bookConfirm.disabled = true;
+          bookConfirm.classList.add("is-disabled");
+          return;
+        }
+        bookEmpty.hidden = true;
+        bookTree.hidden = false;
+        // preload sample tree open state like 图2
+        bookOpen = { u1: true, "u1-3": true, u2: false };
+        bookChecks = {};
+        renderBookTree();
+        updateBookConfirm();
+      }
+
+      function renderBookTree() {
+        bookTree.innerHTML = "";
+        var all = document.createElement("label");
+        all.className = "chk-row";
+        all.innerHTML = '<input type="checkbox" id="bookCheckAll" /> <span>全选</span>';
+        bookTree.appendChild(all);
+        all.querySelector("input").addEventListener("change", function () {
+          var on = this.checked;
+          walk(SAMPLE_BOOK_TREE, function (n) { bookChecks[n.id] = on; });
+          renderBookTree();
+          updateBookConfirm();
+        });
+        bookTree.appendChild(buildBookNodes(SAMPLE_BOOK_TREE, 0));
+        // sync check-all
+        var total = 0, checked = 0;
+        walk(SAMPLE_BOOK_TREE, function (n) { total++; if (bookChecks[n.id]) checked++; });
+        all.querySelector("input").checked = total > 0 && checked === total;
+      }
+
+      function buildBookNodes(nodes, depth) {
+        var frag = document.createDocumentFragment();
+        nodes.forEach(function (n) {
+          var row = document.createElement("label");
+          row.className = "chk-row";
+          row.style.paddingLeft = (8 + depth * 18) + "px";
+          var tw = document.createElement("span");
+          tw.className = "tw" + (isLeaf(n) ? " is-leaf" : "");
+          tw.textContent = bookOpen[n.id] ? "▾" : "▸";
+          tw.addEventListener("click", function (e) {
+            e.preventDefault();
+            bookOpen[n.id] = !bookOpen[n.id];
+            renderBookTree();
+          });
+          var cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = !!bookChecks[n.id];
+          cb.addEventListener("change", function () {
+            bookChecks[n.id] = cb.checked;
+            // cascade children
+            if (n.children && n.children.length) {
+              walk(n.children, function (c) { bookChecks[c.id] = cb.checked; });
+            }
+            renderBookTree();
+            updateBookConfirm();
+          });
+          var span = document.createElement("span");
+          span.textContent = n.name;
+          row.appendChild(tw);
+          row.appendChild(cb);
+          row.appendChild(span);
+          frag.appendChild(row);
+          if (!isLeaf(n) && bookOpen[n.id]) {
+            frag.appendChild(buildBookNodes(n.children, depth + 1));
+          }
+        });
+        return frag;
+      }
+
+      function updateBookConfirm() {
+        var any = Object.keys(bookChecks).some(function (k) { return bookChecks[k]; });
+        bookConfirm.disabled = !any;
+        bookConfirm.classList.toggle("is-disabled", !any);
+      }
+
+      function collectCheckedTree(nodes) {
+        var out = [];
+        (nodes || []).forEach(function (n) {
+          var kids = collectCheckedTree(n.children || []);
+          if (bookChecks[n.id] || kids.length) {
+            out.push({
+              id: nid(),
+              name: n.name,
+              open: true,
+              children: kids,
+              hours: kids.length ? undefined : 1
+            });
+          }
+        });
+        return out;
+      }
+
+      function confirmBook() {
+        var imported = collectCheckedTree(SAMPLE_BOOK_TREE);
+        if (!imported.length) { toast("请勾选目录"); return; }
+        // merge into draft tree (append)
+        draft.tree = draft.tree.concat(imported);
+        draft.stage = selStage.value;
+        draft.subject = selSubject.value;
+        draft.bookName = selBook.value;
+        closeBookModal();
+        renderContentTree();
+        toast("已引用教材目录");
+      }
+
+      /* events */
+      addSchemeBtn.addEventListener("click", function () {
+        var mode = addSchemeBtn.getAttribute("data-mode") || "create";
+        if (mode === "edit") {
+          var s = schemes.find(function (x) { return x.published; }) || schemes[0];
+          if (s) openDrawer("edit", s);
+          else openDrawer("create", null);
+        } else {
+          openDrawer("create", null);
+        }
+      });
+      document.getElementById("schemeCancel").addEventListener("click", closeDrawer);
+      mask.addEventListener("click", closeDrawer);
+      document.getElementById("schemeDrawerClose").addEventListener("click", closeDrawer);
+      btnNext.addEventListener("click", goNext);
+      btnPrev.addEventListener("click", goPrev);
+      btnSync.addEventListener("click", syncToTeachers);
+      document.getElementById("btnRefBook").addEventListener("click", openBookModal);
+      document.getElementById("btnAddDir").addEventListener("click", function () {
+        addParentId = null;
+        showInlineAdd();
+      });
+      document.getElementById("inlineAddCancel").addEventListener("click", hideInlineAdd);
+      document.getElementById("inlineAddSave").addEventListener("click", saveInlineAdd);
+      inlineAddInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") saveInlineAdd();
+        if (e.key === "Escape") hideInlineAdd();
+      });
+
+      document.getElementById("bookModalClose").addEventListener("click", closeBookModal);
+      bookModal.addEventListener("click", function (e) {
+        if (e.target === bookModal) closeBookModal();
+      });
+      [selStage, selSubject, selVersion].forEach(function (el) {
+        el.addEventListener("change", refreshBookOptions);
+      });
+      selBook.addEventListener("change", updateBookTree);
+      bookConfirm.addEventListener("click", confirmBook);
+
+      document.addEventListener("click", function (e) {
+        var editBtn = e.target.closest("[data-scheme-edit]");
+        if (editBtn) {
+          var s = schemes.find(function (x) { return x.id === editBtn.getAttribute("data-scheme-edit"); });
+          if (s) openDrawer(s.published ? "edit" : "create", s);
+          return;
+        }
+        var delBtn = e.target.closest("[data-scheme-del]");
+        if (delBtn) {
+          var id = delBtn.getAttribute("data-scheme-del");
+          schemes = schemes.filter(function (x) { return x.id !== id; });
+          renderSchemeTable();
+          toast("已删除");
+          return;
+        }
+
+        var a = e.target.closest("[data-action]");
+        if (a && a.getAttribute("data-action") !== "add-scheme") {
+          var map = {
+            "export-personal": "已触发导出进度",
+            "add-collective": "打开新建集备活动",
+            "add-resource": "打开新增资源类型"
+          };
+          toast(map[a.getAttribute("data-action")] || "已操作");
+          return;
+        }
+        var op = e.target.closest("[data-op]");
+        if (op) {
+          var labels = { view: "查看详情", edit: "编辑", remind: "已发送提醒", disable: "已停用" };
+          toast(labels[op.getAttribute("data-op")] || "已操作");
+        }
+
+        // close context menu when clicking outside
+        if (!e.target.closest(".tree-more") && !e.target.closest(".ctx-menu") && openMenuId) {
+          openMenuId = null;
+          if (draft && draft.step === 1) renderContentTree();
+        }
+      });
+
+      var groupFilter = document.getElementById("schemeGroupFilter");
+      if (groupFilter) {
+        groupFilter.addEventListener("change", function () {
+          toast("已切换备课组：" + groupFilter.value);
+        });
+      }
+
+      renderSchemeTable();
+    })();
+    </script>
+</body>
+</html>
