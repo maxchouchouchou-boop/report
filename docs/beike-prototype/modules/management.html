@@ -2031,13 +2031,52 @@
       table-layout: fixed;
       width: 100%;
     }
-    table[data-table="quality"] th:nth-child(3),
-    table[data-table="quality"] td:nth-child(3),
     table[data-table="quality"] th:nth-child(4),
-    table[data-table="quality"] td:nth-child(4) { width: 36%; }
+    table[data-table="quality"] td:nth-child(4),
+    table[data-table="quality"] th:nth-child(5),
+    table[data-table="quality"] td:nth-child(5) { width: 34%; }
     table[data-table="quality"] td { vertical-align: middle; }
     table[data-table="quality"] td.ops { text-align: left; }
     table[data-table="quality"] td.ops button { padding: 0 12px 0 0; }
+    table[data-table="quality"] .qe-check {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--ref-blue);
+      vertical-align: middle;
+      cursor: pointer;
+    }
+    .qe-batch-mask { z-index: 240; }
+    .qe-batch {
+      width: min(860px, 100%);
+      max-height: min(860px, 92vh);
+    }
+    .qe-batch-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .qe-batch-meta-label {
+      color: #667085;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .qe-batch-note {
+      margin: 0 0 12px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: #fff7e8;
+      color: #8a5a00;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .qe-batch .qe-steps {
+      padding: 0 0 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--ref-line);
+    }
     .qe-page {
       position: fixed;
       inset: 0;
@@ -2575,11 +2614,15 @@
               全部展开
             </label>
           </div>
+          <button type="button" class="btn-primary" id="qeBatchBtn">批量设置</button>
         </div>
         <div class="table-card">
           <table data-table="quality">
             <thead>
               <tr>
+                <th style="width:48px">
+                  <input type="checkbox" class="qe-check" id="qeCheckAll" aria-label="全选当前列表年级" />
+                </th>
                 <th style="width:64px">序号</th>
                 <th style="width:100px">年级</th>
                 <th>教案评价指标</th>
@@ -3090,6 +3133,54 @@
       <div class="modal-f">
         <button type="button" class="btn" id="qePreviewCancel">关闭</button>
         <button type="button" class="btn btn-primary" id="qePreviewEdit">编辑</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-mask qe-batch-mask" id="qeBatchMask" hidden>
+    <div class="modal qe-batch" role="dialog" aria-modal="true" aria-labelledby="qeBatchTitle">
+      <div class="modal-h">
+        <span id="qeBatchTitle">批量设置质量评价</span>
+        <button type="button" class="icon-btn" id="qeBatchClose" aria-label="关闭">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-b">
+        <div class="qe-batch-meta" id="qeBatchMeta"></div>
+        <p class="qe-batch-note" id="qeBatchNote" hidden>所选年级当前指标不完全相同，保存后将统一覆盖为本次设置。</p>
+        <div class="qe-steps" id="qeBatchSteps">
+          <button type="button" class="qe-step is-on" id="qeBatchStepPlan" data-qe-batch-step="plan">
+            <span class="qe-step-num">1</span>
+            <span>教案评价指标</span>
+          </button>
+          <span class="qe-step-line" aria-hidden="true"></span>
+          <button type="button" class="qe-step" id="qeBatchStepGuide" data-qe-batch-step="guide">
+            <span class="qe-step-num">2</span>
+            <span>学案评价指标</span>
+          </button>
+        </div>
+        <div class="qe-toolbar">
+          <h2 id="qeBatchStepTitle">教案评价指标</h2>
+          <button type="button" class="btn-primary" id="qeBatchAddBtn">+ 新增指标</button>
+        </div>
+        <div class="table-card">
+          <table data-table="quality-edit">
+            <thead>
+              <tr>
+                <th style="width:64px">序号</th>
+                <th>指标名称</th>
+                <th style="width:88px">是否启用</th>
+              </tr>
+            </thead>
+            <tbody id="qeBatchBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-f">
+        <button type="button" class="btn" id="qeBatchCancel">取消</button>
+        <button type="button" class="btn" id="qeBatchPrev" hidden>上一步</button>
+        <button type="button" class="btn btn-primary" id="qeBatchNext">下一步</button>
+        <button type="button" class="btn btn-primary" id="qeBatchSave" hidden>保存</button>
       </div>
     </div>
   </div>
@@ -4609,6 +4700,12 @@
       var qePreviewId = null;
       var qeStep = "plan";
       var qeDraft = null;
+      var qeBatchMask = document.getElementById("qeBatchMask");
+      var qeBatchBody = document.getElementById("qeBatchBody");
+      var qeBatchMode = false;
+      var qeBatchIds = [];
+      var qeSelected = {};
+      var qeLastCampus = (document.getElementById("qeFilterCampus") || {}).value || "校区1";
 
       function qeFind(id) {
         return qualityRows.find(function (x) { return x.id === id; }) || null;
@@ -4648,12 +4745,57 @@
         }
         return html + "</div>";
       }
+      function qeSelectedRows() {
+        return qeVisibleRows().filter(function (row) { return !!qeSelected[row.id]; });
+      }
+      function qeSyncBatchBar() {
+        var rows = qeVisibleRows();
+        var selected = qeSelectedRows();
+        var checkAll = document.getElementById("qeCheckAll");
+        var batchBtn = document.getElementById("qeBatchBtn");
+        if (checkAll) {
+          checkAll.checked = rows.length > 0 && selected.length === rows.length;
+          checkAll.indeterminate = selected.length > 0 && selected.length < rows.length;
+          checkAll.disabled = rows.length === 0;
+        }
+        if (batchBtn) {
+          batchBtn.textContent = selected.length ? ("批量设置（" + selected.length + "）") : "批量设置";
+        }
+      }
+      function qePruneSelection() {
+        var campus = (document.getElementById("qeFilterCampus") || {}).value || "";
+        if (campus !== qeLastCampus) {
+          qeSelected = {};
+          qeLastCampus = campus;
+          return;
+        }
+        var visible = {};
+        qeVisibleRows().forEach(function (row) { visible[row.id] = true; });
+        Object.keys(qeSelected).forEach(function (id) {
+          if (!visible[id]) delete qeSelected[id];
+        });
+      }
+      function qeRuleSignature(list) {
+        return (list || []).map(function (item) {
+          return item.name + ":" + (item.enabled === false ? "0" : "1");
+        }).join("|");
+      }
+      function qeRowsDiffer(rows) {
+        if (!rows.length) return false;
+        var plan = qeRuleSignature(rows[0].plan);
+        var guide = qeRuleSignature(rows[0].guide);
+        return rows.some(function (row) {
+          return qeRuleSignature(row.plan) !== plan || qeRuleSignature(row.guide) !== guide;
+        });
+      }
       function renderQualityList() {
         if (!qeBody) return;
         var rows = qeVisibleRows();
         var empty = document.getElementById("qeEmpty");
         qeBody.innerHTML = rows.map(function (row, i) {
           return "<tr>" +
+            '<td><input type="checkbox" class="qe-check" data-qe-check="' + row.id + '" aria-label="选择' + ppEscape(row.grade) + '"' +
+              (qeSelected[row.id] ? " checked" : "") + " /></td>" +
             "<td>" + (i + 1) + "</td>" +
             "<td>" + ppEscape(row.grade) + "</td>" +
             "<td>" + qeChipsHtml(row.plan, row.id, "plan") + "</td>" +
@@ -4665,15 +4807,14 @@
           "</tr>";
         }).join("");
         if (empty) empty.hidden = rows.length > 0;
+        qeSyncBatchBar();
       }
       function qeCurrentList() {
         if (!qeDraft) return [];
         return qeStep === "guide" ? qeDraft.guide : qeDraft.plan;
       }
-      function renderQualityEdit() {
-        if (!qeEditBody || !qeDraft) return;
-        var list = qeCurrentList();
-        qeEditBody.innerHTML = list.map(function (item, i) {
+      function qeEditRowsHtml(list) {
+        return list.map(function (item, i) {
           return "<tr>" +
             "<td>" + (i + 1) + "</td>" +
             '<td class="qe-ind-name' + (item.enabled === false ? " is-off" : "") + '">' + ppEscape(item.name) + "</td>" +
@@ -4682,6 +4823,10 @@
               '" title="' + (item.enabled === false ? "已停用" : "已启用") + '"></button></td>' +
           "</tr>";
         }).join("");
+      }
+      function renderQualityEdit() {
+        if (!qeEditBody || !qeDraft) return;
+        qeEditBody.innerHTML = qeEditRowsHtml(qeCurrentList());
         var planOn = qeStep === "plan";
         document.getElementById("qeStepTitle").textContent = planOn ? "教案评价指标" : "学案评价指标";
         document.getElementById("qeStepPlan").classList.toggle("is-on", planOn);
@@ -4692,9 +4837,27 @@
         document.getElementById("qePrev").hidden = planOn;
         document.getElementById("qeSave").hidden = planOn;
       }
+      function renderQualityBatch() {
+        if (!qeBatchBody || !qeDraft) return;
+        qeBatchBody.innerHTML = qeEditRowsHtml(qeCurrentList());
+        var planOn = qeStep === "plan";
+        document.getElementById("qeBatchStepTitle").textContent = planOn ? "教案评价指标" : "学案评价指标";
+        document.getElementById("qeBatchStepPlan").classList.toggle("is-on", planOn);
+        document.getElementById("qeBatchStepPlan").classList.toggle("is-done", !planOn);
+        document.getElementById("qeBatchStepGuide").classList.toggle("is-on", !planOn);
+        document.getElementById("qeBatchSteps").classList.toggle("is-guide", !planOn);
+        document.getElementById("qeBatchNext").hidden = !planOn;
+        document.getElementById("qeBatchPrev").hidden = planOn;
+        document.getElementById("qeBatchSave").hidden = planOn;
+      }
+      function renderQualityDraft() {
+        if (qeBatchMode) renderQualityBatch();
+        else renderQualityEdit();
+      }
       function openQualityEdit(id) {
         var row = qeFind(id);
         if (!row || !qePage) return;
+        qeBatchMode = false;
         qeEditId = id;
         qePreviewId = id;
         qeStep = "plan";
@@ -4754,7 +4917,7 @@
         }
         list.unshift({ id: "qe-custom-" + Date.now(), name: name, enabled: true });
         closeQualityAdd();
-        renderQualityEdit();
+        renderQualityDraft();
         toast("指标已新增");
       }
       function qePreviewListHtml(title, list) {
@@ -4783,6 +4946,56 @@
       function closeQualityPreview() {
         if (qePreviewMask) qePreviewMask.hidden = true;
       }
+      function openQualityBatch() {
+        var rows = qeSelectedRows();
+        if (!rows.length) {
+          toast("请先选择年级");
+          return;
+        }
+        if (!qeBatchMask) return;
+        qeBatchMode = true;
+        qeBatchIds = rows.map(function (row) { return row.id; });
+        qeEditId = null;
+        qeStep = "plan";
+        qeDraft = { plan: qeCloneItems(rows[0].plan), guide: qeCloneItems(rows[0].guide) };
+        var campus = rows[0].campus;
+        document.getElementById("qeBatchMeta").innerHTML =
+          '<span class="qe-batch-meta-label">' + ppEscape(campus) + " · 已选 " + rows.length + " 个年级</span>" +
+          rows.map(function (row) {
+            return '<span class="qe-chip">' + ppEscape(row.grade) + "</span>";
+          }).join("");
+        var note = document.getElementById("qeBatchNote");
+        if (note) note.hidden = !qeRowsDiffer(rows);
+        renderQualityBatch();
+        qeBatchMask.hidden = false;
+        var batchScroll = qeBatchMask.querySelector(".modal-b");
+        if (batchScroll) batchScroll.scrollTop = 0;
+      }
+      function closeQualityBatch() {
+        if (qeBatchMask) qeBatchMask.hidden = true;
+        if (qeAddMask) qeAddMask.hidden = true;
+        qeBatchMode = false;
+        qeBatchIds = [];
+        qeDraft = null;
+        qeStep = "plan";
+      }
+      function saveQualityBatch() {
+        if (!qeDraft || !qeBatchIds.length) return;
+        var campus = "";
+        var count = 0;
+        qeBatchIds.forEach(function (id) {
+          var row = qeFind(id);
+          if (!row) return;
+          campus = row.campus;
+          row.plan = qeCloneItems(qeDraft.plan);
+          row.guide = qeCloneItems(qeDraft.guide);
+          count += 1;
+        });
+        qeSelected = {};
+        closeQualityBatch();
+        renderQualityList();
+        toast("已为" + campus + " " + count + " 个年级保存质量评价");
+      }
 
       document.getElementById("qeBack").addEventListener("click", closeQualityEdit);
       document.getElementById("qeCancel").addEventListener("click", closeQualityEdit);
@@ -4804,14 +5017,22 @@
         qeStep = "guide";
         renderQualityEdit();
       });
-      if (qeEditBody) qeEditBody.addEventListener("click", function (e) {
-        var btn = e.target.closest("[data-qe-toggle]");
-        if (!btn || !qeDraft) return;
-        var id = btn.getAttribute("data-qe-toggle");
+      function qeToggleDraftItem(id) {
+        if (!qeDraft) return;
         qeCurrentList().forEach(function (item) {
           if (item.id === id) item.enabled = item.enabled === false;
         });
-        renderQualityEdit();
+        renderQualityDraft();
+      }
+      if (qeEditBody) qeEditBody.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-qe-toggle]");
+        if (!btn || !qeDraft) return;
+        qeToggleDraftItem(btn.getAttribute("data-qe-toggle"));
+      });
+      if (qeBatchBody) qeBatchBody.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-qe-toggle]");
+        if (!btn || !qeDraft) return;
+        qeToggleDraftItem(btn.getAttribute("data-qe-toggle"));
       });
       ["qeAddClose", "qeAddCancel"].forEach(function (id) {
         var el = document.getElementById(id);
@@ -4822,7 +5043,52 @@
       ["qeFilterCampus", "qeFilterGrade"].forEach(function (id) {
         var el = document.getElementById(id);
         if (!el) return;
-        el.addEventListener("change", renderQualityList);
+        el.addEventListener("change", function () {
+          qePruneSelection();
+          renderQualityList();
+        });
+      });
+      var qeCheckAll = document.getElementById("qeCheckAll");
+      if (qeCheckAll) qeCheckAll.addEventListener("change", function () {
+        var checked = !!qeCheckAll.checked;
+        qeVisibleRows().forEach(function (row) {
+          if (checked) qeSelected[row.id] = true;
+          else delete qeSelected[row.id];
+        });
+        renderQualityList();
+      });
+      if (qeBody) qeBody.addEventListener("change", function (e) {
+        var box = e.target.closest("[data-qe-check]");
+        if (!box) return;
+        var id = box.getAttribute("data-qe-check");
+        if (box.checked) qeSelected[id] = true;
+        else delete qeSelected[id];
+        qeSyncBatchBar();
+      });
+      var qeBatchBtn = document.getElementById("qeBatchBtn");
+      if (qeBatchBtn) qeBatchBtn.addEventListener("click", openQualityBatch);
+      ["qeBatchClose", "qeBatchCancel"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener("click", closeQualityBatch);
+      });
+      if (qeBatchMask) qeBatchMask.addEventListener("click", function (e) { if (e.target === qeBatchMask) closeQualityBatch(); });
+      document.getElementById("qeBatchNext").addEventListener("click", function () {
+        qeStep = "guide";
+        renderQualityBatch();
+      });
+      document.getElementById("qeBatchPrev").addEventListener("click", function () {
+        qeStep = "plan";
+        renderQualityBatch();
+      });
+      document.getElementById("qeBatchSave").addEventListener("click", saveQualityBatch);
+      document.getElementById("qeBatchAddBtn").addEventListener("click", openQualityAdd);
+      document.getElementById("qeBatchStepPlan").addEventListener("click", function () {
+        qeStep = "plan";
+        renderQualityBatch();
+      });
+      document.getElementById("qeBatchStepGuide").addEventListener("click", function () {
+        qeStep = "guide";
+        renderQualityBatch();
       });
       var qeShowAllInput = document.getElementById("qeShowAll");
       if (qeShowAllInput) qeShowAllInput.addEventListener("change", function () {
