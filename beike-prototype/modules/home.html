@@ -411,7 +411,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 20px 24px 40px;
+      padding: 12px 24px 0;
       position: relative;
     }
 
@@ -445,11 +445,11 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin-top: 12px;
+      margin-top: 4px;
     }
     .workspace-col { container-type: inline-size; }
     @container (max-width: 1080px) {
-      .gz-frame-wrap:not(.is-hist-open) .workspace { margin-top: 44px; }
+      .gz-frame-wrap:not(.is-hist-open) .workspace { margin-top: 50px; }
     }
 
     .mode-tabs {
@@ -462,7 +462,7 @@
       align-items: center;
       gap: 8px;
       min-width: 168px;
-      height: 40px;
+      height: 36px;
       padding: 0 16px;
       border: 1px solid #dfe5ee;
       border-radius: 8px;
@@ -495,23 +495,23 @@
       width: 100%;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
     .form-card {
       background: #f7f9fc;
       border: 1px solid #e3e9f2;
       border-radius: 12px;
-      padding: 20px 22px;
+      padding: 16px 20px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 12px;
     }
     .form-field { min-width: 0; }
     .form-label {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       color: #1f2937;
       font-size: 14px;
       font-weight: 600;
@@ -535,7 +535,7 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
-      min-height: 40px;
+      min-height: 36px;
       padding: 0 12px;
       border: 1px solid #dfe5ee;
       border-radius: 8px;
@@ -554,7 +554,7 @@
       align-items: center;
       gap: 8px;
       width: 100%;
-      height: 40px;
+      height: 36px;
       padding: 0 12px;
       border: 1px solid #dfe5ee;
       border-radius: 8px;
@@ -698,7 +698,7 @@
     .prompt {
       display: block;
       width: 100%;
-      min-height: 96px;
+      min-height: 72px;
       border: 0;
       border-radius: 8px;
       resize: none;
@@ -722,7 +722,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 4px 12px 12px;
+      padding: 2px 10px 10px;
     }
     .tool-wrap { position: relative; }
     .tool-btn {
@@ -800,7 +800,15 @@
     }
     .ref-del:hover { background: #f2f4f7; color: #344054; }
 
-    .form-actions { display: flex; }
+    .form-actions {
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+      display: flex;
+      margin-top: -12px;
+      padding: 12px 0 16px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 12px);
+    }
     .send-btn {
       flex: 1;
       display: inline-flex;
