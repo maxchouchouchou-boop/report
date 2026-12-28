@@ -1540,7 +1540,7 @@
     .ed-status b { font-weight: 500; color: #1f8a4c; }
 
     /* 方案 B：上方结果，下方 AI 对话 */
-    .ai-dock-head, .ai-dock-drag { display: none; }
+    .ai-dock-tools, .ai-dock-drag { display: none; }
     .ai-full[data-scheme="b"] .ai-full-body { flex-direction: column; }
     .ai-full[data-scheme="b"] .ai-right { order: 1; flex: 1 1 0; }
     .ai-full[data-scheme="b"] .ai-left {
@@ -1562,18 +1562,33 @@
       cursor: row-resize;
       z-index: 3;
     }
-    .ai-full[data-scheme="b"] .ai-dock-head {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      height: 36px;
-      padding: 0 max(16px, calc((100% - 860px) / 2));
-      cursor: pointer;
-      user-select: none;
+    .ai-full[data-scheme="b"] .ai-dock-drag::after {
+      content: "";
+      position: absolute;
+      left: 50%; top: 6px;
+      width: 36px; height: 3px;
+      margin-left: -18px;
+      border-radius: 2px;
+      background: #d5dce6;
     }
-    .ai-dock-title { display: inline-flex; align-items: center; gap: 6px; color: #1c2834; font-size: 13px; font-weight: 650; white-space: nowrap; }
-    .ai-dock-title i { width: 8px; height: 8px; border-radius: 50%; background: #376bff; }
-    .ai-dock-last { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #7a8796; font-size: 12px; }
+    .ai-full[data-scheme="b"] .ai-chat {
+      flex: 0 0 auto;
+      height: var(--ai-dock-h, 50px);
+      padding: 10px max(16px, calc((100% - 860px) / 2)) 6px;
+      gap: 12px;
+    }
+    .ai-full[data-scheme="b"] .ai-msg { max-width: 80%; }
+    .ai-full[data-scheme="b"] .ai-bubble { padding: 6px 12px; }
+    .ai-full[data-scheme="b"] .ai-think-card { padding: 6px 12px; gap: 2px; }
+    .ai-full[data-scheme="b"] .ai-merge { padding: 6px 12px; }
+    .ai-full[data-scheme="b"] .ai-composer {
+      padding: 6px max(16px, calc((100% - 860px) / 2)) 10px;
+    }
+    .ai-full[data-scheme="b"] .ai-composer-top { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .ai-full[data-scheme="b"] .ai-quick { margin-bottom: 0; flex: 0 1 auto; }
+    .ai-full[data-scheme="b"] .ai-quick button { height: 24px; padding: 0 9px; }
+    .ai-full[data-scheme="b"] .ai-dock-tools { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+    .ai-dock-last { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #7a8796; font-size: 12px; text-align: right; }
     .ai-dock-toggle {
       flex: 0 0 auto;
       height: 24px;
@@ -1585,23 +1600,12 @@
       font-size: 12px;
     }
     .ai-dock-toggle:hover { color: #2f6fed; border-color: #b7d0f8; }
-    .ai-full[data-scheme="b"] .ai-chat {
-      flex: 0 0 auto;
-      height: var(--ai-dock-h, 132px);
-      padding: 4px max(16px, calc((100% - 860px) / 2)) 10px;
-      gap: 8px;
-    }
-    .ai-full[data-scheme="b"] .ai-msg { max-width: 80%; }
-    .ai-full[data-scheme="b"] .ai-bubble { padding: 8px 12px; }
-    .ai-full[data-scheme="b"] .ai-merge { padding: 8px 12px; }
-    .ai-full[data-scheme="b"] .ai-composer {
-      padding: 8px max(16px, calc((100% - 860px) / 2)) 12px;
-    }
     .ai-full[data-scheme="b"] .ai-prompt-menu { left: max(16px, calc((100% - 860px) / 2)); right: auto; width: min(560px, calc(100% - 32px)); }
-    .ai-full[data-scheme="b"] .ai-input-wrap textarea { min-height: 0; height: 46px; box-sizing: border-box; padding-top: 13px; }
-    .ai-full[data-scheme="b"] .ai-input-send { bottom: 6px; }
+    .ai-full[data-scheme="b"] .ai-input-wrap textarea { min-height: 0; height: 38px; box-sizing: border-box; padding-top: 9px; padding-bottom: 6px; }
+    .ai-full[data-scheme="b"] .ai-input-send { width: 28px; height: 28px; right: 5px; bottom: 5px; }
     .ai-full[data-scheme="b"].is-dock-closed .ai-chat,
     .ai-full[data-scheme="b"].is-dock-closed .ai-dock-drag { display: none; }
+    .ai-full[data-scheme="b"].is-dock-closed .ai-composer { border-top: 0; padding-top: 8px; }
     .ai-full[data-scheme="b"]:not(.is-dock-closed) .ai-dock-last { visibility: hidden; }
 
     .ai-doc.is-kejian {
@@ -2394,11 +2398,6 @@
     <div class="ai-full-body">
       <section class="ai-left" id="aiLeft" aria-label="对话区">
         <div class="ai-dock-drag" id="aiDockDrag" title="拖动调整对话区高度"></div>
-        <div class="ai-dock-head" id="aiDockHead">
-          <span class="ai-dock-title"><i aria-hidden="true"></i>AI 备课助手</span>
-          <span class="ai-dock-last" id="aiDockLast"></span>
-          <button type="button" class="ai-dock-toggle" id="aiDockToggle" aria-expanded="true">收起对话</button>
-        </div>
         <div class="ai-switch" id="aiSwitch">
           <div class="ai-switch-item" id="aiUnitItem" hidden>
             <button type="button" class="ai-switch-btn" id="aiTabUnit" data-kind="unit">
@@ -2436,12 +2435,18 @@
         </div>
         <div class="ai-chat" id="aiChat"></div>
         <div class="ai-composer">
+          <div class="ai-composer-top">
           <div class="ai-quick" id="aiQuick">
             <button type="button" data-theme="校准目标">校准目标</button>
             <button type="button" data-theme="优化主线">优化主线</button>
             <button type="button" data-theme="调整活动">调整活动</button>
             <button type="button" data-theme="检查评价">检查评价</button>
             <button type="button" data-theme="重构作业">重构作业</button>
+          </div>
+          <div class="ai-dock-tools">
+            <span class="ai-dock-last" id="aiDockLast"></span>
+            <button type="button" class="ai-dock-toggle" id="aiDockToggle" aria-expanded="true">收起对话</button>
+          </div>
           </div>
           <div class="ai-prompt-menu" id="aiPromptMenu" hidden></div>
           <div class="ai-input-wrap">
@@ -4132,7 +4137,7 @@
         aiDockToggle.setAttribute("aria-expanded", closed ? "false" : "true");
         if (!closed) aiChat.scrollTop = aiChat.scrollHeight;
       }
-      document.getElementById("aiDockHead").addEventListener("click", function () {
+      aiDockToggle.addEventListener("click", function () {
         setDockClosed(!aiFull.classList.contains("is-dock-closed"));
       });
       new MutationObserver(function () {
@@ -4146,7 +4151,7 @@
         var startH = aiChat.getBoundingClientRect().height;
         function move(ev) {
           var max = Math.max(120, window.innerHeight * 0.5);
-          var h = Math.min(max, Math.max(72, startH + (startY - ev.clientY)));
+          var h = Math.min(max, Math.max(40, startH + (startY - ev.clientY)));
           aiFull.style.setProperty("--ai-dock-h", h + "px");
         }
         function up() {
