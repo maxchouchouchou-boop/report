@@ -700,7 +700,7 @@
         var s = document.createElement("script");
         var host = location.hostname || "";
         var useCdn = /htmlpreview\.github\.io/i.test(host) || /raw\.githack\.com/i.test(host) || location.protocol === "data:";
-        s.src = useCdn ? CDN_DOCS : "module-docs.js";
+        s.src = useCdn ? CDN_DOCS : "module-docs.js?v=__DOCS_VERSION__";
         s.async = false;
         s.onload = function () { done(); };
         s.onerror = function () {
@@ -1044,6 +1044,7 @@
         if (modalHost && modalHost.classList.contains("is-modal-cover")) {
           try { modalHost.contentWindow.__analysisCloseModals(); } catch (err) {}
           modalHost.classList.remove("is-modal-cover");
+          modalHost.removeAttribute("style");
         }
         if (inBeike()) {
           var view = MODULES[state.view] ? state.view : "home";

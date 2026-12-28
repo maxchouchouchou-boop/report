@@ -10,6 +10,7 @@ preview.shell.html 是壳模板。preview.html 是自包含入口：
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import subprocess
@@ -246,7 +247,8 @@ def build_preview() -> None:
     if not SHELL.exists():
         raise SystemExit("preview.shell.html missing")
     shell = inline_stylesheets(SHELL.read_text(encoding="utf-8"))
-    build_module_docs()
+    docs = build_module_docs()
+    shell = shell.replace("__DOCS_VERSION__", hashlib.sha1(docs.encode("utf-8")).hexdigest()[:12])
     if "window.MODULE_DOCS =" in shell:
         raise SystemExit("preview.shell.html already contains MODULE_DOCS assignment; keep it as the shell template")
     if "ensureModuleDocs" not in shell:

@@ -326,6 +326,7 @@
         if (modalHost && modalHost.classList.contains("is-modal-cover")) {
           try { modalHost.contentWindow.__analysisCloseModals(); } catch (err) {}
           modalHost.classList.remove("is-modal-cover");
+          modalHost.removeAttribute("style");
         }
         if (inBeike()) {
           var view = MODULES[state.view] ? state.view : "home";
