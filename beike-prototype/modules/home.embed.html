@@ -449,30 +449,48 @@
       align-items: center;
       margin-top: 12px;
     }
+    .workspace-col { container-type: inline-size; }
+    @container (max-width: 1080px) {
+      .gz-frame-wrap:not(.is-hist-open) .workspace { margin-top: 44px; }
+    }
 
     .mode-tabs {
-      display: inline-flex;
-      background: #eef1f6;
-      border-radius: 10px;
-      padding: 4px;
-      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
     }
     .mode-tab {
-      min-width: 156px;
-      height: 42px;
-      padding: 0 28px;
-      border: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 168px;
+      height: 40px;
+      padding: 0 16px;
+      border: 1px solid #dfe5ee;
       border-radius: 8px;
-      background: transparent;
-      color: #5b6575;
-      font-size: 15px;
-      font-weight: 500;
-    }
-    .mode-tab.is-on {
       background: #fff;
+      color: #344054;
+      font-size: 14px;
+    }
+    .mode-tab::before {
+      content: "";
+      box-sizing: border-box;
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      border: 1.5px solid #c3cddb;
+      border-radius: 50%;
+      background: #fff;
+    }
+    .mode-tab:hover { border-color: #c3cfe0; }
+    .mode-tab.is-on {
+      border-color: #376bff;
+      background: #f2f6ff;
       color: #376bff;
-      font-weight: 650;
-      box-shadow: 0 1px 2px rgba(28, 40, 52, 0.06);
+      font-weight: 600;
+    }
+    .mode-tab.is-on::before {
+      border: 4px solid #376bff;
     }
 
     .composer {
@@ -1682,13 +1700,15 @@
             历史记录
           </button>
           <div class="workspace">
-          <div class="mode-tabs" role="tablist" aria-label="教学设计类型">
-            <button type="button" class="mode-tab is-on" role="tab" aria-selected="true" data-mode="lesson">课时教学设计</button>
-            <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="unit">单元教学设计</button>
-          </div>
-
           <section class="composer" id="panelLesson" aria-label="课时教学设计">
             <div class="form-card">
+                <div class="form-field" id="modeField">
+                  <div class="form-label" id="modeLabel"><span class="req" aria-hidden="true">*</span>设计类型</div>
+                  <div class="mode-tabs" role="radiogroup" aria-labelledby="modeLabel">
+                    <button type="button" class="mode-tab is-on" role="radio" aria-checked="true" data-mode="lesson">课时教学设计</button>
+                    <button type="button" class="mode-tab" role="radio" aria-checked="false" data-mode="unit">单元教学设计</button>
+                  </div>
+                </div>
                 <div class="form-field">
                   <div class="form-label" id="contentField"><span class="req" aria-hidden="true">*</span>教学内容<svg class="form-info" viewBox="0 0 24 24" fill="none" role="img" aria-label="从备课内容中选择到末级课时"><title>从备课内容中选择到末级课时</title><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/></svg></div>
                   <div class="dd" id="contentDd">
@@ -2262,8 +2282,17 @@
         document.querySelectorAll(".mode-tab").forEach(function (btn) {
           var on = btn.getAttribute("data-mode") === next;
           btn.classList.toggle("is-on", on);
-          btn.setAttribute("aria-selected", on ? "true" : "false");
+          btn.setAttribute("aria-checked", on ? "true" : "false");
         });
+        var modeCard = (next === "unit" ? panelUnit : panelLesson).querySelector(".form-card");
+        var modeField = document.getElementById("modeField");
+        if (modeField.parentNode !== modeCard) {
+          var focused = modeField.contains(document.activeElement) ? document.activeElement : null;
+          modeCard.insertBefore(modeField, modeCard.firstChild);
+          panelLesson.hidden = next !== "lesson";
+          panelUnit.hidden = next !== "unit";
+          if (focused) focused.focus();
+        }
         panelLesson.hidden = next !== "lesson";
         panelUnit.hidden = next !== "unit";
         closeAllDd();
