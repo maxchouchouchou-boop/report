@@ -2031,10 +2031,10 @@
       table-layout: fixed;
       width: 100%;
     }
+    table[data-table="quality"] th:nth-child(3),
+    table[data-table="quality"] td:nth-child(3),
     table[data-table="quality"] th:nth-child(4),
-    table[data-table="quality"] td:nth-child(4),
-    table[data-table="quality"] th:nth-child(5),
-    table[data-table="quality"] td:nth-child(5) { width: 32%; }
+    table[data-table="quality"] td:nth-child(4) { width: 36%; }
     table[data-table="quality"] td { vertical-align: middle; }
     table[data-table="quality"] td.ops { text-align: left; }
     table[data-table="quality"] td.ops button { padding: 0 12px 0 0; }
@@ -2504,10 +2504,9 @@
         <div class="toolbar">
           <div class="tpl-filters">
             <select class="scheme-group" id="tplFilterCampus" aria-label="适用校区">
-              <option value="" selected>全部校区</option>
-              <option>本部校区</option>
-              <option>东校区</option>
-              <option>西校区</option>
+              <option selected>校区1</option>
+              <option>校区2</option>
+              <option>校区3</option>
             </select>
             <select class="scheme-group" id="tplFilterGrade" aria-label="适用年级">
               <option value="" selected>全部年级</option>
@@ -2558,10 +2557,9 @@
         <div class="toolbar">
           <div class="qe-filters">
             <select class="scheme-group" id="qeFilterCampus" aria-label="校区">
-              <option value="" selected>全部校区</option>
-              <option>本部校区</option>
-              <option>东校区</option>
-              <option>西校区</option>
+              <option selected>校区1</option>
+              <option>校区2</option>
+              <option>校区3</option>
             </select>
             <select class="scheme-group" id="qeFilterGrade" aria-label="年级">
               <option value="" selected>全部年级</option>
@@ -2574,7 +2572,7 @@
             </select>
             <label class="qe-show-all">
               <input type="checkbox" id="qeShowAll" />
-              全部展示
+              全部展开
             </label>
           </div>
         </div>
@@ -2583,7 +2581,6 @@
             <thead>
               <tr>
                 <th style="width:64px">序号</th>
-                <th style="width:110px">校区</th>
                 <th style="width:100px">年级</th>
                 <th>教案评价指标</th>
                 <th>学案评价指标</th>
@@ -2751,9 +2748,9 @@
           <label for="tplCampusInput"><span class="req">*</span>适用校区</label>
           <select id="tplCampusInput">
             <option value="">请选择适用校区</option>
-            <option>本部校区</option>
-            <option>东校区</option>
-            <option>西校区</option>
+            <option>校区1</option>
+            <option>校区2</option>
+            <option>校区3</option>
           </select>
           <div class="tpl-lock-note" id="tplCampusLock" hidden>系统模板适用全部校区，不可修改</div>
           <div class="tpl-err" id="tplCampusErr" hidden>请选择适用校区</div>
@@ -3874,7 +3871,7 @@
       }
 
       /* —— 备课模板管理：列表 + 新增 / 预览 / 编辑 / 删除 —— */
-      var TPL_CAMPUSES = ["本部校区", "东校区", "西校区"];
+      var TPL_CAMPUSES = ["校区1", "校区2", "校区3"];
       var TPL_GRADES = ["一年级", "二年级", "三年级", "四年级", "五年级", "六年级"];
       var TPL_SUBJECTS = ["语文", "数学", "英语", "道德与法治", "科学"];
       var lessonTemplates = [
@@ -3921,7 +3918,7 @@
           id: "tpl-yuwen-1",
           enabled: true,
           name: "小学语文教案模板",
-          campus: "本部校区",
+          campus: "校区1",
           grade: "一年级",
           subject: "语文",
           fileName: "一年级语文教案模板.docx",
@@ -3933,7 +3930,7 @@
           id: "tpl-math-4",
           enabled: true,
           name: "小学数学教案模板",
-          campus: "东校区",
+          campus: "校区2",
           grade: "四年级",
           subject: "数学",
           fileName: "四年级数学教案模板.docx",
@@ -3945,7 +3942,7 @@
           id: "tpl-read-6",
           enabled: true,
           name: "阅读课教案模板",
-          campus: "西校区",
+          campus: "校区3",
           grade: "六年级",
           subject: "语文",
           fileName: "六年级阅读课教案模板.docx",
@@ -4587,7 +4584,7 @@
           return { id: item.id, name: item.name, enabled: item.enabled !== false };
         });
       }
-      var QE_CAMPUSES = ["本部校区", "东校区", "西校区"];
+      var QE_CAMPUSES = ["校区1", "校区2", "校区3"];
       var QE_GRADES = ["七年级", "八年级", "九年级", "十年级", "十一年级", "十二年级"];
       var qualityRows = [];
       QE_CAMPUSES.forEach(function (campus, campusIndex) {
@@ -4658,7 +4655,6 @@
         qeBody.innerHTML = rows.map(function (row, i) {
           return "<tr>" +
             "<td>" + (i + 1) + "</td>" +
-            "<td>" + ppEscape(row.campus) + "</td>" +
             "<td>" + ppEscape(row.grade) + "</td>" +
             "<td>" + qeChipsHtml(row.plan, row.id, "plan") + "</td>" +
             "<td>" + qeChipsHtml(row.guide, row.id, "guide") + "</td>" +
