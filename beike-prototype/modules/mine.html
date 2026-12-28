@@ -1044,6 +1044,36 @@
     .file-ico.ppt { background: linear-gradient(180deg,#ff9a5b,#e6862f); }
     .file-ico.pdf { background: linear-gradient(180deg,#ff7b7b,#e14b4b); }
     .file-ico.vod { background: linear-gradient(180deg,#9b7bff,#6b4de8); }
+    .file-ico.link { background: linear-gradient(180deg,#3cc8b4,#14998a); }
+    .file-ico.link svg { width: 22px; height: 22px; display: block; }
+    .mini-ico.link svg { width: 14px; height: 14px; }
+    .res-link-src { color: #11857a; margin-right: 12px; }
+    .res-link-open { display: inline-block; width: 13px; height: 13px; margin-left: 6px; color: var(--gz-ink-3); vertical-align: -1px; }
+    .export-link-note { margin-left: 8px; font-size: 12px; color: var(--gz-ink-3); }
+
+    /* 添加链接 */
+    .dlg.link-dlg { width: min(520px, 100%); }
+    .link-form { display: flex; flex-direction: column; gap: 16px; }
+    .link-field { display: flex; flex-direction: column; gap: 6px; }
+    .link-field[hidden] { display: none !important; }
+    .link-field label { font-size: 13px; color: var(--gz-ink-2); font-weight: 600; }
+    .link-field label .req { color: var(--gz-bad); margin-right: 2px; }
+    .link-url-row { display: flex; gap: 8px; }
+    .link-input {
+      flex: 0 0 auto; min-width: 0; width: 100%; height: 36px; box-sizing: border-box;
+      padding: 0 10px; border: 1px solid var(--gz-line-strong); border-radius: 6px;
+      background: #fff; color: var(--gz-ink); font-size: 13px;
+    }
+    .link-url-row .link-input { flex: 1; }
+    .link-input:focus { outline: none; border-color: var(--gz-blue); box-shadow: 0 0 0 3px var(--gz-blue-soft); }
+    .link-input.is-error { border-color: var(--gz-bad); }
+    .link-try { flex: 0 0 auto; height: 36px; }
+    .link-try:disabled { opacity: .45; cursor: not-allowed; }
+    .link-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--gz-ink-3); }
+    .link-hint.is-error { color: var(--gz-bad); }
+    .link-hint.is-ok { color: var(--gz-ok); }
+    .link-sample { border: 0; padding: 0; background: transparent; color: var(--gz-blue); font-size: 12px; cursor: pointer; }
+    .link-sample[hidden] { display: none !important; }
     .res-row-main { min-width: 0; }
     .res-row-title {
       font-size: 14px;
@@ -1616,6 +1646,7 @@
           </div>
         </div>
         <button type="button" role="menuitem" data-add="上传本地文件">上传本地文件</button>
+        <button type="button" role="menuitem" data-add="添加链接">添加链接</button>
       </div>
     </div>
     <button type="button" class="btn-ai js-ai">AI 备课</button>
@@ -1754,6 +1785,37 @@
     </div>
   </div>
 
+  <!-- 添加链接 -->
+  <div class="dlg-mask" id="dlgLink" aria-hidden="true">
+    <div class="dlg link-dlg" role="dialog" aria-modal="true" aria-labelledby="dlgLinkTitle">
+      <div class="dlg-h">
+        <span id="dlgLinkTitle">添加链接</span>
+        <button type="button" class="xbtn" data-close="dlgLink" aria-label="关闭"><svg viewBox="0 0 24 24" fill="none"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      </div>
+      <div class="dlg-b">
+        <div class="link-form">
+          <div class="link-field" id="linkUrlField">
+            <label for="linkUrl"><span class="req">*</span>链接地址</label>
+            <div class="link-url-row">
+              <input type="url" class="link-input" id="linkUrl" placeholder="粘贴课件链接，如 https://example.com/courseware.html" autocomplete="off" />
+              <button type="button" class="btn link-try" id="btnLinkTry" disabled>试打开</button>
+            </div>
+            <p class="link-hint" id="linkUrlHint">支持 http:// 或 https:// 开头的网页链接。<button type="button" class="link-sample" id="btnLinkSample">填入示例链接</button></p>
+          </div>
+          <div class="link-field">
+            <label for="linkName"><span class="req">*</span>资源名称</label>
+            <input type="text" class="link-input" id="linkName" maxlength="50" placeholder="如：《春》互动课件" autocomplete="off" />
+            <p class="link-hint" id="linkNameHint">识别到网页标题时会自动填入，也可以手动修改。</p>
+          </div>
+        </div>
+      </div>
+      <div class="dlg-f">
+        <button type="button" class="btn" data-close="dlgLink">取消</button>
+        <button type="button" class="btn btn-primary" id="btnLinkOk">确定</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 图4 新建在线文档 -->
   <div class="dlg-mask" id="dlgNewDoc" aria-hidden="true">
     <div class="dlg sm" role="dialog" aria-modal="true" aria-labelledby="dlgNewDocTitle">
@@ -1836,7 +1898,7 @@
       </div>
       <div class="dlg-f">
         <button type="button" class="btn" data-close="dlgExport">取消</button>
-        <button type="button" class="btn btn-primary" data-close="dlgExport">确定</button>
+        <button type="button" class="btn btn-primary" data-close="dlgExport" id="btnExportOk">确定</button>
       </div>
     </div>
   </div>
@@ -1932,6 +1994,13 @@
         return out;
       }
       function toast(msg) {
+        /* 方案 B 全屏或弹窗挂在壳层时，提示也要浮到壳层上才看得见 */
+        var host = canUseParentOverlay() ? window.parent.document.getElementById("beikeOverlayHost") : null;
+        if (host && host.querySelector(".b-prep-full.is-open, .dlg-mask.is-open, .drawer.is-open")) {
+          host.appendChild(toastEl);
+        } else if (toastEl.parentNode !== document.body) {
+          document.body.appendChild(toastEl);
+        }
         toastEl.textContent = msg;
         toastEl.hidden = false;
         clearTimeout(toastTimer);
@@ -1955,12 +2024,14 @@
         return null;
       }
       function icoClass(t) {
+        if (t === "link") return "link";
         if (t === "ppt") return "ppt";
         if (t === "pdf") return "pdf";
         if (t === "vod") return "vod";
         return "doc";
       }
       function icoText(t) {
+        if (t === "link") return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         if (t === "ppt") return "PPT";
         if (t === "pdf") return "PDF";
         if (t === "vod") return "VOD";
@@ -2025,6 +2096,7 @@
             if (label === "引用集备共案") openDlg("dlgCollective");
             else if (label === "选择我的资源") openDlg("dlgMineRes");
             else if (label === "上传本地文件") openDlg("dlgUpload");
+            else if (label === "添加链接") openLinkDlg("add");
           });
         });
         if (sub) {
@@ -2052,11 +2124,15 @@
         resCount.textContent = "| 共" + list.length + "份" + state.resType;
         syncEmptyTitle();
         resList.innerHTML = list.map(function (r, idx) {
-          return '<div class="res-row" data-idx="' + idx + '" role="button" tabindex="0" title="点击进入在线编辑">' +
+          var isLink = r.type === "link";
+          var rowTitle = isLink ? "在新标签页打开：" + r.url : "点击进入在线编辑";
+          var openIco = isLink ? '<svg class="res-link-open" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' : "";
+          var src = isLink ? '<span class="res-link-src">链接 · ' + escapeHtml(linkHost(r.url)) + '</span>' : "";
+          return '<div class="res-row" data-idx="' + idx + '" role="button" tabindex="0" title="' + escapeHtml(rowTitle) + '">' +
             '<div class="file-ico ' + icoClass(r.type) + '">' + icoText(r.type) + '</div>' +
             '<div class="res-row-main">' +
-              '<div class="res-row-title">' + escapeHtml(r.name) + '</div>' +
-              '<div class="res-row-meta">更新时间：' + escapeHtml(r.time) + '</div>' +
+              '<div class="res-row-title">' + escapeHtml(r.name) + openIco + '</div>' +
+              '<div class="res-row-meta">' + src + '更新时间：' + escapeHtml(r.time) + '</div>' +
             '</div>' +
             '<div class="res-row-ops">' +
               '<button type="button" class="res-icon-btn is-danger" data-op="del" aria-label="删除" title="删除">' +
@@ -2073,6 +2149,8 @@
                 '</button>' +
                 '<div class="res-more-menu" role="menu" hidden>' +
                   '<button type="button" role="menuitem" data-op="rename">重命名</button>' +
+                  (isLink ? '<button type="button" role="menuitem" data-op="edit-link">修改链接</button>' +
+                    '<button type="button" role="menuitem" data-op="copy-link">复制链接</button>' : "") +
                 '</div>' +
               '</div>' +
             '</div></div>';
@@ -2228,6 +2306,8 @@
           "#beikeOverlayHost .ai-mask{pointer-events:auto;z-index:60 !important;}" +
           "#beikeOverlayHost .ai-mask.is-open{display:flex !important;}" +
           "#beikeOverlayHost .add-menu,#beikeOverlayHost .add-submenu{z-index:40 !important;}" +
+          "#beikeOverlayHost .toast{z-index:80 !important;pointer-events:none;}" +
+          "#beikeOverlayHost .toast[hidden]{display:none !important;}" +
           "#mineSchemeFloat{position:fixed;z-index:320;cursor:grab;touch-action:none;user-select:none;}" +
           "#mineSchemeFloat.is-dragging{cursor:grabbing;}";
       }
@@ -2639,7 +2719,10 @@
         var body = findEl("exportBody") || document.getElementById("exportBody");
         if (!body) return;
         body.innerHTML = rows.map(function (r) {
-          return '<tr><td><input type="checkbox" class="chk" checked /></td><td><div class="file-cell"><span class="mini-ico file-ico ' + icoClass(r.type) + '">' + icoText(r.type) + '</span>' + escapeHtml(r.name) + '</div></td><td>' + escapeHtml(r.time) + '</td><td>' + escapeHtml(r.kind || state.resType) + '</td></tr>';
+          var isLink = r.type === "link";
+          var chk = isLink ? '<input type="checkbox" class="chk" checked data-link-url="' + escapeHtml(r.url) + '" data-link-name="' + escapeHtml(r.name) + '" />' : '<input type="checkbox" class="chk" checked />';
+          var note = isLink ? '<span class="export-link-note">导出为网址快捷方式</span>' : "";
+          return '<tr><td>' + chk + '</td><td><div class="file-cell"><span class="mini-ico file-ico ' + icoClass(r.type) + '">' + icoText(r.type) + '</span>' + escapeHtml(r.name) + note + '</div></td><td>' + escapeHtml(r.time) + '</td><td>' + escapeHtml(r.kind || state.resType) + '</td></tr>';
         }).join("");
       }
 
@@ -2699,6 +2782,7 @@
           if (label === "引用集备共案") openDlg("dlgCollective");
           else if (label === "选择我的资源") openDlg("dlgMineRes");
           else if (label === "上传本地文件") openDlg("dlgUpload");
+          else if (label === "添加链接") openLinkDlg("add");
           return;
         }
 
@@ -2978,11 +3062,20 @@
           }
           closeResMoreMenus();
           if (op === "del") { list.splice(idx, 1); renderResources(); toast("已删除"); }
-          else if (op === "rename") toast("重命名（示意）");
+          else if (op === "rename") {
+            if (list[idx] && list[idx].type === "link") openLinkDlg("rename", list[idx]);
+            else toast("重命名（示意）");
+          }
+          else if (op === "edit-link") openLinkDlg("edit", list[idx]);
+          else if (op === "copy-link") copyLink(list[idx].url, row.ownerDocument);
           return;
         }
 
         closeResMoreMenus();
+        if (list[idx] && list[idx].type === "link") {
+          openLinkTab(list[idx].url, row.ownerDocument);
+          return;
+        }
         toast("进入在线编辑（示意）：" + ((list[idx] && list[idx].name) || "文档"));
       });
 
@@ -2994,9 +3087,194 @@
         row.click();
       });
 
-      document.addEventListener("click", function (e) {
+      function onOutsideResMore(e) {
         if (e.target.closest && e.target.closest(".res-more")) return;
         closeResMoreMenus();
+      }
+      document.addEventListener("click", onOutsideResMore);
+      try {
+        if (canUseParentOverlay()) window.parent.document.addEventListener("click", onOutsideResMore);
+      } catch (err) {}
+
+      /* —— 链接资源 —— */
+      var LINK_SAMPLE = { url: "https://example.com/courseware/chun.html", title: "《春》互动课件" };
+      var linkDlg = document.getElementById("dlgLink");
+      var linkUrlInput = document.getElementById("linkUrl");
+      var linkNameInput = document.getElementById("linkName");
+      var linkUrlHint = document.getElementById("linkUrlHint");
+      var linkNameHint = document.getElementById("linkNameHint");
+      var linkTryBtn = document.getElementById("btnLinkTry");
+      var linkSampleBtn = document.getElementById("btnLinkSample");
+      var linkUrlField = document.getElementById("linkUrlField");
+      var linkDlgTitle = document.getElementById("dlgLinkTitle");
+      var linkMode = "add";
+      var linkTarget = null;
+      var linkAutoName = "";
+
+      function parseLink(raw) {
+        var v = String(raw || "").trim();
+        if (!v || /\s/.test(v)) return null;
+        if (!/^https?:\/\//i.test(v)) {
+          if (/^[a-z][a-z0-9+.-]*:/i.test(v) && !/^[^/:]+:\d+/.test(v)) return null;
+          v = "https://" + v;
+        }
+        try {
+          var u = new URL(v);
+          if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+          if (u.hostname.indexOf(".") < 1 && u.hostname !== "localhost") return null;
+          return u;
+        } catch (err) { return null; }
+      }
+      function linkHost(url) {
+        var u = parseLink(url);
+        return u ? u.hostname.replace(/^www\./, "") : url;
+      }
+      function openLinkTab(url, doc) {
+        var u = parseLink(url);
+        if (!u) return;
+        var win = (doc && doc.defaultView) || window;
+        win.open(u.href, "_blank", "noopener,noreferrer");
+      }
+      function copyLink(url, doc) {
+        doc = doc || document;
+        function fallback() {
+          var ta = doc.createElement("textarea");
+          ta.value = url;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          doc.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = doc.execCommand("copy"); } catch (err) {}
+          doc.body.removeChild(ta);
+          toast(ok ? "链接已复制" : "复制失败，请手动复制：" + url);
+        }
+        var nav = doc.defaultView && doc.defaultView.navigator;
+        if (nav && nav.clipboard && nav.clipboard.writeText) {
+          nav.clipboard.writeText(url).then(function () { toast("链接已复制"); }, fallback);
+        } else fallback();
+      }
+      function guessLinkTitle(u) {
+        if (u.href === LINK_SAMPLE.url) return LINK_SAMPLE.title;
+        var q = u.searchParams.get("title");
+        if (q) return q.slice(0, 50);
+        var seg = u.pathname.split("/").filter(Boolean).pop() || "";
+        try { seg = decodeURIComponent(seg); } catch (err) {}
+        seg = seg.replace(/\.html?$/i, "");
+        if (!seg || /^(index|home|default|view|share|p|s)$/i.test(seg) || !/[\u4e00-\u9fa5]/.test(seg)) return "";
+        return seg.slice(0, 50);
+      }
+      function setLinkHint(el, input, text, kind) {
+        var msg = el.querySelector(".link-hint-text");
+        if (!msg) {
+          msg = el.ownerDocument.createElement("span");
+          msg.className = "link-hint-text";
+          var first = el.firstChild;
+          if (first && first.nodeType === 3) el.removeChild(first);
+          el.insertBefore(msg, el.firstChild);
+        }
+        msg.textContent = text;
+        el.classList.toggle("is-error", kind === "error");
+        el.classList.toggle("is-ok", kind === "ok");
+        input.classList.toggle("is-error", kind === "error");
+      }
+      function syncLinkUrl(strict) {
+        var raw = linkUrlInput.value.trim();
+        var u = parseLink(raw);
+        linkTryBtn.disabled = !u;
+        linkSampleBtn.hidden = linkMode !== "add" || !!raw;
+        if (!raw) {
+          setLinkHint(linkUrlHint, linkUrlInput, strict ? "请填写链接地址。" : "支持 http:// 或 https:// 开头的网页链接。", strict ? "error" : "");
+          return null;
+        }
+        if (!u) {
+          setLinkHint(linkUrlHint, linkUrlInput, "链接格式不正确，请检查后重新粘贴。", "error");
+          return null;
+        }
+        setLinkHint(linkUrlHint, linkUrlInput, "链接格式正确，来源：" + linkHost(u.href), "ok");
+        var current = linkNameInput.value.trim();
+        if (linkMode === "add" && (!current || current === linkAutoName)) {
+          linkAutoName = guessLinkTitle(u);
+          linkNameInput.value = linkAutoName;
+          setLinkHint(linkNameHint, linkNameInput,
+            linkAutoName ? "已根据网页标题自动填入，可修改。" : "未识别到网页标题，请手动填写。",
+            linkAutoName ? "ok" : "");
+        }
+        return u;
+      }
+      function openLinkDlg(mode, target) {
+        linkMode = mode;
+        linkTarget = target || null;
+        linkAutoName = "";
+        linkDlgTitle.textContent = mode === "edit" ? "修改链接" : mode === "rename" ? "重命名" : "添加链接";
+        linkUrlField.hidden = mode === "rename";
+        linkUrlInput.value = target ? target.url : "";
+        linkNameInput.value = target ? target.name : "";
+        setLinkHint(linkNameHint, linkNameInput,
+          mode === "add" ? "识别到网页标题时会自动填入，也可以手动修改。" : "最多 50 个字。", "");
+        syncLinkUrl(false);
+        openDlg("dlgLink");
+        setTimeout(function () {
+          var focusEl = mode === "rename" ? linkNameInput : linkUrlInput;
+          focusEl.focus();
+          if (mode === "rename") focusEl.select();
+        }, 0);
+      }
+      linkUrlInput.addEventListener("input", function () { syncLinkUrl(false); });
+      linkUrlInput.addEventListener("blur", function () {
+        var u = parseLink(linkUrlInput.value);
+        if (u && !/^https?:\/\//i.test(linkUrlInput.value.trim())) linkUrlInput.value = u.href;
+      });
+      linkNameInput.addEventListener("input", function () {
+        if (linkNameInput.classList.contains("is-error")) setLinkHint(linkNameHint, linkNameInput, "最多 50 个字。", "");
+      });
+      linkSampleBtn.addEventListener("click", function () {
+        linkUrlInput.value = LINK_SAMPLE.url;
+        syncLinkUrl(false);
+      });
+      linkTryBtn.addEventListener("click", function () {
+        var u = syncLinkUrl(true);
+        if (u) openLinkTab(u.href, linkDlg.ownerDocument);
+      });
+      function submitLink() {
+        var u = linkMode === "rename" ? parseLink(linkTarget.url) : syncLinkUrl(true);
+        var name = linkNameInput.value.trim();
+        if (!name) setLinkHint(linkNameHint, linkNameInput, "请填写资源名称。", "error");
+        if (!u) { linkUrlInput.focus(); return; }
+        if (!name) { linkNameInput.focus(); return; }
+        var time = "2026-12-28 10:30";
+        closeDlg("dlgLink");
+        if (linkMode === "add") {
+          addResource({ name: name, type: "link", url: u.href, time: time, kind: state.resType });
+          return;
+        }
+        linkTarget.url = u.href;
+        linkTarget.name = name;
+        linkTarget.time = time;
+        renderResources();
+        toast(linkMode === "rename" ? "已重命名" : "链接已更新");
+      }
+      document.getElementById("btnLinkOk").addEventListener("click", submitLink);
+      [linkUrlInput, linkNameInput].forEach(function (input) {
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); submitLink(); }
+        });
+      });
+      document.getElementById("btnExportOk").addEventListener("click", function () {
+        var body = findEl("exportBody");
+        var picked = body ? body.querySelectorAll("input[data-link-url]:checked") : [];
+        if (!picked.length) return;
+        Array.prototype.forEach.call(picked, function (chk) {
+          var doc = chk.ownerDocument;
+          var blob = new Blob(["[InternetShortcut]\r\nURL=" + chk.getAttribute("data-link-url") + "\r\n"], { type: "application/internet-shortcut" });
+          var a = doc.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = chk.getAttribute("data-link-name").replace(/[\\/:*?"<>|]/g, "_") + ".url";
+          doc.body.appendChild(a);
+          a.click();
+          doc.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        });
+        toast("已导出 " + picked.length + " 个链接快捷方式");
       });
 
       document.querySelectorAll("[data-rail]").forEach(function (btn) {
@@ -3031,7 +3309,7 @@
         closeAi();
         closeProgressDrawer();
         closeBPrepFull();
-        ["dlgCollective", "dlgMineRes", "dlgUpload", "dlgNewDoc", "dlgReflect", "dlgExport"].forEach(function (id) {
+        ["dlgCollective", "dlgMineRes", "dlgUpload", "dlgNewDoc", "dlgLink", "dlgReflect", "dlgExport"].forEach(function (id) {
           var el = findEl(id);
           if (el && el.classList.contains("is-open")) closeDlg(id);
         });
