@@ -1972,7 +1972,16 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      padding: 2px 0;
+      padding: 0;
+    }
+    .qe-fold.is-collapsed {
+      flex-wrap: nowrap;
+      min-height: 22px;
+    }
+    .qe-fold-summary {
+      color: #344054;
+      font-size: 13px;
+      white-space: nowrap;
     }
     .qe-fold-btn {
       border: 0;
@@ -1991,7 +2000,11 @@
     table[data-table="quality"] td:nth-child(3),
     table[data-table="quality"] th:nth-child(4),
     table[data-table="quality"] td:nth-child(4) { width: 36%; }
-    table[data-table="quality"] td { vertical-align: middle; }
+    table[data-table="quality"] td {
+      vertical-align: middle;
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
     table[data-table="quality"] td.ops { text-align: left; }
     table[data-table="quality"] td.ops button { padding: 0 12px 0 0; }
     .qe-page {
@@ -4500,7 +4513,6 @@
         return (list || []).filter(function (item) { return item.enabled !== false; }).map(function (item) { return item.name; });
       }
       var qeOpenCells = {};
-      var QE_CHIP_LIMIT = 2;
       function qeCellKey(id, kind) {
         return id + ":" + kind;
       }
@@ -4508,14 +4520,17 @@
         var names = qeEnabledNames(list);
         if (!names.length) return '<span class="qe-empty-rule">暂无启用指标</span>';
         var open = !!qeOpenCells[qeCellKey(rowId, kind)];
-        var shown = open || names.length <= QE_CHIP_LIMIT ? names : names.slice(0, QE_CHIP_LIMIT);
-        var html = '<div class="qe-fold">' + shown.map(function (name) {
+        if (!open && names.length > 1) {
+          return '<div class="qe-fold is-collapsed">' +
+            '<span class="qe-fold-summary">已启用 ' + names.length + " 项</span>" +
+            '<button type="button" class="qe-fold-btn" data-qe-fold="' + rowId + '" data-qe-kind="' + kind + '">展开</button>' +
+          "</div>";
+        }
+        var html = '<div class="qe-fold">' + names.map(function (name) {
           return '<span class="qe-chip">' + ppEscape(name) + "</span>";
         }).join("");
-        if (names.length > QE_CHIP_LIMIT) {
-          html += '<button type="button" class="qe-fold-btn" data-qe-fold="' + rowId + '" data-qe-kind="' + kind + '">' +
-            (open ? "收起" : ("展开全部（" + names.length + "）")) +
-          "</button>";
+        if (names.length > 1) {
+          html += '<button type="button" class="qe-fold-btn" data-qe-fold="' + rowId + '" data-qe-kind="' + kind + '">收起</button>';
         }
         return html + "</div>";
       }
