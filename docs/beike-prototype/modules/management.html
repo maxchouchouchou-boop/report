@@ -1878,12 +1878,11 @@
     .ubd-table td.ubd-label { width: 22%; text-align: center; color: #344054; }
     .ubd-table td.ubd-head { text-align: center; font-weight: 650; color: #344054; background: #fafbfc; }
     .tpl-preview-mask { z-index: 240; }
-    .tpl-struct, .ubd-table {
+    .ubd-table {
       width: 100%;
       border-collapse: collapse;
       margin: 0 0 14px;
     }
-    .tpl-struct th, .tpl-struct td,
     .ubd-table th, .ubd-table td {
       border: 1px solid #d0d5dd;
       padding: 8px 10px;
@@ -1891,14 +1890,54 @@
       vertical-align: top;
       text-align: left;
     }
-    .tpl-struct th, .ubd-table th {
+    .ubd-table th {
       background: #f2f4f7;
       color: #344054;
       font-weight: 650;
       text-align: center;
     }
-    .tpl-struct td.lv1 { width: 28%; font-weight: 650; color: #1f2937; }
-    .tpl-note { margin: 0 0 12px; color: #667085; font-size: 12px; }
+    .tpl-doc { text-align: left; }
+    .tpl-doc h4 {
+      margin: 18px 0 8px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+    .tpl-doc h4:first-child { margin-top: 0; }
+    .tpl-lv2 {
+      margin: 8px 0 4px;
+      font-size: 13px;
+      font-weight: 650;
+      color: #344054;
+    }
+    .tpl-lv3 {
+      margin: 2px 0 2px 1.5em;
+      font-size: 13px;
+      color: #344054;
+    }
+    .tpl-blank {
+      min-height: 36px;
+      margin: 0 0 8px;
+      border-bottom: 1px solid #eef2f6;
+    }
+    .tpl-blank.is-short { min-height: 22px; }
+    .tpl-out-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 10px;
+    }
+    .tpl-out-table th, .tpl-out-table td {
+      border: 1px solid #d0d5dd;
+      padding: 8px 10px;
+      font-size: 13px;
+      text-align: center;
+    }
+    .tpl-out-table th {
+      background: #f2f4f7;
+      color: #344054;
+      font-weight: 650;
+    }
+    .tpl-out-table td { height: 36px; }
     .ubd-page { margin-bottom: 18px; }
     .ubd-page-label {
       margin: 0 0 8px;
@@ -3699,72 +3738,92 @@
       function tplMatchSubject(item, subject) {
         return !subject || item.subject === subject || item.subject === "全部学科";
       }
-      function tplStructTable(rows) {
-        return '<table class="tpl-struct"><thead><tr><th>一级</th><th>二级</th><th>三级</th></tr></thead><tbody>' +
-          rows.map(function (row) {
-            return "<tr><td class=\"lv1\">" + ppEscape(row[0]) + "</td><td>" + ppEscape(row[1]) + "</td><td>" + ppEscape(row[2]) + "</td></tr>";
-          }).join("") +
-          "</tbody></table>";
+      function tplBlank(short) {
+        return '<div class="tpl-blank' + (short ? " is-short" : "") + '"></div>';
+      }
+      function tplOutTable(headers) {
+        return '<table class="tpl-out-table"><thead><tr>' +
+          headers.map(function (h) { return "<th>" + ppEscape(h) + "</th>"; }).join("") +
+          "</tr></thead><tbody><tr>" +
+          headers.map(function () { return "<td></td>"; }).join("") +
+          "</tr><tr>" +
+          headers.map(function () { return "<td></td>"; }).join("") +
+          "</tr></tbody></table>";
       }
       function tplPeriodPreviewHtml() {
         return "<h3>通用课时教学设计模板</h3>" +
           '<div class="tpl-paper-sub">适用全部年级、全部学科</div>' +
-          tplStructTable([
-            ["一、基本信息", "课题", "—"],
-            ["一、基本信息", "所属单元", "—"],
-            ["一、基本信息", "学科", "—"],
-            ["一、基本信息", "年级", "—"],
-            ["一、基本信息", "教材版本", "—"],
-            ["一、基本信息", "课型", "—"],
-            ["一、基本信息", "课时", "—"],
-            ["二、教材分析", "—", "—"],
-            ["三、学情分析", "—", "—"],
-            ["四、学习目标", "学生将理解", "—"],
-            ["四、学习目标", "学生将知道", "—"],
-            ["四、学习目标", "学生将能够", "—"],
-            ["五、学习重点与难点", "学习重点", "—"],
-            ["五、学习重点与难点", "学习难点", "—"],
-            ["六、学习评价设计", "—", "—"],
-            ["七、学习活动设计", "—", "—"],
-            ["八、教学过程", "—", "—"],
-            ["九、板书设计", "板书内容", "—"],
-            ["十、作业设计", "必做", "作业内容"],
-            ["十、作业设计", "必做", "预估用时"],
-            ["十、作业设计", "选做 / 拓展", "作业内容"],
-            ["十、作业设计", "选做 / 拓展", "预估用时"],
-            ["十一、课后反思", "反思要点", "—"]
-          ]) +
-          '<p class="tpl-note">教学过程没有二级、三级。生成时输出为表格，横向标题为：环节、教师活动、学生活动、设计意图。</p>';
+          '<div class="tpl-doc">' +
+            "<h4>一、基本信息</h4>" +
+            '<div class="tpl-lv2">课题</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">所属单元</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">学科</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">年级</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">教材版本</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">课型</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">课时</div>' + tplBlank(true) +
+            "<h4>二、教材分析</h4>" + tplBlank() +
+            "<h4>三、学情分析</h4>" + tplBlank() +
+            "<h4>四、学习目标</h4>" +
+            '<div class="tpl-lv2">学生将理解</div>' + tplBlank() +
+            '<div class="tpl-lv2">学生将知道</div>' + tplBlank() +
+            '<div class="tpl-lv2">学生将能够</div>' + tplBlank() +
+            "<h4>五、学习重点与难点</h4>" +
+            '<div class="tpl-lv2">学习重点</div>' + tplBlank() +
+            '<div class="tpl-lv2">学习难点</div>' + tplBlank() +
+            "<h4>六、学习评价设计</h4>" + tplBlank() +
+            "<h4>七、学习活动设计</h4>" + tplBlank() +
+            "<h4>八、教学过程</h4>" +
+            tplOutTable(["环节", "教师活动", "学生活动", "设计意图"]) +
+            "<h4>九、板书设计</h4>" +
+            '<div class="tpl-lv2">板书内容</div>' + tplBlank() +
+            "<h4>十、作业设计</h4>" +
+            '<div class="tpl-lv2">必做</div>' +
+            '<div class="tpl-lv3">作业内容</div>' + tplBlank() +
+            '<div class="tpl-lv3">预估用时</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">选做 / 拓展</div>' +
+            '<div class="tpl-lv3">作业内容</div>' + tplBlank() +
+            '<div class="tpl-lv3">预估用时</div>' + tplBlank(true) +
+            "<h4>十一、课后反思</h4>" +
+            '<div class="tpl-lv2">反思要点</div>' + tplBlank() +
+          "</div>";
       }
       function tplUnitPreviewHtml() {
         return "<h3>通用单元教学设计模板</h3>" +
           '<div class="tpl-paper-sub">适用全部年级、全部学科</div>' +
-          tplStructTable([
-            ["一、基本信息", "单元题目", "—"],
-            ["一、基本信息", "学科", "—"],
-            ["一、基本信息", "年级", "—"],
-            ["一、基本信息", "教材版本", "—"],
-            ["一、基本信息", "课型", "—"],
-            ["一、基本信息", "计划课时", "—"],
-            ["二、单元教学设计意图", "—", "—"],
-            ["三、单元教学内容分析", "—", "—"],
-            ["四、学情分析", "—", "—"],
-            ["五、单元学习目标", "基本问题", "—"],
-            ["五、单元学习目标", "学生将理解", "—"],
-            ["五、单元学习目标", "学生将知道", "—"],
-            ["五、单元学习目标", "学生将能够", "—"],
-            ["六、单元学习重点与难点", "学习重点", "—"],
-            ["六、单元学习重点与难点", "学习难点", "—"],
-            ["七、单元整体教学思路", "—", "—"],
-            ["八、单元评价设计", "表现性任务", "—"],
-            ["八、单元评价设计", "其他评估证据", "—"],
-            ["九、单元学习计划", "—", "—"],
-            ["十、单元作业设计", "必做", "作业内容"],
-            ["十、单元作业设计", "必做", "预估用时"],
-            ["十、单元作业设计", "选做 / 拓展", "作业内容"],
-            ["十、单元作业设计", "选做 / 拓展", "预估用时"]
-          ]) +
-          '<p class="tpl-note">单元学习计划没有二级、三级。生成时输出为表格，横向标题为：课时、学习内容、目标侧重点、主要活动、评估方式。</p>';
+          '<div class="tpl-doc">' +
+            "<h4>一、基本信息</h4>" +
+            '<div class="tpl-lv2">单元题目</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">学科</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">年级</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">教材版本</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">课型</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">计划课时</div>' + tplBlank(true) +
+            "<h4>二、单元教学设计意图</h4>" + tplBlank() +
+            "<h4>三、单元教学内容分析</h4>" + tplBlank() +
+            "<h4>四、学情分析</h4>" + tplBlank() +
+            "<h4>五、单元学习目标</h4>" +
+            '<div class="tpl-lv2">基本问题</div>' + tplBlank() +
+            '<div class="tpl-lv2">学生将理解</div>' + tplBlank() +
+            '<div class="tpl-lv2">学生将知道</div>' + tplBlank() +
+            '<div class="tpl-lv2">学生将能够</div>' + tplBlank() +
+            "<h4>六、单元学习重点与难点</h4>" +
+            '<div class="tpl-lv2">学习重点</div>' + tplBlank() +
+            '<div class="tpl-lv2">学习难点</div>' + tplBlank() +
+            "<h4>七、单元整体教学思路</h4>" + tplBlank() +
+            "<h4>八、单元评价设计</h4>" +
+            '<div class="tpl-lv2">表现性任务</div>' + tplBlank() +
+            '<div class="tpl-lv2">其他评估证据</div>' + tplBlank() +
+            "<h4>九、单元学习计划</h4>" +
+            tplOutTable(["课时", "学习内容", "目标侧重点", "主要活动", "评估方式"]) +
+            "<h4>十、单元作业设计</h4>" +
+            '<div class="tpl-lv2">必做</div>' +
+            '<div class="tpl-lv3">作业内容</div>' + tplBlank() +
+            '<div class="tpl-lv3">预估用时</div>' + tplBlank(true) +
+            '<div class="tpl-lv2">选做 / 拓展</div>' +
+            '<div class="tpl-lv3">作业内容</div>' + tplBlank() +
+            '<div class="tpl-lv3">预估用时</div>' + tplBlank(true) +
+          "</div>";
       }
       function tplUbdPreviewHtml() {
         return "<h3>UbD教学设计模板</h3>" +
