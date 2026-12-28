@@ -430,6 +430,13 @@ a { color: var(--gz-blue); text-decoration: none; }
       background: #fff;
     }
 
+    .gz-frame.is-modal-cover {
+      position: fixed;
+      inset: 0;
+      z-index: 360;
+      background: transparent;
+    }
+
     .gz-blank {
       height: 100%;
       background: #fff;

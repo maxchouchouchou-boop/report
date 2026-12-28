@@ -835,6 +835,13 @@ body.mod {
       background: #fff;
     }
 
+    .gz-frame.is-modal-cover {
+      position: fixed;
+      inset: 0;
+      z-index: 360;
+      background: transparent;
+    }
+
     .gz-blank {
       height: 100%;
       background: #fff;
@@ -1495,6 +1502,11 @@ body.mod {
       }
 
       function renderMain() {
+        var modalHost = document.getElementById("moduleFrame");
+        if (modalHost && modalHost.classList.contains("is-modal-cover")) {
+          try { modalHost.contentWindow.__analysisCloseModals(); } catch (err) {}
+          modalHost.classList.remove("is-modal-cover");
+        }
         if (inBeike()) {
           var view = MODULES[state.view] ? state.view : "home";
           beikeHead.hidden = view === "management";

@@ -13,6 +13,16 @@
       overflow: auto;
     }
 
+    html.modal-cover, html.modal-cover body.mod {
+      background: transparent !important;
+      overflow: hidden;
+    }
+    html.modal-cover .an-page {
+      position: fixed;
+      min-height: 0;
+      overflow: hidden;
+    }
+
     .an-page {
       padding: 8px 20px 28px;
       background: #fff;
@@ -442,7 +452,7 @@
     .wide-modal {
       display: flex;
       flex-direction: column;
-      width: min(1440px, 100%);
+      width: min(1360px, 100%);
       max-height: calc(100vh - 40px);
       overflow: hidden;
     }
@@ -465,13 +475,13 @@
     .res-download svg { width: 16px; height: 16px; }
     .res-panel { padding: 16px 14px 14px; border: 1px solid #dbe3ec; }
     .res-panel h3 { margin: 0 0 6px; font-size: 16px; text-align: center; }
-    .res-meta { display: flex; justify-content: center; gap: 18px; margin: 0 0 12px; font-size: 13px; color: #3d4a5c; }
+    .res-meta { display: flex; justify-content: center; gap: 18px; margin: 0 0 18px; font-size: 13px; color: #3d4a5c; }
     .res-file { display: inline-flex; align-items: center; gap: 6px; }
     .res-file svg { width: 15px; height: 15px; flex: none; }
     .stat-summary { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; font-weight: 650; }
     .stat-summary i { width: 3px; height: 14px; border-radius: 2px; background: #2f6fed; }
 
-    #wideMask { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+    #wideMask { grid-template-columns: minmax(0, 1fr); padding: 20px; }
     .grid-table.stat-grid th, .grid-table.stat-grid td { padding: 10px 6px; font-size: 12px; }
     .grid-table.stat-grid thead th { white-space: normal; line-height: 1.4; min-width: 44px; }
     .grid-table.stat-grid .row-actions { flex-direction: column; align-items: center; gap: 6px; }
@@ -1696,7 +1706,7 @@
         document.getElementById("detailBody").innerHTML = lines.map(function (line) {
           return "<p style='margin:0 0 8px'><span class='muted'>" + line[0] + "：</span>" + line[1] + "</p>";
         }).join("");
-        document.getElementById("detailMask").hidden = false;
+        showModal("detailMask", true);
       }
 
       function deptCheckRows() {
@@ -1751,60 +1761,89 @@
         return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
 
+      var modalFrame = null;
+      var modalScroll = [0, 0];
+      var anPage = document.querySelector(".an-page");
+
+      function placeModalBackdrop() {
+        var rect = modalFrame.parentNode.getBoundingClientRect();
+        anPage.style.left = rect.left + "px";
+        anPage.style.top = rect.top + "px";
+        anPage.style.width = rect.width + "px";
+        anPage.style.height = rect.height + "px";
+      }
+
+      function syncModalCover() {
+        var open = !document.getElementById("wideMask").hidden || !document.getElementById("detailMask").hidden;
+        var root = document.documentElement;
+        if (open && !modalFrame) {
+          var frameEl = null;
+          try { frameEl = window.frameElement; } catch (err) {}
+          if (!frameEl || !frameEl.parentNode) return;
+          modalFrame = frameEl;
+          modalScroll = [root.scrollTop, document.body.scrollTop];
+          root.classList.add("modal-cover");
+          placeModalBackdrop();
+          modalFrame.classList.add("is-modal-cover");
+          anPage.scrollTop = modalScroll[0] + modalScroll[1];
+          window.addEventListener("resize", placeModalBackdrop);
+        } else if (!open && modalFrame) {
+          window.removeEventListener("resize", placeModalBackdrop);
+          modalFrame.classList.remove("is-modal-cover");
+          modalFrame = null;
+          root.classList.remove("modal-cover");
+          anPage.removeAttribute("style");
+          root.scrollTop = modalScroll[0];
+          document.body.scrollTop = modalScroll[1];
+        }
+      }
+
+      function showModal(id, on) {
+        document.getElementById(id).hidden = !on;
+        syncModalCover();
+      }
+
+      window.__analysisCloseModals = function () {
+        document.getElementById("wideMask").hidden = true;
+        document.getElementById("detailMask").hidden = true;
+        syncModalCover();
+      };
+
       function openWide(title, html) {
         document.getElementById("wideTitle").textContent = title;
         document.getElementById("wideBody").innerHTML = html;
-        document.getElementById("wideMask").hidden = false;
+        showModal("wideMask", true);
         document.getElementById("wideBody").scrollTop = 0;
       }
 
       function closeWide() {
-        document.getElementById("wideMask").hidden = true;
-      }
-
-      function resourceEval(idx, period) {
-        var base = RESOURCE_EVALS[idx];
-        if (!period) return { overall: base.overall, scores: base.scores };
-        var order = ["C", "B", "A-", "A", "A+"];
-        var scores = base.scores.map(function (grade, i) {
-          return i % 3 === 1 ? order[Math.max(0, order.indexOf(grade) - 1)] : grade;
-        });
-        return { overall: base.overall, scores: scores };
-      }
-
-      function resourceFile(idx, period) {
-        var row = DEPT_RESOURCES[idx];
-        return row.title + (row.hours > 1 ? "（第" + (period + 1) + "课时）" : "") + ".docx";
+        showModal("wideMask", false);
       }
 
       function renderResourceDetail() {
         var idx = wideState.idx;
         var row = DEPT_RESOURCES[idx];
         var info = RESOURCE_EVALS[idx];
-        var ev = resourceEval(idx, wideState.tab);
-        var tabs = "";
-        for (var i = 0; i < row.hours; i++) {
-          tabs += '<button type="button" class="an-tab' + (i === wideState.tab ? " is-on" : "") + '" data-wide-tab="' + i + '">第' + (i + 1) + "课时</button>";
-        }
+        var ev = info;
+        var file = row.title + ".docx";
         return '<div class="res-download"><button type="button" class="text-btn" data-wide-toast="已开始下载个备资源（示意）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15V6.5A1.5 1.5 0 015.5 5h13A1.5 1.5 0 0120 6.5V15M12 10v9M8.5 15.5L12 19l3.5-3.5"/></svg>下载个备资源</button></div>' +
           '<div class="res-panel"><h3>' + row.title + "（" + row.hours + "）</h3>" +
           '<p class="res-meta"><span>提交教师：' + info.teacher + "</span><span>完成时间：" + info.time + "</span></p>" +
-          '<div class="an-tabs" role="tablist">' + tabs + "</div>" +
           '<div class="table-scroll"><table class="table an-table grid-table"><thead><tr><th>资源类型</th><th>备课资源</th><th class="col-overall">整体评估</th>' +
           QUALITY_DIMS.map(function (dim) { return '<th class="wrap col-dim">' + dim + "</th>"; }).join("") +
           '<th class="col-sticky">操作</th></tr></thead><tbody><tr><td>教案</td>' +
-          '<td class="wrap col-file"><a href="#" class="res-file" data-wide-toast="预览' + resourceFile(idx, wideState.tab) + '（示意）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4V20.5H6zM9 12h6M9 15.5h6"/></svg>' + resourceFile(idx, wideState.tab) + "</a></td>" +
+          '<td class="wrap col-file"><a href="#" class="res-file" data-wide-toast="预览' + file + '（示意）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h8l4 4V20.5H6zM9 12h6M9 15.5h6"/></svg>' + file + "</a></td>" +
           '<td class="col-overall">' + ev.overall + "</td>" +
           ev.scores.map(function (s) { return "<td>" + s + "</td>"; }).join("") +
           '<td class="col-sticky"><button type="button" class="eval-btn" data-eval-open="1">评价结果</button></td></tr></tbody></table></div></div>';
       }
 
-      function evalReportHtml(idx, periodIdx) {
+      function evalReportHtml(idx) {
         var row = DEPT_RESOURCES[idx];
-        var ev = resourceEval(idx, periodIdx);
+        var ev = RESOURCE_EVALS[idx];
         var target = "教案";
         var topic = row.title;
-        var title = "《" + topic + "》（第" + (periodIdx + 1) + "课时）" + target + "评估";
+        var title = "《" + topic + "》" + target + "评估";
         var e = escapeHtml;
         var overall = "本份" + target + "以《" + topic + "》为内容，围绕朗读、品读和有依据的表达组织教学，学习目标与语文核心素养关联清楚，教学过程各环节都写明了教师活动、学生活动和设计意图。评价设计贯穿课堂，并给出了分档的达成标准。后续可进一步结合班级学情数据设置差异化任务，丰富学习资源与技术支持，并为每个学习活动补充对应的评价证据，使教、学、评更加一致。";
         var dims = row.subject === "数学" ? EVAL_MATH_DIMS : EVAL_PLAN_DIMS;
@@ -1856,7 +1895,7 @@
       }
 
       function openEvalReport() {
-        var url = URL.createObjectURL(new Blob([evalReportHtml(wideState.idx, wideState.tab)], { type: "text/html;charset=utf-8" }));
+        var url = URL.createObjectURL(new Blob([evalReportHtml(wideState.idx)], { type: "text/html;charset=utf-8" }));
         var win = window.open(url, "_blank");
         if (!win) toast("请允许浏览器打开新窗口后重试");
       }
@@ -2069,6 +2108,7 @@
       }
 
       function applyView(view) {
+        window.__analysisCloseModals();
         currentView = view || "lead";
         var dept = currentView === "dept";
         document.getElementById("viewPending").hidden = true;
@@ -2137,6 +2177,7 @@
       document.addEventListener("keydown", function (event) {
         if (event.key !== "Escape") return;
         if (!document.getElementById("wideMask").hidden) return closeWide();
+        if (!document.getElementById("detailMask").hidden) return showModal("detailMask", false);
         if (!document.getElementById("qualityDetailMask").hidden) closeQualityDetail();
       });
       document.getElementById("deptSearch").addEventListener("input", renderDeptCheck);
@@ -2174,9 +2215,9 @@
       });
       document.getElementById("personalExport").addEventListener("click", function () { toast("已导出个备数据明细（示意）"); });
       document.getElementById("collectiveExport").addEventListener("click", function () { toast("已导出集备数据明细（示意）"); });
-      document.getElementById("detailClose").addEventListener("click", function () { document.getElementById("detailMask").hidden = true; });
+      document.getElementById("detailClose").addEventListener("click", function () { showModal("detailMask", false); });
       document.getElementById("detailMask").addEventListener("click", function (event) {
-        if (event.target.id === "detailMask") document.getElementById("detailMask").hidden = true;
+        if (event.target.id === "detailMask") showModal("detailMask", false);
       });
       document.body.addEventListener("click", function (event) {
         var personal = event.target.closest("[data-personal]");
