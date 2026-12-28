@@ -1411,21 +1411,199 @@
       display: grid;
       place-items: center;
     }
-    .ai-doc-wrap {
-      flex: 1;
-      min-height: 0;
-      overflow: auto;
-      padding: 18px 20px 28px;
+    /* —— AI 备课方案 A / B —— */
+    .ai-scheme {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      margin-left: auto;
+      padding: 3px;
+      border: 1px solid var(--gz-line);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(28, 40, 52, 0.1);
     }
+    .ai-scheme-tab {
+      height: 28px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--gz-ink-2);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .ai-scheme-tab:hover { color: var(--gz-ink); background: var(--gz-surface-muted); }
+    .ai-scheme-tab.is-on { background: var(--gz-blue-soft); color: var(--gz-blue); font-weight: 650; }
+    .ai-full-close { flex: 0 0 auto; }
+    .ai-right-lead { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .ai-right-actions { flex: 0 0 auto; }
+    .ai-right-actions button, .ai-ghost { white-space: nowrap; }
+
+    /* 文档编辑器 */
+    .ed-bar {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 12px;
+      background: #fbfcfe;
+      border-bottom: 1px solid #e6edf5;
+    }
+    .ed-bar.is-off { opacity: 0.45; pointer-events: none; }
+    .ed-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #344054;
+      font-size: 14px;
+      display: inline-grid;
+      place-items: center;
+    }
+    .ed-btn:hover { background: #edf1f7; }
+    .ed-btn.is-on { background: #e3edff; color: #2f6fed; }
+    .ed-btn svg { width: 16px; height: 16px; display: block; }
+    .ed-sep { width: 1px; height: 18px; margin: 0 6px; background: #dfe5ee; }
+    .ed-select {
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid #dfe5ee;
+      border-radius: 6px;
+      background: #fff;
+      color: #344054;
+      font-size: 12px;
+    }
+    .ed-color {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      color: #344054;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ed-color:hover { background: #edf1f7; }
+    .ed-color::after { content: ""; position: absolute; left: 7px; right: 7px; bottom: 4px; height: 3px; border-radius: 2px; background: var(--ed-color, #e5484d); }
+    .ed-color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .ed-ruler {
+      flex: 0 0 auto;
+      padding: 0 24px;
+      background: #eef1f5;
+    }
+    .ed-ruler-in {
+      max-width: 794px;
+      height: 16px;
+      margin: 0 auto;
+      background:
+        repeating-linear-gradient(to right, #b8c2d0 0 1px, transparent 1px 48px) bottom / 100% 8px no-repeat,
+        repeating-linear-gradient(to right, #cdd5e0 0 1px, transparent 1px 12px) bottom / 100% 4px no-repeat,
+        #fff;
+      border-left: 1px solid #dfe5ee;
+      border-right: 1px solid #dfe5ee;
+    }
+    .ai-right.is-kejian .ed-ruler { display: none; }
+    .ai-doc-wrap { padding: 16px 24px 28px; background: #eef1f5; }
     .ai-doc {
-      max-width: 760px;
+      box-sizing: border-box;
+      max-width: 794px;
+      min-height: 100%;
       margin: 0 auto;
       background: #fff;
-      border: 1px solid #e6edf5;
-      border-radius: 12px;
-      padding: 24px 28px 32px;
-      box-shadow: 0 1px 2px rgba(28, 40, 52, 0.04);
+      border: 0;
+      border-radius: 2px;
+      padding: 48px 56px 64px;
+      box-shadow: 0 1px 4px rgba(28, 40, 52, 0.16);
+      outline: none;
+      caret-color: #2f6fed;
     }
+    .ai-doc[contenteditable="true"] { cursor: text; }
+    .ai-doc.is-kejian { min-height: 0; }
+    .ed-status {
+      flex: 0 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      background: #fbfcfe;
+      border-top: 1px solid #e6edf5;
+      color: #7a8796;
+      font-size: 12px;
+    }
+    .ed-status b { font-weight: 500; color: #1f8a4c; }
+
+    /* 方案 B：上方结果，下方 AI 对话 */
+    .ai-dock-head, .ai-dock-drag { display: none; }
+    .ai-full[data-scheme="b"] .ai-full-body { flex-direction: column; }
+    .ai-full[data-scheme="b"] .ai-right { order: 1; flex: 1 1 0; }
+    .ai-full[data-scheme="b"] .ai-left {
+      order: 2;
+      flex: 0 0 auto;
+      position: relative;
+      border-right: 0;
+      border-top: 1px solid #dfe6f0;
+      box-shadow: 0 -6px 18px rgba(28, 40, 52, 0.06);
+      z-index: 2;
+    }
+    .ai-full[data-scheme="b"] .ai-switch { padding: 0; border: 0; justify-content: flex-start; min-width: 0; }
+    .ai-full[data-scheme="b"] .ed-bar { justify-content: center; }
+    .ai-full[data-scheme="b"] .ai-dock-drag {
+      display: block;
+      position: absolute;
+      left: 0; right: 0; top: -4px;
+      height: 8px;
+      cursor: row-resize;
+      z-index: 3;
+    }
+    .ai-full[data-scheme="b"] .ai-dock-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 36px;
+      padding: 0 max(16px, calc((100% - 860px) / 2));
+      cursor: pointer;
+      user-select: none;
+    }
+    .ai-dock-title { display: inline-flex; align-items: center; gap: 6px; color: #1c2834; font-size: 13px; font-weight: 650; white-space: nowrap; }
+    .ai-dock-title i { width: 8px; height: 8px; border-radius: 50%; background: #376bff; }
+    .ai-dock-last { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #7a8796; font-size: 12px; }
+    .ai-dock-toggle {
+      flex: 0 0 auto;
+      height: 24px;
+      padding: 0 10px;
+      border: 1px solid #e4e9f1;
+      border-radius: 6px;
+      background: #fff;
+      color: #4d5b6b;
+      font-size: 12px;
+    }
+    .ai-dock-toggle:hover { color: #2f6fed; border-color: #b7d0f8; }
+    .ai-full[data-scheme="b"] .ai-chat {
+      flex: 0 0 auto;
+      height: var(--ai-dock-h, 132px);
+      padding: 4px max(16px, calc((100% - 860px) / 2)) 10px;
+      gap: 8px;
+    }
+    .ai-full[data-scheme="b"] .ai-msg { max-width: 80%; }
+    .ai-full[data-scheme="b"] .ai-bubble { padding: 8px 12px; }
+    .ai-full[data-scheme="b"] .ai-merge { padding: 8px 12px; }
+    .ai-full[data-scheme="b"] .ai-composer {
+      padding: 8px max(16px, calc((100% - 860px) / 2)) 12px;
+    }
+    .ai-full[data-scheme="b"] .ai-prompt-menu { left: max(16px, calc((100% - 860px) / 2)); right: auto; width: min(560px, calc(100% - 32px)); }
+    .ai-full[data-scheme="b"] .ai-input-wrap textarea { min-height: 0; height: 46px; box-sizing: border-box; padding-top: 13px; }
+    .ai-full[data-scheme="b"] .ai-input-send { bottom: 6px; }
+    .ai-full[data-scheme="b"].is-dock-closed .ai-chat,
+    .ai-full[data-scheme="b"].is-dock-closed .ai-dock-drag { display: none; }
+    .ai-full[data-scheme="b"]:not(.is-dock-closed) .ai-dock-last { visibility: hidden; }
+
     .ai-doc.is-kejian {
       padding: 0;
       border: 0;
@@ -2200,9 +2378,13 @@
     </div>
   </div>
 
-  <div class="ai-full" id="aiFull" aria-hidden="true">
+  <div class="ai-full" id="aiFull" data-scheme="a" aria-hidden="true">
     <div class="ai-full-head">
       <h2 id="aiFullTitle">AI备课</h2>
+      <div class="ai-scheme" id="aiScheme" role="tablist" aria-label="方案 A / 方案 B">
+        <button type="button" class="ai-scheme-tab is-on" role="tab" aria-selected="true" data-scheme="a">方案 A</button>
+        <button type="button" class="ai-scheme-tab" role="tab" aria-selected="false" data-scheme="b">方案 B</button>
+      </div>
       <button type="button" class="ai-full-close" id="aiFullClose" aria-label="关闭" title="关闭">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -2211,7 +2393,13 @@
     </div>
     <div class="ai-full-body">
       <section class="ai-left" id="aiLeft" aria-label="对话区">
-        <div class="ai-switch">
+        <div class="ai-dock-drag" id="aiDockDrag" title="拖动调整对话区高度"></div>
+        <div class="ai-dock-head" id="aiDockHead">
+          <span class="ai-dock-title"><i aria-hidden="true"></i>AI 备课助手</span>
+          <span class="ai-dock-last" id="aiDockLast"></span>
+          <button type="button" class="ai-dock-toggle" id="aiDockToggle" aria-expanded="true">收起对话</button>
+        </div>
+        <div class="ai-switch" id="aiSwitch">
           <div class="ai-switch-item" id="aiUnitItem" hidden>
             <button type="button" class="ai-switch-btn" id="aiTabUnit" data-kind="unit">
               <span class="ai-switch-dot" aria-hidden="true"></span>
@@ -2266,20 +2454,45 @@
       </section>
       <section class="ai-right" aria-label="教案预览">
         <div class="ai-right-bar">
+          <div class="ai-right-lead" id="aiRightLead">
           <button type="button" class="ai-icon-btn" id="aiDocExpand" title="全屏查看教案" aria-label="全屏查看教案">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M8 4H4v4M16 4h4v4M8 20H4v-4M16 20h4v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
             </svg>
           </button>
           <button type="button" class="ai-ghost" id="aiDocRestore" hidden>返回左右布局</button>
+          </div>
           <div class="ai-right-actions">
             <button type="button" class="ai-ghost" id="aiDownloadWord">下载word</button>
             <button type="button" class="ai-primary" id="aiUploadWord">导出word并上传</button>
           </div>
         </div>
-        <div class="ai-doc-wrap">
-          <article class="ai-doc" id="aiDoc"></article>
+        <div class="ed-bar" id="edBar" role="toolbar" aria-label="文档编辑工具栏">
+          <button type="button" class="ed-btn" data-cmd="undo" title="撤销" aria-label="撤销"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg></button>
+          <button type="button" class="ed-btn" data-cmd="redo" title="重做" aria-label="重做"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg></button>
+          <span class="ed-sep" aria-hidden="true"></span>
+          <select class="ed-select" id="edBlock" aria-label="段落样式" title="段落样式"><option value="p">正文</option><option value="h3">标题</option><option value="h4">一级标题</option><option value="h5">二级标题</option></select>
+          <span class="ed-sep" aria-hidden="true"></span>
+          <button type="button" class="ed-btn" data-cmd="bold" title="加粗" aria-label="加粗"><b>B</b></button>
+          <button type="button" class="ed-btn" data-cmd="italic" title="斜体" aria-label="斜体"><i>I</i></button>
+          <button type="button" class="ed-btn" data-cmd="underline" title="下划线" aria-label="下划线"><u>U</u></button>
+          <button type="button" class="ed-btn" data-cmd="strikeThrough" title="删除线" aria-label="删除线"><s>S</s></button>
+          <label class="ed-color" id="edColorWrap" title="文字颜色">A<input type="color" id="edColor" value="#e5484d" aria-label="文字颜色" /></label>
+          <span class="ed-sep" aria-hidden="true"></span>
+          <button type="button" class="ed-btn" data-cmd="insertUnorderedList" title="项目符号" aria-label="项目符号"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg></button>
+          <button type="button" class="ed-btn" data-cmd="insertOrderedList" title="编号" aria-label="编号"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 5h1v4M4 14h2l-2 3h2"/></svg></button>
+          <span class="ed-sep" aria-hidden="true"></span>
+          <button type="button" class="ed-btn" data-cmd="justifyLeft" title="左对齐" aria-label="左对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+          <button type="button" class="ed-btn" data-cmd="justifyCenter" title="居中" aria-label="居中"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+          <button type="button" class="ed-btn" data-cmd="justifyRight" title="右对齐" aria-label="右对齐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+          <span class="ed-sep" aria-hidden="true"></span>
+          <button type="button" class="ed-btn" data-cmd="removeFormat" title="清除格式" aria-label="清除格式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12M12 5l-3 14M15 15l5 5M20 15l-5 5"/></svg></button>
         </div>
+        <div class="ed-ruler" aria-hidden="true"><div class="ed-ruler-in"></div></div>
+        <div class="ai-doc-wrap">
+          <article class="ai-doc" id="aiDoc" aria-label="文档内容"></article>
+        </div>
+        <div class="ed-status"><span id="edState">点击正文可直接修改</span><span id="edCount"></span></div>
       </section>
     </div>
   </div>
@@ -2769,7 +2982,7 @@
       }
 
       function currentDocKey() {
-        return aiSession.kind + "-" + aiSession.period;
+        return [aiSession.kind, aiSession.leafId || aiSession.leafName, aiSession.byPeriod ? aiSession.period : 0].join("-");
       }
 
       function docKindLabel(kind) {
@@ -2906,7 +3119,7 @@
         ];
         var total = slides.length + 1;
         var html = '<div class="kj-head"><h3>《' + topic + '》课件</h3><span>' + periodText + ' · 共 ' + total + ' 页</span></div>';
-        if (aiSession.revised) html += '<div class="kj-note">本轮修订说明：已整合多轮对话中的建议，更新课件中的目标、活动与评价页面。</div>';
+        if (aiSession.revised) html += '<div class="kj-note" data-revised>本轮修订说明：已整合多轮对话中的建议，更新课件中的目标、活动与评价页面。</div>';
         html += '<section class="kj-slide is-cover"><h4>《' + topic + '》</h4><p>七年级语文 · ' + unitName + ' · ' + periodText + '</p><span class="kj-no">1 / ' + total + '</span></section>';
         slides.forEach(function (slide, i) {
           html += '<section class="kj-slide"><span class="kj-tag">' + slide[0] + '</span><h4>' + slide[1] + '</h4><ul>' +
@@ -2917,6 +3130,25 @@
       }
 
       function renderDoc() {
+        var saved = aiSession.edits && aiSession.edits[currentDocKey()];
+        if (saved != null) {
+          var kejian = aiSession.kind === "kejian";
+          aiDoc.classList.toggle("is-kejian", kejian);
+          aiDoc.classList.remove("is-generating");
+          aiDoc.innerHTML = saved;
+          if (aiSession.revised && !aiDoc.querySelector("[data-revised]")) {
+            if (kejian) {
+              var head = aiDoc.querySelector(".kj-head");
+              var note = '<div class="kj-note" data-revised>本轮修订说明：已整合多轮对话中的建议，更新课件中的目标、活动与评价页面。</div>';
+              if (head) head.insertAdjacentHTML("afterend", note); else aiDoc.insertAdjacentHTML("afterbegin", note);
+            } else {
+              aiDoc.insertAdjacentHTML("beforeend", "<h4 data-revised>本轮修订说明</h4><p>已整合多轮对话中的建议，更新目标表述、活动与评价环节。</p>");
+            }
+            aiSession.edits[currentDocKey()] = aiDoc.innerHTML;
+          }
+          enableEditor();
+          return;
+        }
         var isUnitDoc = aiSession.kind === "unit";
         var leaf = isUnitDoc ? (aiSession.unitName || "单元") : aiSession.leafName;
         var periodText = aiSession.byPeriod ? periodLabel(aiSession.period) : ("共" + aiSession.hours + "课时");
@@ -2932,6 +3164,7 @@
         if (isKejian) {
           aiDoc.classList.remove("is-generating");
           aiDoc.innerHTML = renderKejianDoc(periodText, focus);
+          enableEditor();
           return;
         }
         var html = "<h3>" + title + "</h3>";
@@ -2963,16 +3196,22 @@
           html = renderLessonPlanDoc(periodText);
         }
         if (aiSession.revised) {
-          html += "<h4>本轮修订说明</h4>";
+          html += "<h4 data-revised>本轮修订说明</h4>";
           html += "<p>已整合多轮对话中的建议，更新目标表述、活动与评价环节。</p>";
         }
         aiDoc.classList.remove("is-generating");
         aiDoc.innerHTML = html;
+        enableEditor();
       }
 
       function showDocGenerating() {
         aiDoc.classList.remove("is-kejian");
         aiDoc.classList.add("is-generating");
+        aiDoc.contentEditable = "false";
+        document.querySelector(".ai-right").classList.remove("is-kejian");
+        document.getElementById("edBar").classList.add("is-off");
+        document.getElementById("edState").textContent = "正在生成内容…";
+        document.getElementById("edCount").textContent = "";
         aiDoc.innerHTML = '<div class="ai-doc-skel" aria-live="polite"><span></span><span></span><span></span><span></span><p>正在生成教学内容…</p></div>';
       }
 
@@ -3057,12 +3296,12 @@
           aiBusy = true;
           btn.hidden = true;
           showDocGenerating();
-          var thinking = showThinking(["正在汇总多轮建议…", "正在对照目标与活动…", "正在重写右侧文档…"]);
+          var thinking = showThinking(["正在汇总多轮建议…", "正在对照目标与活动…", "正在重写文档…"]);
           setTimeout(function () {
             thinking.stop();
             aiSession.revised = true;
             renderDoc();
-            typeAiReply("已根据多轮对话更新右侧" + docKindLabel(aiSession.kind) + "。你可继续提出修改，或下载 / 导出上传。", function () {
+            typeAiReply("已根据多轮对话更新" + docKindLabel(aiSession.kind) + "。你可继续提出修改，或下载 / 导出上传。", function () {
               btn.hidden = false;
               aiBusy = false;
             });
@@ -3084,7 +3323,7 @@
           thinking.stop();
           if (isFirst) {
             renderDoc();
-            typeAiReply("已完成首次生成。右侧已展示" + docKindLabel(aiSession.kind) + "初稿，你可以继续提出修改建议。", function () {
+            typeAiReply("已完成首次生成，已展示" + docKindLabel(aiSession.kind) + "初稿，你可以继续提出修改建议。", function () {
               aiBusy = false;
             });
           } else {
@@ -3480,6 +3719,7 @@
         var text = (aiInput.value || "").trim();
         if (!text) { toast("请先输入修改建议"); return; }
         if (aiBusy) return;
+        setDockClosed(false);
         appendChat("user", text);
         aiInput.value = "";
         aiFollowupSent = true;
@@ -3769,6 +4009,154 @@
         aiPromptMenu.hidden = true;
       });
       document.querySelector(".ai-composer").addEventListener("click", function (e) { e.stopPropagation(); });
+
+      /* —— 文档编辑器 —— */
+      var edBar = document.getElementById("edBar");
+      var edState = document.getElementById("edState");
+      var edCount = document.getElementById("edCount");
+      var edBlock = document.getElementById("edBlock");
+      var edColor = document.getElementById("edColor");
+      var edRange = null;
+      var edTimer = 0;
+
+      function syncEdCount() {
+        var n = (aiDoc.textContent || "").replace(/\s/g, "").length;
+        edCount.textContent = "字数：" + n;
+      }
+      function enableEditor() {
+        aiDoc.contentEditable = "true";
+        aiDoc.spellcheck = false;
+        aiDoc.querySelectorAll(".kj-no").forEach(function (el) { el.contentEditable = "false"; });
+        document.querySelector(".ai-right").classList.toggle("is-kejian", aiDoc.classList.contains("is-kejian"));
+        edBar.classList.remove("is-off");
+        clearTimeout(edTimer);
+        edRange = null;
+        edBar.querySelectorAll(".ed-btn.is-on").forEach(function (b) { b.classList.remove("is-on"); });
+        edBlock.value = "p";
+        var edited = aiSession.edits && aiSession.edits[currentDocKey()] != null;
+        edState.innerHTML = edited ? "<b>已保存</b>　手动修改已保留" : "点击正文可直接修改";
+        syncEdCount();
+      }
+      function markEdited() {
+        if (!aiSession || aiDoc.contentEditable !== "true") return;
+        if (!aiSession.edits) aiSession.edits = {};
+        aiSession.edits[currentDocKey()] = aiDoc.innerHTML;
+        syncEdCount();
+        edState.textContent = "正在保存…";
+        clearTimeout(edTimer);
+        edTimer = setTimeout(function () { edState.innerHTML = "<b>已保存</b>　手动修改已保留"; }, 400);
+      }
+      aiDoc.addEventListener("input", markEdited);
+      aiDoc.addEventListener("paste", function (e) {
+        e.preventDefault();
+        var text = (e.clipboardData || window.clipboardData).getData("text/plain");
+        document.execCommand("insertText", false, text);
+      });
+      function restoreEdRange() {
+        aiDoc.focus({ preventScroll: true });
+        if (!edRange) return;
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(edRange);
+      }
+      function runEdCmd(cmd, val) {
+        if (aiDoc.contentEditable !== "true") return;
+        restoreEdRange();
+        document.execCommand(cmd, false, val || null);
+        markEdited();
+        syncEdState();
+      }
+      function syncEdState() {
+        edBar.querySelectorAll(".ed-btn").forEach(function (b) {
+          var cmd = b.getAttribute("data-cmd");
+          if (/^(undo|redo|removeFormat)$/.test(cmd)) return;
+          var on = false;
+          try { on = document.queryCommandState(cmd); } catch (err) {}
+          b.classList.toggle("is-on", !!on);
+        });
+        var block = String(document.queryCommandValue("formatBlock") || "p").toLowerCase();
+        edBlock.value = /^(h3|h4|h5)$/.test(block) ? block : "p";
+      }
+      document.addEventListener("selectionchange", function () {
+        var sel = window.getSelection();
+        if (!sel || !sel.rangeCount) return;
+        var r = sel.getRangeAt(0);
+        if (!aiDoc.contains(r.commonAncestorContainer)) return;
+        edRange = r.cloneRange();
+        syncEdState();
+      });
+      edBar.addEventListener("mousedown", function (e) {
+        if (e.target.closest(".ed-btn")) e.preventDefault();
+      });
+      edBar.addEventListener("click", function (e) {
+        var b = e.target.closest(".ed-btn");
+        if (b) runEdCmd(b.getAttribute("data-cmd"), b.getAttribute("data-val"));
+      });
+      edBlock.addEventListener("change", function () { runEdCmd("formatBlock", "<" + edBlock.value + ">"); });
+      edColor.addEventListener("change", function () {
+        document.getElementById("edColorWrap").style.setProperty("--ed-color", edColor.value);
+        runEdCmd("foreColor", edColor.value);
+      });
+
+      /* —— 方案 A / 方案 B —— */
+      var aiSwitch = document.getElementById("aiSwitch");
+      var aiLeft = document.getElementById("aiLeft");
+      var aiDockToggle = document.getElementById("aiDockToggle");
+      var aiDockLast = document.getElementById("aiDockLast");
+
+      function setAiScheme(scheme) {
+        scheme = scheme === "b" ? "b" : "a";
+        closePeriodMenus();
+        aiPromptMenu.hidden = true;
+        aiFull.setAttribute("data-scheme", scheme);
+        document.querySelectorAll(".ai-scheme-tab").forEach(function (t) {
+          var on = t.getAttribute("data-scheme") === scheme;
+          t.classList.toggle("is-on", on);
+          t.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        if (scheme === "b") document.getElementById("aiRightLead").appendChild(aiSwitch);
+        else aiLeft.insertBefore(aiSwitch, aiChat);
+        document.getElementById("aiDocRestore").textContent = scheme === "b" ? "返回上下布局" : "返回左右布局";
+        aiInput.rows = scheme === "b" ? 1 : 2;
+        aiChat.scrollTop = aiChat.scrollHeight;
+        try { sessionStorage.setItem("beike-ai-scheme", scheme); } catch (err) {}
+      }
+      document.getElementById("aiScheme").addEventListener("click", function (e) {
+        var t = e.target.closest(".ai-scheme-tab");
+        if (t) setAiScheme(t.getAttribute("data-scheme"));
+      });
+
+      function setDockClosed(closed) {
+        aiFull.classList.toggle("is-dock-closed", !!closed);
+        aiDockToggle.textContent = closed ? "展开对话" : "收起对话";
+        aiDockToggle.setAttribute("aria-expanded", closed ? "false" : "true");
+        if (!closed) aiChat.scrollTop = aiChat.scrollHeight;
+      }
+      document.getElementById("aiDockHead").addEventListener("click", function () {
+        setDockClosed(!aiFull.classList.contains("is-dock-closed"));
+      });
+      new MutationObserver(function () {
+        var last = aiChat.lastElementChild;
+        aiDockLast.textContent = last ? (last.textContent || "").replace(/\s+/g, " ").trim() : "";
+      }).observe(aiChat, { childList: true, subtree: true, characterData: true });
+
+      document.getElementById("aiDockDrag").addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        var startY = e.clientY;
+        var startH = aiChat.getBoundingClientRect().height;
+        function move(ev) {
+          var max = Math.max(120, window.innerHeight * 0.5);
+          var h = Math.min(max, Math.max(72, startH + (startY - ev.clientY)));
+          aiFull.style.setProperty("--ai-dock-h", h + "px");
+        }
+        function up() {
+          document.removeEventListener("pointermove", move);
+          document.removeEventListener("pointerup", up);
+        }
+        document.addEventListener("pointermove", move);
+        document.addEventListener("pointerup", up);
+      });
+      try { if (sessionStorage.getItem("beike-ai-scheme") === "b") setAiScheme("b"); } catch (err) {}
 
       /* —— 首页表单：参考资料与学情设置 —— */
       var XQ_SOURCES = [
