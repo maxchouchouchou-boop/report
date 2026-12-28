@@ -1969,19 +1969,19 @@
     .qe-empty-rule { color: #98a2b3; font-size: 13px; }
     .qe-fold {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      flex-direction: column;
+      align-items: flex-start;
       gap: 6px;
-      padding: 0;
     }
-    .qe-fold.is-collapsed {
-      flex-wrap: nowrap;
-      min-height: 22px;
+    .qe-fold-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      width: 100%;
     }
-    .qe-fold-summary {
-      color: #344054;
-      font-size: 13px;
-      white-space: nowrap;
+    .qe-fold.is-collapsed .qe-fold-list {
+      max-height: 78px;
+      overflow: hidden;
     }
     .qe-fold-btn {
       border: 0;
@@ -1992,6 +1992,7 @@
       white-space: nowrap;
     }
     .qe-fold-btn:hover { text-decoration: underline; }
+    .qe-fold-btn[hidden] { display: none !important; }
     table[data-table="quality"] {
       table-layout: fixed;
       width: 100%;
@@ -2001,9 +2002,9 @@
     table[data-table="quality"] th:nth-child(4),
     table[data-table="quality"] td:nth-child(4) { width: 36%; }
     table[data-table="quality"] td {
-      vertical-align: middle;
-      padding-top: 10px;
-      padding-bottom: 10px;
+      vertical-align: top;
+      padding-top: 12px;
+      padding-bottom: 12px;
     }
     table[data-table="quality"] td.ops { text-align: left; }
     table[data-table="quality"] td.ops button { padding: 0 12px 0 0; }
@@ -4520,19 +4521,29 @@
         var names = qeEnabledNames(list);
         if (!names.length) return '<span class="qe-empty-rule">暂无启用指标</span>';
         var open = !!qeOpenCells[qeCellKey(rowId, kind)];
-        if (!open && names.length > 1) {
-          return '<div class="qe-fold is-collapsed">' +
-            '<span class="qe-fold-summary">已启用 ' + names.length + " 项</span>" +
-            '<button type="button" class="qe-fold-btn" data-qe-fold="' + rowId + '" data-qe-kind="' + kind + '">展开</button>' +
-          "</div>";
-        }
-        var html = '<div class="qe-fold">' + names.map(function (name) {
-          return '<span class="qe-chip">' + ppEscape(name) + "</span>";
-        }).join("");
-        if (names.length > 1) {
-          html += '<button type="button" class="qe-fold-btn" data-qe-fold="' + rowId + '" data-qe-kind="' + kind + '">收起</button>';
-        }
-        return html + "</div>";
+        return '<div class="qe-fold' + (open ? " is-open" : " is-collapsed") + '">' +
+          '<div class="qe-fold-list">' + names.map(function (name) {
+            return '<span class="qe-chip">' + ppEscape(name) + "</span>";
+          }).join("") + "</div>" +
+          '<button type="button" class="qe-fold-btn" data-qe-fold="' + rowId + '" data-qe-kind="' + kind + '"' +
+            (open ? "" : " hidden") + ">" + (open ? "收起" : "展开") + "</button>" +
+        "</div>";
+      }
+      function qeSyncFoldButtons() {
+        if (!qeBody) return;
+        qeBody.querySelectorAll(".qe-fold").forEach(function (fold) {
+          var list = fold.querySelector(".qe-fold-list");
+          var btn = fold.querySelector("[data-qe-fold]");
+          if (!list || !btn) return;
+          if (fold.classList.contains("is-open")) {
+            btn.hidden = false;
+            btn.textContent = "收起";
+            return;
+          }
+          var needsFold = list.scrollHeight > list.clientHeight + 1;
+          btn.hidden = !needsFold;
+          btn.textContent = "展开";
+        });
       }
       function renderQualityList() {
         if (!qeBody) return;
@@ -4548,6 +4559,7 @@
             "</td>" +
           "</tr>";
         }).join("");
+        qeSyncFoldButtons();
       }
       function qeCurrentList() {
         if (!qeDraft) return [];
@@ -4702,6 +4714,10 @@
       });
       document.getElementById("qeAddSave").addEventListener("click", saveQualityAdd);
       if (qeAddMask) qeAddMask.addEventListener("click", function (e) { if (e.target === qeAddMask) closeQualityAdd(); });
+      window.addEventListener("resize", function () {
+        var qualityPanel = document.querySelector('.panel[data-panel="quality"]');
+        if (qualityPanel && !qualityPanel.hidden) qeSyncFoldButtons();
+      });
       if (qeAddInput) qeAddInput.addEventListener("keydown", function (e) {
         if (e.key === "Enter") { e.preventDefault(); saveQualityAdd(); }
       });
