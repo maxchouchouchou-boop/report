@@ -31,7 +31,7 @@
       background: var(--ref-nav);
       overflow: hidden;
     }
-    button, input { font: inherit; color: inherit; }
+    button, input, textarea { font: inherit; color: inherit; }
     button { cursor: pointer; }
     [hidden] { display: none !important; }
 
@@ -2048,8 +2048,8 @@
     }
     .qe-batch-mask { z-index: 240; }
     .qe-batch {
-      width: min(860px, 100%);
-      max-height: min(860px, 92vh);
+      width: min(1080px, 100%);
+      max-height: min(920px, 94vh);
     }
     .qe-batch-meta {
       display: flex;
@@ -2195,7 +2195,7 @@
       border-top: 1px solid var(--ref-line);
     }
     .qe-ind-name.is-off { color: #98a2b3; }
-    .qe-preview { width: min(720px, 100%); max-height: min(820px, 92vh); }
+    .qe-preview { width: min(880px, 100%); max-height: min(860px, 92vh); }
     .qe-preview-mask { z-index: 240; }
     .qe-add-mask { z-index: 260; }
     .qe-preview-block { margin-bottom: 16px; }
@@ -2217,6 +2217,229 @@
       font-size: 13px;
     }
     .qe-preview-list .is-off { color: #98a2b3; }
+    .qe-substeps {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 20px 12px;
+      background: #fff;
+      border-bottom: 1px solid var(--ref-line);
+    }
+    .qe-batch .qe-substeps {
+      padding: 0 0 12px;
+      margin-bottom: 12px;
+    }
+    .qe-substep {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid #e4e9f2;
+      border-radius: 14px;
+      background: #fff;
+      color: #667085;
+      font-size: 12px;
+    }
+    .qe-substep.is-on {
+      border-color: #b7d0f8;
+      background: var(--ref-blue-soft);
+      color: var(--ref-blue);
+      font-weight: 650;
+    }
+    .qe-substep.is-done { color: #1c2834; }
+    .qe-substep-line {
+      width: 28px;
+      height: 1px;
+      background: #e4e9f2;
+    }
+    .qe-phase-hint {
+      margin: 0 0 12px;
+      color: #667085;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .qe-level-card,
+    .qe-rubric-card {
+      background: #fff;
+      border: 1px solid var(--ref-line);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .qe-level-card h3,
+    .qe-rubric-card h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 650;
+    }
+    .qe-level-note {
+      margin: 0 0 12px;
+      color: #667085;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .qe-level-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .qe-level-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 6px 4px 8px;
+      border: 1px solid #dbe3f0;
+      border-radius: 6px;
+      background: #f8fbff;
+    }
+    .qe-level-item input {
+      width: 72px;
+      height: 28px;
+      border: 1px solid #d0d5dd;
+      border-radius: 4px;
+      padding: 0 8px;
+      background: #fff;
+    }
+    .qe-level-item input:focus {
+      outline: none;
+      border-color: #a8c0ff;
+    }
+    .qe-level-del {
+      width: 24px;
+      height: 24px;
+      border: 0;
+      background: transparent;
+      color: #98a2b3;
+      font-size: 16px;
+      line-height: 1;
+    }
+    .qe-level-del:hover { color: #d92d20; }
+    .qe-level-add {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px dashed #b7d0f8;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ref-blue);
+      font-size: 13px;
+    }
+    .qe-level-err {
+      margin: 8px 0 0;
+      color: #d92d20;
+      font-size: 12px;
+    }
+    .qe-rubric-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .qe-rubric-toolbar h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+    }
+    .qe-rubric-empty {
+      margin-bottom: 12px;
+      padding: 16px;
+      border: 1px dashed #c5d4ee;
+      border-radius: 8px;
+      background: #f8fbff;
+      color: #4d5b6b;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .qe-rubric-empty strong { color: #1c2834; }
+    .qe-rubric-generating {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #eef4ff;
+      color: #1f4fbf;
+      font-size: 13px;
+    }
+    .qe-rubric-row {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 8px;
+      align-items: start;
+      margin-top: 8px;
+    }
+    .qe-rubric-lv {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background: #eef4ff;
+      color: #1f4fbf;
+      font-size: 12px;
+      font-weight: 650;
+    }
+    .qe-rubric-row textarea {
+      width: 100%;
+      min-height: 64px;
+      resize: vertical;
+      border: 1px solid #d0d5dd;
+      border-radius: 6px;
+      padding: 8px 10px;
+      background: #fff;
+      line-height: 1.5;
+    }
+    .qe-rubric-row textarea:focus {
+      outline: none;
+      border-color: #a8c0ff;
+    }
+    .qe-rubric-card.is-missing {
+      border-color: #f0c36d;
+    }
+    .qe-preview-levels {
+      margin: 0 0 10px;
+      color: #667085;
+      font-size: 12px;
+    }
+    .qe-preview-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #eef2f6;
+    }
+    .qe-preview-item:last-child { border-bottom: 0; }
+    .qe-preview-item-h {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 650;
+    }
+    .qe-preview-item.is-off { color: #98a2b3; }
+    .qe-preview-rubric {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .qe-preview-rubric li {
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 8px;
+      padding: 4px 0;
+      font-size: 12px;
+      color: #4d5b6b;
+      line-height: 1.5;
+    }
+    .qe-preview-rubric b {
+      color: #1f4fbf;
+      font-weight: 650;
+    }
+    .qe-preview-miss { color: #98a2b3; }
+    .btn-ai-plan:disabled {
+      opacity: .72;
+      cursor: not-allowed;
+      filter: none;
+    }
 
     .toast {
       position: fixed;
@@ -3073,23 +3296,32 @@
         <span>学案评价指标</span>
       </button>
     </div>
+    <div class="qe-substeps" id="qeSubsteps">
+      <button type="button" class="qe-substep is-on" data-qe-phase="indicators">1 确定指标</button>
+      <span class="qe-substep-line" aria-hidden="true"></span>
+      <button type="button" class="qe-substep" data-qe-phase="rubrics">2 定义量规</button>
+    </div>
     <div class="qe-body">
-      <div class="qe-toolbar">
-        <h2 id="qeStepTitle">教案评价指标</h2>
-        <button type="button" class="btn-primary" id="qeAddBtn">+ 新增指标</button>
+      <div id="qeIndPanel">
+        <p class="qe-phase-hint" id="qeIndHint">先确定本步评价指标。只有已启用的指标会进入下一步量规。</p>
+        <div class="qe-toolbar">
+          <h2 id="qeStepTitle">教案评价指标</h2>
+          <button type="button" class="btn-primary" id="qeAddBtn">+ 新增指标</button>
+        </div>
+        <div class="table-card">
+          <table data-table="quality-edit">
+            <thead>
+              <tr>
+                <th style="width:64px">序号</th>
+                <th>指标名称</th>
+                <th style="width:88px">是否启用</th>
+              </tr>
+            </thead>
+            <tbody id="qeEditBody"></tbody>
+          </table>
+        </div>
       </div>
-      <div class="table-card">
-        <table data-table="quality-edit">
-          <thead>
-            <tr>
-              <th style="width:64px">序号</th>
-              <th>指标名称</th>
-              <th style="width:88px">是否启用</th>
-            </tr>
-          </thead>
-          <tbody id="qeEditBody"></tbody>
-        </table>
-      </div>
+      <div id="qeRubricPanel" hidden></div>
     </div>
     <div class="qe-foot">
       <button type="button" class="btn" id="qeCancel">取消</button>
@@ -3147,7 +3379,7 @@
       </div>
       <div class="modal-b">
         <div class="qe-batch-meta" id="qeBatchMeta"></div>
-        <p class="qe-batch-note" id="qeBatchNote" hidden>所选年级当前指标不完全相同，保存后将统一覆盖为本次设置。</p>
+        <p class="qe-batch-note" id="qeBatchNote" hidden>所选年级当前指标或量规不完全相同，保存后将统一覆盖为本次设置。</p>
         <div class="qe-steps" id="qeBatchSteps">
           <button type="button" class="qe-step is-on" id="qeBatchStepPlan" data-qe-batch-step="plan">
             <span class="qe-step-num">1</span>
@@ -3159,22 +3391,31 @@
             <span>学案评价指标</span>
           </button>
         </div>
-        <div class="qe-toolbar">
-          <h2 id="qeBatchStepTitle">教案评价指标</h2>
-          <button type="button" class="btn-primary" id="qeBatchAddBtn">+ 新增指标</button>
+        <div class="qe-substeps" id="qeBatchSubsteps">
+          <button type="button" class="qe-substep is-on" data-qe-batch-phase="indicators">1 确定指标</button>
+          <span class="qe-substep-line" aria-hidden="true"></span>
+          <button type="button" class="qe-substep" data-qe-batch-phase="rubrics">2 定义量规</button>
         </div>
-        <div class="table-card">
-          <table data-table="quality-edit">
-            <thead>
-              <tr>
-                <th style="width:64px">序号</th>
-                <th>指标名称</th>
-                <th style="width:88px">是否启用</th>
-              </tr>
-            </thead>
-            <tbody id="qeBatchBody"></tbody>
-          </table>
+        <div id="qeBatchIndPanel">
+          <p class="qe-phase-hint" id="qeBatchIndHint">先确定本步评价指标。只有已启用的指标会进入下一步量规。</p>
+          <div class="qe-toolbar">
+            <h2 id="qeBatchStepTitle">教案评价指标</h2>
+            <button type="button" class="btn-primary" id="qeBatchAddBtn">+ 新增指标</button>
+          </div>
+          <div class="table-card">
+            <table data-table="quality-edit">
+              <thead>
+                <tr>
+                  <th style="width:64px">序号</th>
+                  <th>指标名称</th>
+                  <th style="width:88px">是否启用</th>
+                </tr>
+              </thead>
+              <tbody id="qeBatchBody"></tbody>
+            </table>
+          </div>
         </div>
+        <div id="qeBatchRubricPanel" hidden></div>
       </div>
       <div class="modal-f">
         <button type="button" class="btn" id="qeBatchCancel">取消</button>
@@ -4642,7 +4883,7 @@
       if (tplDeleteConfirm) tplDeleteConfirm.addEventListener("click", confirmTplDelete);
       if (tplDeleteMask) tplDeleteMask.addEventListener("click", function (e) { if (e.target === tplDeleteMask) closeTplDelete(); });
 
-      /* —— 质量评价管理：按年级维护教案 / 学案评价指标 —— */
+      /* —— 质量评价管理：按年级维护教案 / 学案评价指标与量规 —— */
       var QE_PLAN_DEFAULTS = [
         "教学目标与核心素养的关联",
         "学习内容选择与任务结构",
@@ -4665,15 +4906,79 @@
         "表述规范可读，便于学生独立使用",
         "学习小结引导学生回顾目标与收获"
       ];
-      function qeMakeItems(names, prefix) {
+      var QE_DEFAULT_LEVELS = [
+        { id: "lv-aplus", name: "A+" },
+        { id: "lv-a", name: "A" },
+        { id: "lv-aminus", name: "A-" },
+        { id: "lv-b", name: "B" },
+        { id: "lv-c", name: "C" }
+      ];
+      function qeDefaultLevels() {
+        return QE_DEFAULT_LEVELS.map(function (lv) { return { id: lv.id, name: lv.name }; });
+      }
+      function qeCloneLevels(list) {
+        return (list && list.length ? list : qeDefaultLevels()).map(function (lv) {
+          return { id: lv.id, name: lv.name };
+        });
+      }
+      function qeCloneRubrics(map) {
+        var out = {};
+        Object.keys(map || {}).forEach(function (key) { out[key] = map[key]; });
+        return out;
+      }
+      function qeRubricText(kind, name, levelName) {
+        var obj = kind === "guide" ? "学案" : "教案";
+        if (levelName === "A+") {
+          return obj + "在「" + name + "」上表现突出：要求清晰、证据充分，能够作为本年级示范。";
+        }
+        if (levelName === "A") {
+          return obj + "在「" + name + "」上达到良好：主要内容完整，关键要求落实到位。";
+        }
+        if (levelName === "A-") {
+          return obj + "在「" + name + "」上基本达标：主体要求已经体现，局部仍可再完善。";
+        }
+        if (levelName === "B") {
+          return obj + "在「" + name + "」上有所体现：部分要求达到，仍需补充关键设计。";
+        }
+        if (levelName === "C") {
+          return obj + "在「" + name + "」上尚未达标：关键要求缺失或表述不清，需要重新设计。";
+        }
+        return obj + "按「" + levelName + "」评估「" + name + "」：请结合课堂证据判断该指标达成程度。";
+      }
+      function qeFillDefaultRubrics(item, levels, kind) {
+        var rubrics = qeCloneRubrics(item.rubrics);
+        (levels || []).forEach(function (lv) {
+          if (!String(rubrics[lv.id] || "").trim()) {
+            rubrics[lv.id] = qeRubricText(kind, item.name, lv.name);
+          }
+        });
+        item.rubrics = rubrics;
+        return item;
+      }
+      function qeMakeItems(names, prefix, kind, withRubrics) {
+        var levels = qeDefaultLevels();
         return names.map(function (name, i) {
-          return { id: prefix + "-" + (i + 1), name: name, enabled: true };
+          var item = { id: prefix + "-" + (i + 1), name: name, enabled: true, rubrics: {} };
+          if (withRubrics !== false) qeFillDefaultRubrics(item, levels, kind);
+          return item;
         });
       }
       function qeCloneItems(list) {
         return (list || []).map(function (item) {
-          return { id: item.id, name: item.name, enabled: item.enabled !== false };
+          return {
+            id: item.id,
+            name: item.name,
+            enabled: item.enabled !== false,
+            rubrics: qeCloneRubrics(item.rubrics)
+          };
         });
+      }
+      function qeSyncItemRubrics(item, levels) {
+        var next = {};
+        (levels || []).forEach(function (lv) {
+          next[lv.id] = item.rubrics && item.rubrics[lv.id] ? item.rubrics[lv.id] : "";
+        });
+        item.rubrics = next;
       }
       var QE_CAMPUSES = ["校区1", "校区2", "校区3"];
       var QE_GRADES = ["七年级", "八年级", "九年级", "十年级", "十一年级", "十二年级"];
@@ -4685,8 +4990,10 @@
             id: "qe-" + key,
             campus: campus,
             grade: grade,
-            plan: qeMakeItems(QE_PLAN_DEFAULTS, "plan-" + key),
-            guide: qeMakeItems(QE_GUIDE_DEFAULTS, "guide-" + key)
+            plan: qeMakeItems(QE_PLAN_DEFAULTS, "plan-" + key, "plan", true),
+            guide: qeMakeItems(QE_GUIDE_DEFAULTS, "guide-" + key, "guide", true),
+            planLevels: qeDefaultLevels(),
+            guideLevels: qeDefaultLevels()
           });
         });
       });
@@ -4698,8 +5005,11 @@
       var qeAddInput = document.getElementById("qeAddInput");
       var qeEditId = null;
       var qePreviewId = null;
-      var qeStep = "plan";
+      var qeKind = "plan";
+      var qePhase = "indicators";
       var qeDraft = null;
+      var qeGenerating = false;
+      var qeGenTimer = null;
       var qeBatchMask = document.getElementById("qeBatchMask");
       var qeBatchBody = document.getElementById("qeBatchBody");
       var qeBatchMode = false;
@@ -4712,6 +5022,9 @@
       }
       function qeEnabledNames(list) {
         return (list || []).filter(function (item) { return item.enabled !== false; }).map(function (item) { return item.name; });
+      }
+      function qeEnabledItems(list) {
+        return (list || []).filter(function (item) { return item.enabled !== false; });
       }
       var qeOpenCells = {};
       var qeShowAll = false;
@@ -4775,17 +5088,23 @@
           if (!visible[id]) delete qeSelected[id];
         });
       }
-      function qeRuleSignature(list) {
-        return (list || []).map(function (item) {
-          return item.name + ":" + (item.enabled === false ? "0" : "1");
+      function qeRuleSignature(list, levels) {
+        var lv = (levels || []).map(function (item) { return item.id + ":" + item.name; }).join(",");
+        var items = (list || []).map(function (item) {
+          var rub = (levels || []).map(function (level) {
+            return level.id + "=" + String((item.rubrics && item.rubrics[level.id]) || "");
+          }).join(";");
+          return item.name + ":" + (item.enabled === false ? "0" : "1") + ":" + rub;
         }).join("|");
+        return lv + "#" + items;
       }
       function qeRowsDiffer(rows) {
         if (!rows.length) return false;
-        var plan = qeRuleSignature(rows[0].plan);
-        var guide = qeRuleSignature(rows[0].guide);
+        var plan = qeRuleSignature(rows[0].plan, rows[0].planLevels);
+        var guide = qeRuleSignature(rows[0].guide, rows[0].guideLevels);
         return rows.some(function (row) {
-          return qeRuleSignature(row.plan) !== plan || qeRuleSignature(row.guide) !== guide;
+          return qeRuleSignature(row.plan, row.planLevels) !== plan ||
+            qeRuleSignature(row.guide, row.guideLevels) !== guide;
         });
       }
       function renderQualityList() {
@@ -4811,7 +5130,63 @@
       }
       function qeCurrentList() {
         if (!qeDraft) return [];
-        return qeStep === "guide" ? qeDraft.guide : qeDraft.plan;
+        return qeKind === "guide" ? qeDraft.guide : qeDraft.plan;
+      }
+      function qeCurrentLevels() {
+        if (!qeDraft) return [];
+        return qeKind === "guide" ? qeDraft.guideLevels : qeDraft.planLevels;
+      }
+      function qeSetCurrentLevels(levels) {
+        if (!qeDraft) return;
+        if (qeKind === "guide") qeDraft.guideLevels = levels;
+        else qeDraft.planLevels = levels;
+      }
+      function qeKindLabel(kind) {
+        return kind === "guide" ? "学案评价指标" : "教案评价指标";
+      }
+      function qeIsFirstStep() {
+        return qeKind === "plan" && qePhase === "indicators";
+      }
+      function qeIsLastStep() {
+        return qeKind === "guide" && qePhase === "rubrics";
+      }
+      function qeLevelError(levels) {
+        var names = [];
+        for (var i = 0; i < (levels || []).length; i++) {
+          var name = String(levels[i].name || "").trim();
+          if (!name) return "请填写等级名称";
+          if (names.indexOf(name) !== -1) return "等级名称不能重复";
+          names.push(name);
+        }
+        if ((levels || []).length < 2) return "请至少保留 2 个等级";
+        return "";
+      }
+      function qeKindRubricsReady(list, levels) {
+        var enabled = qeEnabledItems(list);
+        if (!enabled.length) return false;
+        if (qeLevelError(levels)) return false;
+        return enabled.every(function (item) {
+          return (levels || []).every(function (lv) {
+            return String((item.rubrics && item.rubrics[lv.id]) || "").trim();
+          });
+        });
+      }
+      function qeHasAnyRubric(list, levels) {
+        return qeEnabledItems(list).some(function (item) {
+          return (levels || []).some(function (lv) {
+            return String((item.rubrics && item.rubrics[lv.id]) || "").trim();
+          });
+        });
+      }
+      function qeReadLevelInputs(root) {
+        if (!root || !qeDraft) return;
+        var levels = qeCurrentLevels();
+        [].slice.call(root.querySelectorAll("[data-qe-level-name]")).forEach(function (input) {
+          var id = input.getAttribute("data-qe-level-name");
+          levels.forEach(function (lv) {
+            if (lv.id === id) lv.name = input.value;
+          });
+        });
       }
       function qeEditRowsHtml(list) {
         return list.map(function (item, i) {
@@ -4824,74 +5199,204 @@
           "</tr>";
         }).join("");
       }
+      function qeRubricPanelHtml() {
+        var kindName = qeKindLabel(qeKind);
+        var levels = qeCurrentLevels();
+        var enabled = qeEnabledItems(qeCurrentList());
+        var err = qeLevelError(levels);
+        var empty = !qeHasAnyRubric(qeCurrentList(), levels);
+        var html = '<div class="qe-rubric-toolbar">' +
+          "<h2>" + kindName + " · 定义量规</h2>" +
+          '<button type="button" class="btn-ai-plan" data-qe-ai' + (qeGenerating ? " disabled" : "") + ">" +
+            '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l1.4 4.2L18 8.6l-4.6 1.4L12 14.2 10.6 10 6 8.6l4.6-1.4L12 3z" fill="currentColor"/><path d="M18.5 14.2l.7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7.7-2.1z" fill="currentColor"/></svg>' +
+            (qeGenerating ? "正在生成量规…" : "AI 生成量规") +
+          "</button>" +
+        "</div>";
+        html += '<div class="qe-level-card"><h3>评价等级</h3>' +
+          '<p class="qe-level-note">每个指标都按这几档成绩评估。系统默认 A+、A、A-、B、C 共 5 档，可修改档位名称，也可增加或删除等级，至少保留 2 档。</p>' +
+          '<div class="qe-level-list">' +
+          levels.map(function (lv) {
+            return '<div class="qe-level-item">' +
+              '<input type="text" maxlength="8" value="' + ppEscape(lv.name) + '" data-qe-level-name="' + lv.id + '" aria-label="等级名称" />' +
+              '<button type="button" class="qe-level-del" data-qe-level-del="' + lv.id + '" aria-label="删除等级 ' + ppEscape(lv.name) + '">×</button>' +
+            "</div>";
+          }).join("") +
+          '<button type="button" class="qe-level-add" data-qe-level-add>+ 增加等级</button>' +
+          "</div>" +
+          (err ? '<p class="qe-level-err">' + err + "</p>" : "") +
+        "</div>";
+        if (qeGenerating) {
+          html += '<div class="qe-rubric-generating">正在生成量规…</div>';
+        } else if (empty) {
+          html += '<div class="qe-rubric-empty"><strong>尚未生成量规。</strong>可点击「AI 生成量规」，按当前等级为每条已启用指标生成评估量规；也可以直接在下方手写各档标准。</div>';
+        }
+        if (!enabled.length) {
+          html += '<div class="qe-empty-rule">当前没有已启用指标，请返回上一步至少启用 1 项指标。</div>';
+        }
+        html += enabled.map(function (item, i) {
+          var missing = levels.some(function (lv) {
+            return !String((item.rubrics && item.rubrics[lv.id]) || "").trim();
+          });
+          return '<div class="qe-rubric-card' + (missing && !empty ? " is-missing" : "") + '">' +
+            "<h3>" + (i + 1) + ". " + ppEscape(item.name) + "</h3>" +
+            (missing ? '<p class="qe-level-note">该指标尚未填写量规，可点击「AI 生成量规」，或直接手写各档标准。</p>' : "") +
+            levels.map(function (lv) {
+              var text = (item.rubrics && item.rubrics[lv.id]) || "";
+              return '<div class="qe-rubric-row">' +
+                '<span class="qe-rubric-lv">' + ppEscape(lv.name || "未命名") + "</span>" +
+                '<textarea data-qe-rubric="' + item.id + '" data-qe-level="' + lv.id + '" placeholder="请填写「' + ppEscape(lv.name || "该等级") + '」档评估量规">' +
+                  ppEscape(text) +
+                "</textarea>" +
+              "</div>";
+            }).join("") +
+          "</div>";
+        }).join("");
+        return html;
+      }
+      function qeSyncChrome(prefix) {
+        var planOn = qeKind === "plan";
+        var indOn = qePhase === "indicators";
+        var stepPlan = document.getElementById(prefix + "StepPlan");
+        var stepGuide = document.getElementById(prefix + "StepGuide");
+        var steps = document.getElementById(prefix === "qe" ? "qeSteps" : "qeBatchSteps");
+        var substeps = document.getElementById(prefix === "qe" ? "qeSubsteps" : "qeBatchSubsteps");
+        var title = document.getElementById(prefix === "qe" ? "qeStepTitle" : "qeBatchStepTitle");
+        var hint = document.getElementById(prefix === "qe" ? "qeIndHint" : "qeBatchIndHint");
+        var indPanel = document.getElementById(prefix === "qe" ? "qeIndPanel" : "qeBatchIndPanel");
+        var rubricPanel = document.getElementById(prefix === "qe" ? "qeRubricPanel" : "qeBatchRubricPanel");
+        var nextBtn = document.getElementById(prefix === "qe" ? "qeNext" : "qeBatchNext");
+        var prevBtn = document.getElementById(prefix === "qe" ? "qePrev" : "qeBatchPrev");
+        var saveBtn = document.getElementById(prefix === "qe" ? "qeSave" : "qeBatchSave");
+        if (title) title.textContent = qeKindLabel(qeKind);
+        if (hint) {
+          hint.textContent = planOn
+            ? "先确定教案评价指标。只有已启用的指标会进入下一步量规。"
+            : "先确定学案评价指标。只有已启用的指标会进入下一步量规。";
+        }
+        if (stepPlan) {
+          stepPlan.classList.toggle("is-on", planOn);
+          stepPlan.classList.toggle("is-done", !planOn);
+        }
+        if (stepGuide) stepGuide.classList.toggle("is-on", !planOn);
+        if (steps) steps.classList.toggle("is-guide", !planOn);
+        if (substeps) {
+          var indBtn = substeps.querySelector('[data-qe-phase="indicators"], [data-qe-batch-phase="indicators"]');
+          var rubBtn = substeps.querySelector('[data-qe-phase="rubrics"], [data-qe-batch-phase="rubrics"]');
+          if (indBtn) {
+            indBtn.classList.toggle("is-on", indOn);
+            indBtn.classList.toggle("is-done", !indOn);
+          }
+          if (rubBtn) rubBtn.classList.toggle("is-on", !indOn);
+        }
+        if (indPanel) indPanel.hidden = !indOn;
+        if (rubricPanel) {
+          rubricPanel.hidden = indOn;
+          if (!indOn) rubricPanel.innerHTML = qeRubricPanelHtml();
+        }
+        if (nextBtn) nextBtn.hidden = qeIsLastStep();
+        if (prevBtn) prevBtn.hidden = qeIsFirstStep();
+        if (saveBtn) saveBtn.hidden = !qeIsLastStep();
+      }
       function renderQualityEdit() {
         if (!qeEditBody || !qeDraft) return;
         qeEditBody.innerHTML = qeEditRowsHtml(qeCurrentList());
-        var planOn = qeStep === "plan";
-        document.getElementById("qeStepTitle").textContent = planOn ? "教案评价指标" : "学案评价指标";
-        document.getElementById("qeStepPlan").classList.toggle("is-on", planOn);
-        document.getElementById("qeStepPlan").classList.toggle("is-done", !planOn);
-        document.getElementById("qeStepGuide").classList.toggle("is-on", !planOn);
-        document.getElementById("qeSteps").classList.toggle("is-guide", !planOn);
-        document.getElementById("qeNext").hidden = !planOn;
-        document.getElementById("qePrev").hidden = planOn;
-        document.getElementById("qeSave").hidden = planOn;
+        qeSyncChrome("qe");
       }
       function renderQualityBatch() {
         if (!qeBatchBody || !qeDraft) return;
         qeBatchBody.innerHTML = qeEditRowsHtml(qeCurrentList());
-        var planOn = qeStep === "plan";
-        document.getElementById("qeBatchStepTitle").textContent = planOn ? "教案评价指标" : "学案评价指标";
-        document.getElementById("qeBatchStepPlan").classList.toggle("is-on", planOn);
-        document.getElementById("qeBatchStepPlan").classList.toggle("is-done", !planOn);
-        document.getElementById("qeBatchStepGuide").classList.toggle("is-on", !planOn);
-        document.getElementById("qeBatchSteps").classList.toggle("is-guide", !planOn);
-        document.getElementById("qeBatchNext").hidden = !planOn;
-        document.getElementById("qeBatchPrev").hidden = planOn;
-        document.getElementById("qeBatchSave").hidden = planOn;
+        qeSyncChrome("qeBatch");
       }
       function renderQualityDraft() {
         if (qeBatchMode) renderQualityBatch();
         else renderQualityEdit();
       }
+      function qeStopGenerate() {
+        if (qeGenTimer) {
+          clearTimeout(qeGenTimer);
+          qeGenTimer = null;
+        }
+        qeGenerating = false;
+      }
+      function qeMakeDraft(row) {
+        return {
+          plan: qeCloneItems(row.plan),
+          guide: qeCloneItems(row.guide),
+          planLevels: qeCloneLevels(row.planLevels),
+          guideLevels: qeCloneLevels(row.guideLevels)
+        };
+      }
       function openQualityEdit(id) {
         var row = qeFind(id);
         if (!row || !qePage) return;
+        qeStopGenerate();
         qeBatchMode = false;
         qeEditId = id;
         qePreviewId = id;
-        qeStep = "plan";
-        qeDraft = { plan: qeCloneItems(row.plan), guide: qeCloneItems(row.guide) };
+        qeKind = "plan";
+        qePhase = "indicators";
+        qeDraft = qeMakeDraft(row);
         document.getElementById("qeGradeLabel").textContent = row.campus + " · " + row.grade;
         renderQualityEdit();
         qePage.hidden = false;
         document.body.classList.add("qe-editing");
       }
       function closeQualityEdit() {
+        qeStopGenerate();
         if (qePage) qePage.hidden = true;
         document.body.classList.remove("qe-editing");
         if (qeAddMask) qeAddMask.hidden = true;
         qeEditId = null;
         qeDraft = null;
-        qeStep = "plan";
+        qeKind = "plan";
+        qePhase = "indicators";
+      }
+      function qeValidateDraftForSave() {
+        if (!qeDraft) return "请先完成质量评价设置";
+        if (!qeEnabledItems(qeDraft.plan).length) return "请至少启用 1 项教案指标";
+        if (!qeEnabledItems(qeDraft.guide).length) return "请至少启用 1 项学案指标";
+        var planErr = qeLevelError(qeDraft.planLevels);
+        if (planErr) return "教案" + planErr;
+        var guideErr = qeLevelError(qeDraft.guideLevels);
+        if (guideErr) return "学案" + guideErr;
+        if (!qeKindRubricsReady(qeDraft.plan, qeDraft.planLevels) ||
+            !qeKindRubricsReady(qeDraft.guide, qeDraft.guideLevels)) {
+          return "请先生成或填写量规后再保存";
+        }
+        return "";
+      }
+      function qeApplyDraft(row) {
+        row.plan = qeCloneItems(qeDraft.plan);
+        row.guide = qeCloneItems(qeDraft.guide);
+        row.planLevels = qeCloneLevels(qeDraft.planLevels);
+        row.guideLevels = qeCloneLevels(qeDraft.guideLevels);
       }
       function saveQualityEdit() {
         var row = qeFind(qeEditId);
         if (!row || !qeDraft) return;
-        row.plan = qeCloneItems(qeDraft.plan);
-        row.guide = qeCloneItems(qeDraft.guide);
+        if (qeGenerating) {
+          toast("正在生成量规…");
+          return;
+        }
+        var err = qeValidateDraftForSave();
+        if (err) {
+          toast(err);
+          return;
+        }
+        qeApplyDraft(row);
         closeQualityEdit();
         renderQualityList();
         toast(row.campus + row.grade + "质量评价已保存");
       }
       function openQualityAdd() {
         if (!qeAddMask) return;
+        if (qePhase !== "indicators") return;
         if (qeAddInput) qeAddInput.value = "";
         var field = document.getElementById("qeAddField");
         var err = document.getElementById("qeAddErr");
         if (field) field.classList.remove("is-invalid");
         if (err) err.hidden = true;
-        document.getElementById("qeAddTitle").textContent = qeStep === "guide" ? "新增学案评价指标" : "新增教案评价指标";
+        document.getElementById("qeAddTitle").textContent = qeKind === "guide" ? "新增学案评价指标" : "新增教案评价指标";
         qeAddMask.hidden = false;
         setTimeout(function () { if (qeAddInput) qeAddInput.focus(); }, 0);
       }
@@ -4915,19 +5420,35 @@
           toast("已有同名指标");
           return;
         }
-        list.unshift({ id: "qe-custom-" + Date.now(), name: name, enabled: true });
+        var item = { id: "qe-custom-" + Date.now(), name: name, enabled: true, rubrics: {} };
+        qeCurrentLevels().forEach(function (lv) { item.rubrics[lv.id] = ""; });
+        list.unshift(item);
         closeQualityAdd();
         renderQualityDraft();
         toast("指标已新增");
       }
-      function qePreviewListHtml(title, list) {
+      function qePreviewListHtml(title, list, levels) {
         var items = list || [];
+        var lvText = (levels || []).map(function (lv) { return lv.name; }).join("、");
         return '<div class="qe-preview-block"><h3>' + title + "</h3>" +
+          '<p class="qe-preview-levels">评价等级：' + ppEscape(lvText || "未设置") + "。每个指标都按这几档成绩评估。</p>" +
           (items.length
-            ? '<ul class="qe-preview-list">' + items.map(function (item) {
-                return '<li class="' + (item.enabled === false ? "is-off" : "") + '"><span>' + ppEscape(item.name) +
-                  "</span><span>" + (item.enabled === false ? "已停用" : "已启用") + "</span></li>";
-              }).join("") + "</ul>"
+            ? items.map(function (item) {
+                var rubrics = "";
+                if (item.enabled !== false) {
+                  rubrics = '<ul class="qe-preview-rubric">' + (levels || []).map(function (lv) {
+                    var text = String((item.rubrics && item.rubrics[lv.id]) || "").trim();
+                    return "<li><b>" + ppEscape(lv.name) + "</b><span>" +
+                      (text ? ppEscape(text) : '<span class="qe-preview-miss">尚未填写量规</span>') +
+                    "</span></li>";
+                  }).join("") + "</ul>";
+                }
+                return '<div class="qe-preview-item' + (item.enabled === false ? " is-off" : "") + '">' +
+                  '<div class="qe-preview-item-h"><span>' + ppEscape(item.name) + "</span><span>" +
+                    (item.enabled === false ? "已停用" : "已启用") +
+                  "</span></div>" + rubrics +
+                "</div>";
+              }).join("")
             : '<div class="qe-empty-rule">暂无指标</div>') +
           "</div>";
       }
@@ -4937,8 +5458,8 @@
         qePreviewId = id;
         document.getElementById("qePreviewTitle").textContent = "预览质量评价 · " + row.campus + " · " + row.grade;
         document.getElementById("qePreviewBody").innerHTML =
-          qePreviewListHtml("教案评价指标", row.plan) +
-          qePreviewListHtml("学案评价指标", row.guide);
+          qePreviewListHtml("教案评价指标", row.plan, row.planLevels) +
+          qePreviewListHtml("学案评价指标", row.guide, row.guideLevels);
         var previewScroll = qePreviewMask.querySelector(".modal-b");
         qePreviewMask.hidden = false;
         if (previewScroll) previewScroll.scrollTop = 0;
@@ -4953,11 +5474,13 @@
           return;
         }
         if (!qeBatchMask) return;
+        qeStopGenerate();
         qeBatchMode = true;
         qeBatchIds = rows.map(function (row) { return row.id; });
         qeEditId = null;
-        qeStep = "plan";
-        qeDraft = { plan: qeCloneItems(rows[0].plan), guide: qeCloneItems(rows[0].guide) };
+        qeKind = "plan";
+        qePhase = "indicators";
+        qeDraft = qeMakeDraft(rows[0]);
         var campus = rows[0].campus;
         document.getElementById("qeBatchMeta").innerHTML =
           '<span class="qe-batch-meta-label">' + ppEscape(campus) + " · 已选 " + rows.length + " 个年级</span>" +
@@ -4972,23 +5495,33 @@
         if (batchScroll) batchScroll.scrollTop = 0;
       }
       function closeQualityBatch() {
+        qeStopGenerate();
         if (qeBatchMask) qeBatchMask.hidden = true;
         if (qeAddMask) qeAddMask.hidden = true;
         qeBatchMode = false;
         qeBatchIds = [];
         qeDraft = null;
-        qeStep = "plan";
+        qeKind = "plan";
+        qePhase = "indicators";
       }
       function saveQualityBatch() {
         if (!qeDraft || !qeBatchIds.length) return;
+        if (qeGenerating) {
+          toast("正在生成量规…");
+          return;
+        }
+        var err = qeValidateDraftForSave();
+        if (err) {
+          toast(err);
+          return;
+        }
         var campus = "";
         var count = 0;
         qeBatchIds.forEach(function (id) {
           var row = qeFind(id);
           if (!row) return;
           campus = row.campus;
-          row.plan = qeCloneItems(qeDraft.plan);
-          row.guide = qeCloneItems(qeDraft.guide);
+          qeApplyDraft(row);
           count += 1;
         });
         qeSelected = {};
@@ -4996,26 +5529,221 @@
         renderQualityList();
         toast("已为" + campus + " " + count + " 个年级保存质量评价");
       }
+      function qeCanEnterRubrics() {
+        if (!qeEnabledItems(qeCurrentList()).length) {
+          toast("请至少启用 1 项指标");
+          return false;
+        }
+        return true;
+      }
+      function qeCanLeaveRubrics() {
+        var panel = document.getElementById(qeBatchMode ? "qeBatchRubricPanel" : "qeRubricPanel");
+        qeReadLevelInputs(panel);
+        var err = qeLevelError(qeCurrentLevels());
+        if (err) {
+          toast(err);
+          renderQualityDraft();
+          return false;
+        }
+        if (!qeKindRubricsReady(qeCurrentList(), qeCurrentLevels())) {
+          toast("请先生成或填写量规后再继续");
+          return false;
+        }
+        return true;
+      }
+      function qeGo(kind, phase) {
+        if (!qeDraft || qeGenerating) {
+          if (qeGenerating) toast("正在生成量规…");
+          return;
+        }
+        if (qePhase === "rubrics") {
+          var panel = document.getElementById(qeBatchMode ? "qeBatchRubricPanel" : "qeRubricPanel");
+          qeReadLevelInputs(panel);
+        }
+        if (kind === qeKind && phase === qePhase) {
+          renderQualityDraft();
+          return;
+        }
+        if (kind === "guide" && qeKind === "plan") {
+          if (!qeEnabledItems(qeDraft.plan).length) {
+            toast("请至少启用 1 项指标");
+            return;
+          }
+          if (qePhase === "indicators") {
+            qeKind = "plan";
+            qePhase = "rubrics";
+            renderQualityDraft();
+            toast("请先完成教案量规，再进入学案评价指标");
+            return;
+          }
+          if (!qeCanLeaveRubrics()) return;
+        }
+        if (phase === "rubrics" && !qeCanEnterRubrics()) return;
+        qeKind = kind;
+        qePhase = phase;
+        renderQualityDraft();
+      }
+      function qeGoNext() {
+        if (qePhase === "indicators") {
+          qeGo(qeKind, "rubrics");
+          return;
+        }
+        if (qeKind === "plan") qeGo("guide", "indicators");
+      }
+      function qeGoPrev() {
+        if (qePhase === "rubrics") {
+          qeGo(qeKind, "indicators");
+          return;
+        }
+        if (qeKind === "guide") qeGo("plan", "rubrics");
+      }
+      function qeGenerateRubrics() {
+        if (!qeDraft || qeGenerating) return;
+        var panel = document.getElementById(qeBatchMode ? "qeBatchRubricPanel" : "qeRubricPanel");
+        qeReadLevelInputs(panel);
+        var err = qeLevelError(qeCurrentLevels());
+        if (err) {
+          toast(err);
+          renderQualityDraft();
+          return;
+        }
+        if (!qeCanEnterRubrics()) return;
+        if (qeHasAnyRubric(qeCurrentList(), qeCurrentLevels())) {
+          if (!window.confirm("重新生成将覆盖当前已填写的量规，是否继续？")) return;
+        }
+        qeGenerating = true;
+        renderQualityDraft();
+        toast("正在生成量规…");
+        qeGenTimer = setTimeout(function () {
+          var levels = qeCurrentLevels();
+          qeEnabledItems(qeCurrentList()).forEach(function (item) {
+            var rubrics = {};
+            levels.forEach(function (lv) {
+              rubrics[lv.id] = qeRubricText(qeKind, item.name, String(lv.name || "").trim());
+            });
+            item.rubrics = rubrics;
+          });
+          qeGenerating = false;
+          qeGenTimer = null;
+          renderQualityDraft();
+          toast("量规已生成");
+        }, 900);
+      }
+      function qeAddLevel() {
+        if (!qeDraft || qeGenerating) return;
+        var panel = document.getElementById(qeBatchMode ? "qeBatchRubricPanel" : "qeRubricPanel");
+        qeReadLevelInputs(panel);
+        var levels = qeCurrentLevels();
+        var err = qeLevelError(levels);
+        if (err && err !== "请至少保留 2 个等级") {
+          toast(err);
+          renderQualityDraft();
+          return;
+        }
+        var name = "等级" + (levels.length + 1);
+        var n = levels.length + 1;
+        while (levels.some(function (lv) { return String(lv.name).trim() === name; })) {
+          n += 1;
+          name = "等级" + n;
+        }
+        var id = "lv-custom-" + Date.now();
+        levels.push({ id: id, name: name });
+        qeCurrentList().forEach(function (item) { qeSyncItemRubrics(item, levels); });
+        renderQualityDraft();
+        toast("已增加等级，请为每条启用指标补全该档量规");
+      }
+      function qeDeleteLevel(id) {
+        if (!qeDraft || qeGenerating) return;
+        var panel = document.getElementById(qeBatchMode ? "qeBatchRubricPanel" : "qeRubricPanel");
+        qeReadLevelInputs(panel);
+        var levels = qeCurrentLevels();
+        if (levels.length <= 2) {
+          toast("请至少保留 2 个等级");
+          return;
+        }
+        levels = levels.filter(function (lv) { return lv.id !== id; });
+        qeSetCurrentLevels(levels);
+        qeCurrentList().forEach(function (item) { qeSyncItemRubrics(item, levels); });
+        renderQualityDraft();
+        toast("已删除该等级");
+      }
+      function qeBindRubricPanel(panel) {
+        if (!panel) return;
+        panel.addEventListener("click", function (e) {
+          if (e.target.closest("[data-qe-ai]")) {
+            qeGenerateRubrics();
+            return;
+          }
+          if (e.target.closest("[data-qe-level-add]")) {
+            qeAddLevel();
+            return;
+          }
+          var del = e.target.closest("[data-qe-level-del]");
+          if (del) qeDeleteLevel(del.getAttribute("data-qe-level-del"));
+        });
+        panel.addEventListener("input", function (e) {
+          var area = e.target.closest("[data-qe-rubric]");
+          if (area && qeDraft) {
+            var itemId = area.getAttribute("data-qe-rubric");
+            var levelId = area.getAttribute("data-qe-level");
+            qeCurrentList().forEach(function (item) {
+              if (item.id !== itemId) return;
+              if (!item.rubrics) item.rubrics = {};
+              item.rubrics[levelId] = area.value;
+            });
+            return;
+          }
+          var input = e.target.closest("[data-qe-level-name]");
+          if (input && qeDraft) {
+            var id = input.getAttribute("data-qe-level-name");
+            qeCurrentLevels().forEach(function (lv) {
+              if (lv.id === id) lv.name = input.value;
+            });
+            var card = input.closest(".qe-level-item");
+            var label = panel.querySelectorAll(".qe-rubric-lv");
+            var levels = qeCurrentLevels();
+            var idx = -1;
+            levels.forEach(function (lv, i) { if (lv.id === id) idx = i; });
+            if (idx >= 0) {
+              var cards = panel.querySelectorAll(".qe-rubric-card");
+              [].slice.call(cards).forEach(function (rubricCard) {
+                var tags = rubricCard.querySelectorAll(".qe-rubric-lv");
+                if (tags[idx]) tags[idx].textContent = input.value || "未命名";
+              });
+            }
+            if (card) {
+              var delBtn = card.querySelector("[data-qe-level-del]");
+              if (delBtn) delBtn.setAttribute("aria-label", "删除等级 " + (input.value || ""));
+            }
+          }
+        });
+        panel.addEventListener("change", function (e) {
+          var input = e.target.closest("[data-qe-level-name]");
+          if (!input || !qeDraft) return;
+          qeReadLevelInputs(panel);
+          var err = qeLevelError(qeCurrentLevels());
+          if (err) toast(err);
+          renderQualityDraft();
+        });
+      }
 
       document.getElementById("qeBack").addEventListener("click", closeQualityEdit);
       document.getElementById("qeCancel").addEventListener("click", closeQualityEdit);
-      document.getElementById("qeNext").addEventListener("click", function () {
-        qeStep = "guide";
-        renderQualityEdit();
-      });
-      document.getElementById("qePrev").addEventListener("click", function () {
-        qeStep = "plan";
-        renderQualityEdit();
-      });
+      document.getElementById("qeNext").addEventListener("click", qeGoNext);
+      document.getElementById("qePrev").addEventListener("click", qeGoPrev);
       document.getElementById("qeSave").addEventListener("click", saveQualityEdit);
       document.getElementById("qeAddBtn").addEventListener("click", openQualityAdd);
       document.getElementById("qeStepPlan").addEventListener("click", function () {
-        qeStep = "plan";
-        renderQualityEdit();
+        qeGo("plan", "indicators");
       });
       document.getElementById("qeStepGuide").addEventListener("click", function () {
-        qeStep = "guide";
-        renderQualityEdit();
+        qeGo("guide", "indicators");
+      });
+      var qeSubsteps = document.getElementById("qeSubsteps");
+      if (qeSubsteps) qeSubsteps.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-qe-phase]");
+        if (!btn) return;
+        qeGo(qeKind, btn.getAttribute("data-qe-phase"));
       });
       function qeToggleDraftItem(id) {
         if (!qeDraft) return;
@@ -5072,24 +5800,24 @@
         if (el) el.addEventListener("click", closeQualityBatch);
       });
       if (qeBatchMask) qeBatchMask.addEventListener("click", function (e) { if (e.target === qeBatchMask) closeQualityBatch(); });
-      document.getElementById("qeBatchNext").addEventListener("click", function () {
-        qeStep = "guide";
-        renderQualityBatch();
-      });
-      document.getElementById("qeBatchPrev").addEventListener("click", function () {
-        qeStep = "plan";
-        renderQualityBatch();
-      });
+      document.getElementById("qeBatchNext").addEventListener("click", qeGoNext);
+      document.getElementById("qeBatchPrev").addEventListener("click", qeGoPrev);
       document.getElementById("qeBatchSave").addEventListener("click", saveQualityBatch);
       document.getElementById("qeBatchAddBtn").addEventListener("click", openQualityAdd);
       document.getElementById("qeBatchStepPlan").addEventListener("click", function () {
-        qeStep = "plan";
-        renderQualityBatch();
+        qeGo("plan", "indicators");
       });
       document.getElementById("qeBatchStepGuide").addEventListener("click", function () {
-        qeStep = "guide";
-        renderQualityBatch();
+        qeGo("guide", "indicators");
       });
+      var qeBatchSubsteps = document.getElementById("qeBatchSubsteps");
+      if (qeBatchSubsteps) qeBatchSubsteps.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-qe-batch-phase]");
+        if (!btn) return;
+        qeGo(qeKind, btn.getAttribute("data-qe-batch-phase"));
+      });
+      qeBindRubricPanel(document.getElementById("qeRubricPanel"));
+      qeBindRubricPanel(document.getElementById("qeBatchRubricPanel"));
       var qeShowAllInput = document.getElementById("qeShowAll");
       if (qeShowAllInput) qeShowAllInput.addEventListener("change", function () {
         qeShowAll = !!qeShowAllInput.checked;
